@@ -94,12 +94,12 @@ export default function BauQuickLinks() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="group flex flex-col items-center"
+                className="group flex flex-col items-center gap-3"
               >
-                <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-slate-100/50 dark:bg-slate-800/50 flex items-center justify-center transition-all duration-300 group-hover:bg-slate-200/80 dark:group-hover:bg-slate-700/80 shadow-sm border border-slate-200 dark:border-white/5">
-                  <l.Icon className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-slate-700 dark:text-white transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
+                <div className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 lg:w-40 lg:h-40 rounded-full bg-slate-100/50 dark:bg-slate-800/50 flex items-center justify-center transition-all duration-500 group-hover:bg-slate-200/80 dark:group-hover:bg-slate-700/80 shadow-lg border-2 border-slate-200 dark:border-white/5">
+                  <l.Icon className="w-11 h-11 sm:w-13 sm:h-13 md:w-15 md:h-15 lg:w-20 lg:h-20 text-slate-700 dark:text-white transition-transform duration-500 group-hover:scale-110" strokeWidth={1.5} />
                 </div>
-                <span className="text-[10px] sm:text-xs font-black text-slate-800 dark:text-slate-200 mt-2 text-center max-w-[100px] sm:max-w-[110px] lg:max-w-[120px] leading-tight break-words">
+                <span className="text-xs sm:text-sm md:text-base font-black text-slate-800 dark:text-slate-200 text-center max-w-[110px] sm:max-w-[130px] md:max-w-[150px] lg:max-w-[180px] leading-tight break-words transition-colors group-hover:text-blue-500">
                   {label}
                 </span>
               </a>

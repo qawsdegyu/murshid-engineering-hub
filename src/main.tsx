@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 
 const handleError = (message: string, error?: any) => {
   console.error("Global Error:", message, error);
@@ -22,4 +23,8 @@ const handleError = (message: string, error?: any) => {
 window.addEventListener('error', (event) => handleError(event.message, event.error));
 window.addEventListener('unhandledrejection', (event) => handleError(event.reason?.message || "Async operation failed", event.reason));
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <ThemeProvider>
+    <App />
+  </ThemeProvider>
+);

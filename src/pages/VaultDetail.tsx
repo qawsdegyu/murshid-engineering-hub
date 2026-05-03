@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -9,8 +9,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
-  courses, resourcesByCourse, instructorsByCourse, faculty, Resource,
+  Resource,
 } from "@/data/mockData";
+import { supabase } from "@/lib/supabase";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import MaterialList from "@/components/MaterialList";
 import { facultyList, FacultyMember } from "@/data/facultyData";
@@ -39,8 +40,8 @@ function InstructorCards({ department, courseName }: { department: string; cours
   const targetDepts = getMappedDepartments(department);
   const filteredList = facultyList.filter(f => {
     const matchesDept = targetDepts.some(d => f.department.includes(d) || d.includes(f.department));
-    const matchesSearch = f.name.toLowerCase().includes(search.toLowerCase()) || 
-                         f.department.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = f.name.toLowerCase().includes(search.toLowerCase()) ||
+      f.department.toLowerCase().includes(search.toLowerCase());
     return matchesDept && matchesSearch;
   });
 
@@ -162,12 +163,84 @@ export default function VaultDetail() {
   const { id } = useParams();
   const nav = useNavigate();
   const { t, lang, dir } = usePreferences();
+  const [course, setCourse] = useState<any>(null);
+  const [resources, setResources] = useState<Resource[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [tab, setTab] = useState<TabKey | null>(null);
   const [showInstructors, setShowInstructors] = useState(false);
 
-  if (!id) return null;
-  const course = courses.find(c => c.id === id);
+  useEffect(() => {
+    async function fetchCourseData() {
+      if (!id) return;
+      setIsLoading(true);
+
+      // 1. Fetch Course Details
+      const { data: courseData, error: courseError } = await supabase
+        .from('courses')
+        .select(`
+          id,
+          code,
+          nameEn:name_en,
+          nameAr:name_ar,
+          hours:credit_hours,
+          department,
+          category
+        `)
+        .eq('id', id)
+        .single();
+
+      if (courseError) {
+        console.error('Error fetching course:', courseError);
+      } else {
+        setCourse(courseData);
+      }
+
+      // 2. Fetch Resources
+      try {
+        const { data: resourceData, error: resourceError } = await supabase
+          .from('resources')
+          .select('*')
+          .ilike('course_id', id); // Use ilike for case-insensitive matching
+
+        if (resourceError) throw resourceError;
+
+        if (resourceData && resourceData.length > 0) {
+          setResources(resourceData as Resource[]);
+          toast.success(lang === 'ar' ? `تم العثور على ${resourceData.length} ملفات` : `Found ${resourceData.length} files`);
+        } else {
+          // Fallback to local data if Supabase is empty for this course
+          const { resourcesByCourse } = await import("@/data/mockData");
+          const localResources = resourcesByCourse[id] || [];
+          setResources(localResources);
+          if (localResources.length > 0) {
+            toast.info(lang === 'ar' ? "عرض البيانات المحلية (خطة احتياطية)" : "Showing local data (fallback)");
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching resources:', err);
+        // Final fallback
+        const { resourcesByCourse } = await import("@/data/mockData");
+        setResources(resourcesByCourse[id] || []);
+      }
+
+      setIsLoading(false);
+    }
+
+    fetchCourseData();
+  }, [id, lang]);
+
   const isAr = lang === "ar";
+
+  if (isLoading) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6">
+        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
+        <p className="text-muted-foreground font-black">
+          {isAr ? "جاري تحميل محتويات المادة..." : "Loading course content..."}
+        </p>
+      </div>
+    );
+  }
 
   if (!course) {
     return (
@@ -180,42 +253,46 @@ export default function VaultDetail() {
     );
   }
 
-  const resources = resourcesByCourse[course.id] || [];
-  const filterType = (type: Resource["type"]) => resources.filter(r => r.type === type);
+  const filterType = (type: string) => 
+    resources.filter(r => r.type?.toLowerCase() === type.toLowerCase());
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      className="max-w-[1400px] mx-auto px-4 md:px-8"
     >
-      <button
-        onClick={() => nav(-1)}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
-      >
-        <ArrowLeft className={`h-4 w-4 ${dir === "rtl" ? "rotate-180" : ""}`} />
-        {t.common.back}
-      </button>
+      {/* Top Action Bar - Back Button */}
+      <div className="flex justify-end mb-8 pt-6">
+        <button
+          onClick={() => nav(-1)}
+          className="group inline-flex items-center gap-3 text-lg md:text-2xl font-black text-muted-foreground hover:text-foreground transition-all"
+        >
+          <span className="uppercase tracking-[0.2em]">{t.common.back}</span>
+          <ArrowLeft className={cn("w-7 h-7 md:w-8 md:h-8 group-hover:translate-x-2 transition-transform", dir === "rtl" ? "" : "rotate-180")} />
+        </button>
+      </div>
 
       {/* Course header */}
-      <div className="bg-surface/80 border border-border shadow-sm backdrop-blur-xl rounded-[3rem] p-8 md:p-14 mb-12 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 blur-3xl -z-10 rounded-full group-hover:bg-primary/10 transition-colors hidden md:block" />
-        <div className="flex flex-wrap items-center gap-3 mb-6">
-          <span className="text-[10px] md:text-[12px] font-black tracking-[0.2em] uppercase px-4 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+      <div className="bg-surface/90 border border-border shadow-elegant backdrop-blur-xl rounded-[3rem] p-8 md:p-16 mb-10 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 blur-[100px] -z-10 rounded-full group-hover:bg-primary/10 transition-colors hidden md:block" />
+        <div className="flex flex-wrap items-center gap-4 mb-6">
+          <span className="text-xs md:text-sm font-black tracking-[0.3em] uppercase px-5 py-2 rounded-xl bg-primary/10 text-primary border border-primary/20">
             {course.code}
           </span>
-          <span className="text-[10px] md:text-[12px] font-black uppercase text-muted-foreground tracking-wider">
+          <span className="text-xs md:text-sm font-black uppercase text-muted-foreground/60 tracking-widest">
             {course.department} • {course.hours} {isAr ? "ساعات" : "hrs"}
           </span>
         </div>
-        <h1 className="text-3xl md:text-6xl font-black text-foreground tracking-tighter leading-[1.2] break-words font-['Cairo']">
-          {isAr ? course.nameAr : course.name}
+        <h1 className="text-3xl md:text-7xl font-black text-foreground tracking-tighter leading-tight break-words font-['Cairo']">
+          {isAr ? course.nameAr : course.nameEn}
         </h1>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap justify-center items-center mb-10 gap-2.5">
+      <div className="flex flex-wrap justify-center items-center mb-12 gap-3">
         {TAB_KEYS.map((k) => {
           const isActive = tab === k;
           const config = {
@@ -230,10 +307,10 @@ export default function VaultDetail() {
               key={k}
               onClick={() => setTab(isActive ? null : k)}
               className={cn(
-                "relative flex items-center gap-2.5 px-6 py-3 rounded-2xl text-xs md:text-sm font-black transition-all duration-500 group overflow-hidden",
-                isActive 
-                  ? "text-primary-foreground shadow-xl" 
-                  : "text-muted-foreground hover:text-foreground bg-surface/50 border border-transparent hover:border-border"
+                "relative flex items-center gap-3 px-8 py-4 rounded-2xl text-sm md:text-base font-black transition-all duration-300 group overflow-hidden",
+                isActive
+                  ? "text-primary-foreground shadow-2xl scale-105"
+                  : "text-muted-foreground hover:text-foreground bg-surface/50 border border-border/50 hover:border-border"
               )}
             >
               {isActive && (
@@ -243,7 +320,7 @@ export default function VaultDetail() {
                   style={{ background: `linear-gradient(135deg, ${config.color}, ${config.color}dd)` }}
                 />
               )}
-              <config.icon className={cn("relative z-10 w-4 h-4", isActive && "scale-110")} />
+              <config.icon className={cn("relative z-10 w-5 h-5", isActive && "scale-125")} />
               <span className="relative z-10">{config.label}</span>
             </button>
           );
@@ -251,53 +328,53 @@ export default function VaultDetail() {
       </div>
 
       {/* Animated panel area */}
-      <div className="relative min-h-[60vh]">
+      <div className="relative min-h-[50vh]">
         <AnimatePresence mode="wait">
           {!tab ? (
             <motion.div
               key="placeholder"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex flex-col items-center justify-center py-20 bg-surface/30 border border-dashed border-border rounded-[3rem]"
+              initial={{ opacity: 0, scale: 0.99 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.99 }}
+              className="flex flex-col items-center justify-center py-24 bg-surface/20 border border-dashed border-border/40 rounded-[4rem]"
             >
-              <div className="w-20 h-20 rounded-[2.5rem] bg-primary/10 flex items-center justify-center mb-6 animate-bounce-slow">
-                <Brain className="w-10 h-10 text-primary dark:text-accent" />
+              <div className="w-24 h-24 rounded-[2rem] bg-primary/10 flex items-center justify-center mb-8 animate-bounce-slow">
+                <Brain className="w-12 h-12 text-primary dark:text-accent" />
               </div>
-              <h3 className="text-2xl font-black text-foreground mb-2">
+              <h3 className="text-2xl md:text-3xl font-black text-foreground mb-3">
                 {isAr ? "استكشف محتويات المادة" : "Explore course content"}
               </h3>
-              <p className="text-sm text-muted-foreground font-bold max-w-xs text-center px-4">
+              <p className="text-sm md:text-base text-muted-foreground font-bold max-w-md text-center px-6 leading-relaxed opacity-60">
                 {isAr ? "اختر أحد الأقسام أعلاه لعرض الملفات والملخصات المتوفرة" : "Select one of the sections above to view available files and summaries"}
               </p>
             </motion.div>
           ) : (
             <motion.div
               key={tab}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
-              <MaterialList 
-                items={filterType(tab === "summaries" ? "summary" : tab === "books" ? "book" : tab === "exams" ? "exam" : "video")} 
-                emptyMessage={isAr ? "جاري العمل على إضافة المحتوى لهذا القسم ✨" : "Working on adding content for this section ✨"} 
+              <MaterialList
+                items={filterType(tab === "summaries" ? "summary" : tab === "books" ? "book" : tab === "exams" ? "exam" : "video")}
+                emptyMessage={isAr ? "جاري العمل على إضافة المحتوى لهذا القسم ✨" : "Working on adding content for this section ✨"}
               />
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
-      {/* Optional Instructors Button & Section */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-16 flex flex-col items-center gap-8">
+      {/* Optional Instructors Section */}
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-16 flex flex-col items-center gap-8 mb-24">
         <button
           onClick={() => setShowInstructors(!showInstructors)}
-          className="group flex items-center gap-4 px-8 py-4 rounded-[1.5rem] bg-surface/50 border border-border hover:border-amber-500/30 transition-all shadow-sm active:scale-95"
+          className="group flex items-center gap-4 px-10 py-5 rounded-3xl bg-surface/50 border border-border/40 hover:border-amber-500/30 transition-all shadow-elegant active:scale-95"
         >
           <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
-            <GraduationCap className="w-5 h-5" />
+            <GraduationCap className="w-6 h-6" />
           </div>
-          <span className="font-black text-foreground/80">
+          <span className="font-black text-base md:text-lg text-foreground/80">
             {isAr ? "عرض مدرسي المادة" : "View Instructors"}
           </span>
         </button>
@@ -311,41 +388,48 @@ export default function VaultDetail() {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="w-full overflow-hidden"
             >
-              <div className="py-10 border-t border-border">
-                <InstructorCards department={course.department} courseName={course.name} />
+              <div className="py-12 border-t border-border/20">
+                <InstructorCards department={course.department} courseName={course.nameEn} />
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </motion.div>
 
-      {/* Contribute Section - Hidden on Mobile to simplify layout */}
-      <motion.section 
+      {/* Contribute Section */}
+      <motion.section
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="mt-16 p-8 rounded-[2.5rem] bg-surface/80 border border-border shadow-sm backdrop-blur-xl relative overflow-hidden group transition-all duration-500 hidden md:block"
+        className="mt-16 p-10 md:p-16 rounded-[4rem] bg-surface/90 border border-border shadow-elegant backdrop-blur-2xl relative overflow-hidden group transition-all duration-700 mb-32"
       >
-        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="flex items-center gap-6 text-center md:text-start flex-col md:flex-row">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-              <Upload className="w-8 h-8" />
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500/0 via-emerald-500/40 to-emerald-500/0" />
+        
+        <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
+          <div className="flex items-center gap-8 text-center lg:text-start flex-col lg:flex-row">
+            <div className="w-20 h-20 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0 group-hover:scale-110 transition-transform duration-500">
+              <Upload className="w-10 h-10" />
             </div>
             <div>
-              <h4 className="text-2xl font-black text-foreground mb-2">
+              <h4 className="text-3xl md:text-4xl font-black text-foreground mb-3 tracking-tight">
                 {lang === "ar" ? "شاركنا ملفاتك أو روابطك" : "Share your files or links"}
               </h4>
-              <p className="text-muted-foreground font-medium max-w-lg leading-relaxed">
-                {lang === "ar" ? "ساهم في إثراء محتوى هذه المادة وساعد زملائك." : "Contribute to this course and help others."}
+              <p className="text-lg text-muted-foreground/70 font-medium max-w-xl leading-relaxed">
+                {lang === "ar" ? "ساهم في إثراء محتوى هذه المادة وساعد زملائك في بناء مستقبل هندسي أفضل." : "Contribute to this course and help your peers build a better engineering future."}
               </p>
             </div>
           </div>
+          
           <motion.a
-            href={`https://api.whatsapp.com/send?phone=962785159906&text=${encodeURIComponent(isAr ? `مرحباً مرشد، أريد مشاركة ملفات لمادة: ${course.nameAr}` : `Hello Murshid, I want to share files for: ${course.name}`)}`}
+            href={`https://api.whatsapp.com/send?phone=962785159906&text=${encodeURIComponent(isAr ? `مرحباً مرشد، أريد مشاركة ملفات لمادة: ${course.nameAr}` : `Hello Murshid, I want to share files for: ${course.nameEn}`)}`}
             target="_blank"
-            className="px-10 py-5 rounded-2xl bg-success text-success-foreground font-black hover:bg-success/90 shadow-xl"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.02, y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="flex items-center gap-4 px-12 py-6 rounded-[2rem] bg-emerald-500 text-white font-black text-lg hover:bg-emerald-600 transition-all shadow-2xl shadow-emerald-500/30 whitespace-nowrap"
           >
-            {isAr ? "شاركنا الآن" : "Share Now"}
+            <Share2 className="w-6 h-6" />
+            {lang === "ar" ? "تواصل معنا عبر واتساب" : "Contact on WhatsApp"}
           </motion.a>
         </div>
       </motion.section>

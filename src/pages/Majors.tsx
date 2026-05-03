@@ -4,10 +4,12 @@
  */
 import { m, type Variants } from "framer-motion";
 import * as LucideIcons from "lucide-react";
-import { GraduationCap, ChevronRight } from "lucide-react";
+import { GraduationCap, ChevronRight, Plus, Edit, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import PageHeader from "@/components/PageHeader";
 import { usePreferences } from "@/contexts/PreferencesContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { majorsData } from "@/data/majorsData";
 import { PAGE_IMPORTS, prefetchPage } from "@/lib/prefetch";
@@ -33,8 +35,16 @@ function getBentoClass(index: number): string {
 
 export default function Majors() {
   const { lang, dir } = usePreferences();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const isAr = lang === "ar";
+
+  // Allowed admin emails (consistent with AdminDashboard)
+  const ALLOWED_EMAILS = [
+    "mocvskhfssr@gmail.com",
+    "mohammedsaqer151@gmail.com"
+  ];
+  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
 
   return (
     <m.div
@@ -53,6 +63,18 @@ export default function Majors() {
           icon={<GraduationCap className="h-6 w-6 text-accent" />}
         />
 
+        {isAdmin && (
+          <div className="flex justify-start md:justify-end mb-4 px-4 md:px-0">
+            <button
+              onClick={() => navigate("/admin?tab=majors&openModal=true")}
+              className="px-6 py-3 bg-primary text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 shrink-0"
+            >
+              <Plus className="w-5 h-5" />
+              {isAr ? "إضافة تخصص" : "Add Major"}
+            </button>
+          </div>
+        )}
+
         <m.div
           variants={containerVariants}
           initial="hidden"
@@ -65,76 +87,94 @@ export default function Majors() {
               GraduationCap;
 
             return (
-              <m.button
-                key={major.id}
-                variants={cardVariants}
-                onClick={() => navigate(`/major/${major.id}`)}
-                onMouseEnter={() => prefetchPage(PAGE_IMPORTS.MajorPage)}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className={cn(
-                  getBentoClass(i),
-                  "group relative p-0 rounded-xl md:rounded-[2rem] overflow-hidden border border-border shadow-sm",
-                  "bg-card transition-all duration-500 text-start",
-                  "hover:border-accent/30 hover:shadow-lg",
-                  "flex flex-row md:flex-col h-20 md:h-auto"
-                )}
-              >
-                {/* Background */}
-                <div className="relative w-24 md:w-full h-full md:absolute md:inset-0 z-0 shrink-0">
-                  <img
-                    src={major.imageUrl}
-                    alt={isAr ? major.nameAr : major.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover object-center opacity-100 md:opacity-90 dark:md:opacity-60 transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
-                  <div className={cn("hidden md:block absolute inset-0 bg-gradient-to-br opacity-20 mix-blend-overlay", major.color)} />
-                </div>
-
-                {/* Accent glow */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-                  style={{ background: `radial-gradient(circle at 50% 90%, ${major.accentColor}22 0%, transparent 70%)` }} />
-
-                {/* Content */}
-                <div className="relative z-10 flex-1 h-full p-3 md:p-5 flex flex-col items-start justify-center md:justify-end">
-                  <div className="hidden md:inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-xl mb-3 transform transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
-                    <Icon className="w-5.5 h-5.5 text-white" strokeWidth={1.5} />
+              <m.div key={major.id} variants={cardVariants} className={cn("relative group", getBentoClass(i))}>
+                <m.button
+                  onClick={() => navigate(`/major/${major.id}`)}
+                  onMouseEnter={() => prefetchPage(PAGE_IMPORTS.MajorPage)}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={cn(
+                    "relative p-0 rounded-xl md:rounded-[2rem] overflow-hidden border border-border shadow-sm",
+                    "bg-card transition-all duration-500 text-start",
+                    "hover:border-accent/30 hover:shadow-lg",
+                    "flex flex-row md:flex-col h-full w-full"
+                  )}
+                >
+                  {/* Background */}
+                  <div className="relative w-24 md:w-full h-full md:absolute md:inset-0 z-0 shrink-0">
+                    <img
+                      src={major.imageUrl}
+                      alt={isAr ? major.nameAr : major.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-center opacity-100 md:opacity-90 dark:md:opacity-60 transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+                    <div className={cn("hidden md:block absolute inset-0 bg-gradient-to-br opacity-20 mix-blend-overlay", major.color)} />
                   </div>
 
-                  <h3 className="text-[17px] md:text-2xl font-black text-foreground mb-0.5 md:mb-1.5 tracking-tight leading-tight group-hover:text-accent transition-colors">
-                    {isAr ? major.nameAr : major.name}
-                  </h3>
-                  
-                  <p className="text-muted-foreground text-[11px] md:text-xs leading-relaxed line-clamp-1 md:line-clamp-2 mb-0 md:mb-4 font-medium">
-                    {isAr ? major.descriptionAr : major.description}
-                  </p>
+                  {/* Accent glow */}
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
+                    style={{ background: `radial-gradient(circle at 50% 90%, ${major.accentColor}22 0%, transparent 70%)` }} />
 
-                  <div className="hidden md:flex items-center justify-between border-t border-border/50 pt-3 w-full">
-                    <span
-                      className="inline-flex items-center gap-1.5 text-[11px] font-black tracking-widest uppercase transition-all duration-300 group-hover:gap-2.5"
-                      style={{ color: major.accentColor }}
-                    >
-                      {isAr ? "عرض التفاصيل" : "View Details"}
-                      <ChevronRight className={cn("w-3.5 h-3.5", dir === "rtl" ? "rotate-180" : "")} />
-                    </span>
-                    {major.studyPlanUrl && (
-                      <span className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-widest">
-                        {isAr ? "PDF متاح" : "PDF available"}
+                  {/* Content */}
+                  <div className="relative z-10 flex-1 h-full p-3 md:p-5 flex flex-col items-start justify-center md:justify-end">
+                    <div className="hidden md:inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-xl mb-3 transform transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
+                      <Icon className="w-5.5 h-5.5 text-white" strokeWidth={1.5} />
+                    </div>
+
+                    <h3 className="text-[17px] md:text-2xl font-black text-foreground mb-0.5 md:mb-1.5 tracking-tight leading-tight group-hover:text-accent transition-colors">
+                      {isAr ? major.nameAr : major.name}
+                    </h3>
+
+                    <p className="text-muted-foreground text-[11px] md:text-xs leading-relaxed line-clamp-1 md:line-clamp-2 mb-0 md:mb-4 font-medium">
+                      {isAr ? major.descriptionAr : major.description}
+                    </p>
+
+                    <div className="hidden md:flex items-center justify-between border-t border-border/50 pt-3 w-full">
+                      <span
+                        className="inline-flex items-center gap-1.5 text-[11px] font-black tracking-widest uppercase transition-all duration-300 group-hover:gap-2.5"
+                        style={{ color: major.accentColor }}
+                      >
+                        {isAr ? "عرض التفاصيل" : "View Details"}
+                        <ChevronRight className={cn("w-3.5 h-3.5", dir === "rtl" ? "rotate-180" : "")} />
                       </span>
-                    )}
+                      {major.studyPlanUrl && (
+                        <span className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-widest">
+                          {isAr ? "PDF متاح" : "PDF available"}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                <div className="md:hidden pr-4 rtl:pl-4">
-                  <ChevronRight className={cn("w-5 h-5 text-muted-foreground/40", dir === "rtl" ? "rotate-180" : "")} />
-                </div>
+                  <div className="md:hidden pr-4 rtl:pl-4">
+                    <ChevronRight className={cn("w-5 h-5 text-muted-foreground/40", dir === "rtl" ? "rotate-180" : "")} />
+                  </div>
 
-                {/* Corner lines */}
-                <div className="absolute top-0 left-0 w-10 h-10 border-t-2 border-l-2 border-border/20 rounded-tl-[2.5rem] group-hover:border-accent/25 transition-colors duration-500" />
-                <div className="absolute bottom-0 right-0 w-10 h-10 border-b-2 border-r-2 border-border/20 rounded-br-[2.5rem] group-hover:border-accent/25 transition-colors duration-500" />
-              </m.button>
+                  {/* Corner lines */}
+                  <div className="absolute top-0 left-0 w-10 h-10 border-t-2 border-l-2 border-border/20 rounded-tl-[2.5rem] group-hover:border-accent/25 transition-colors duration-500 pointer-events-none" />
+                  <div className="absolute bottom-0 right-0 w-10 h-10 border-b-2 border-r-2 border-border/20 rounded-br-[2.5rem] group-hover:border-accent/25 transition-colors duration-500 pointer-events-none" />
+                </m.button>
+
+                {isAdmin && (
+                  <div className="absolute top-4 ltr:right-4 rtl:left-4 flex gap-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={(e) => { e.stopPropagation(); navigate("/admin?tab=majors&openModal=true"); }}
+                      className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-blue-500/80 text-white flex items-center justify-center hover:bg-blue-600 transition-colors shadow-lg backdrop-blur-md"
+                      title={isAr ? "تعديل" : "Edit"}
+                    >
+                      <Edit className="w-4 h-4 md:w-5 md:h-5" />
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); toast.success(isAr ? "تم حذف التخصص" : "Major deleted"); }}
+                      className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-red-500/80 text-white flex items-center justify-center hover:bg-red-600 transition-colors shadow-lg backdrop-blur-md"
+                      title={isAr ? "حذف" : "Delete"}
+                    >
+                      <Trash2 className="w-4 h-4 md:w-5 md:h-5" />
+                    </button>
+                  </div>
+                )}
+              </m.div>
             );
           })}
         </m.div>
@@ -142,3 +182,4 @@ export default function Majors() {
     </m.div>
   );
 }
+

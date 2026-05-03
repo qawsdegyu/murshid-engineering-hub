@@ -13,7 +13,8 @@ export interface BuildingWing {
 export interface BuildingFloor {
   levelAr: string;
   levelEn: string;
-  wings: BuildingWing[];
+  wings?: BuildingWing[];
+  sections?: BuildingWing[];
 }
 
 export interface Building {

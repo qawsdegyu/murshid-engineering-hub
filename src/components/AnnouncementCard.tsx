@@ -2,7 +2,10 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Megaphone, Sparkles, ArrowRight } from "lucide-react";
 import { usePreferences } from "@/contexts/PreferencesContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { memo } from "react";
+import { toast } from "sonner";
+import { Edit, Trash2 } from "lucide-react";
 import { announcements } from "../data/mockData";
 import type { Announcement } from "../data/mockData";
 
@@ -13,6 +16,12 @@ interface AnnouncementCardProps {
 
 const AnnouncementCard = memo(({ id, data }: AnnouncementCardProps) => {
   const { dir, lang } = usePreferences();
+  const { user } = useAuth();
+  const ALLOWED_EMAILS = [
+    "mocvskhfssr@gmail.com",
+    "mohammedsaqer151@gmail.com"
+  ];
+  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
 
   const ann = data || (id && announcements.find(a => a.id === id)) || announcements[0];
   if (!ann) return null;
@@ -30,20 +39,20 @@ const AnnouncementCard = memo(({ id, data }: AnnouncementCardProps) => {
       whileInView={{ opacity: 1, scale: 1 }}
       whileHover={{ y: -8, transition: { duration: 0.2 } }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="h-full"
+      className="h-full group"
     >
       <Link
         to={`/announcement/${targetId}`}
         aria-label={title}
-        className="group relative flex flex-col md:flex-row h-full overflow-hidden rounded-3xl bg-card border border-border backdrop-blur-2xl hover:border-accent shadow-[0_8px_32px_rgba(0,0,0,0.1)] hover:shadow-[0_0_40px_hsl(var(--accent)/0.15)] transition-all duration-500 min-h-[160px]"
+        className="relative flex flex-col md:flex-row h-full overflow-hidden rounded-3xl bg-card border border-border backdrop-blur-2xl hover:border-accent shadow-[0_8px_32px_rgba(0,0,0,0.1)] hover:shadow-[0_0_40px_hsl(var(--accent)/0.15)] transition-all duration-500 min-h-[160px]"
       >
         {/* Featured Image */}
         <div className="relative w-full md:w-[280px] lg:w-[320px] h-48 md:h-auto overflow-hidden shrink-0">
           {imageUrl ? (
-            <img 
-              src={imageUrl} 
-              alt={title} 
-              className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
+            <img
+              src={imageUrl}
+              alt={title}
+              className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
             />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-surface to-background grid place-items-center">
@@ -51,7 +60,7 @@ const AnnouncementCard = memo(({ id, data }: AnnouncementCardProps) => {
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-card via-card/40 to-transparent" />
-          
+
           {/* Badge */}
           <div className="absolute top-4 ltr:left-4 rtl:right-4">
             <div className="px-3 py-1 rounded-full bg-accent/10 backdrop-blur-md border border-accent/30 text-accent text-[10px] font-black uppercase tracking-widest shadow-2xl">
@@ -83,6 +92,25 @@ const AnnouncementCard = memo(({ id, data }: AnnouncementCardProps) => {
         {/* Decorative Internal Glow */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-accent/5 blur-[80px] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
       </Link>
+      {isAdmin && (
+        <div className="absolute top-4 ltr:right-4 rtl:left-4 flex gap-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+          <Link
+            to="/admin?tab=announcements&openModal=true"
+            className="w-10 h-10 rounded-full bg-blue-500/80 text-white flex items-center justify-center hover:bg-blue-600 transition-colors shadow-lg backdrop-blur-md"
+            title={lang === "ar" ? "تعديل" : "Edit"}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Edit className="w-5 h-5" />
+          </Link>
+          <button
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); toast.success(lang === "ar" ? "تم حذف الإعلان" : "Announcement deleted"); }}
+            className="w-10 h-10 rounded-full bg-red-500/80 text-white flex items-center justify-center hover:bg-red-600 transition-colors shadow-lg backdrop-blur-md"
+            title={lang === "ar" ? "حذف" : "Delete"}
+          >
+            <Trash2 className="w-5 h-5" />
+          </button>
+        </div>
+      )}
     </motion.div>
   );
 });

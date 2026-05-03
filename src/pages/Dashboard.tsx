@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { m, type Variants } from "framer-motion";
-import { Calculator, Users, BookOpen, GraduationCap, ShoppingBag, ArrowRight, MapPin, ExternalLink, FileText, BookOpenText, BrainCircuit } from "lucide-react";
+import { Calculator, Users, BookOpen, GraduationCap, ShoppingBag, ArrowRight, MapPin, ExternalLink, FileText, BookOpenText, BrainCircuit, Plus } from "lucide-react";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -9,8 +9,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import AnnouncementCard from "@/components/AnnouncementCard";
 import QuickLinkCard from "@/components/QuickLinkCard";
 import BauQuickLinks from "@/components/BauQuickLinks";
-import { buildings } from "@/data/buildings";
+import { type Building } from "@/data/buildings";
 import { cn } from "@/lib/utils";
+import AdSpace from "@/components/AdSpace";
 import { PAGE_IMPORTS, prefetchPage } from "@/lib/prefetch";
 
 
@@ -31,6 +32,7 @@ export default function Dashboard() {
   const [profile, setProfile] = useState<{ name: string | null; major: string | null; isAdmin: boolean }>({ name: null, major: null, isAdmin: false });
   const [isProfileLoading, setIsProfileLoading] = useState(true);
   const [announcementsList, setAnnouncementsList] = useState<any[]>([]);
+  const [buildingsList, setBuildingsList] = useState<Building[]>([]);
 
   useEffect(() => {
     async function getProfileAndAnnouncements() {
@@ -48,56 +50,72 @@ export default function Dashboard() {
           .maybeSingle();
 
         let currentMajor = null;
-        let isAdmin = false;
+        const ALLOWED_ADMINS = ["mocvskhfssr@gmail.com", "mohammedsaqer151@gmail.com"];
+        const isEmailAdmin = user.email && ALLOWED_ADMINS.includes(user.email.toLowerCase());
+        let isAdmin = !!isEmailAdmin;
 
         if (profileData) {
           const first = profileData.full_name?.split(" ")[0] || "المستقبل";
           currentMajor = profileData.major;
-          isAdmin = !!profileData.is_admin;
+          isAdmin = !!profileData.is_admin || !!isEmailAdmin;
           setProfile({ name: first, major: currentMajor, isAdmin });
-        } else if (user?.user_metadata?.full_name) {
-          // Fallback to metadata if profile table is empty or request fails
-          const first = user.user_metadata.full_name.split(" ")[0];
-          setProfile({ name: first, major: user.user_metadata.major || null, isAdmin: false });
+        } else if (user?.user_metadata?.full_name || isEmailAdmin) {
+          const name = user?.user_metadata?.full_name || (isEmailAdmin ? "Admin" : "المستقبل");
+          const first = name.split(" ")[0];
+          setProfile({ name: first, major: user?.user_metadata?.major || null, isAdmin: !!isEmailAdmin });
         }
 
         // 2. Fetch Announcements from Supabase
         const { data: announcementsData, error: annError } = await supabase
           .from("announcements")
-          .select("*")
+          .select(`
+            id,
+            title,
+            title_ar,
+            short_description,
+            short_description_ar,
+            full_description,
+            full_description_ar,
+            badge_ar,
+            image_url,
+            is_global,
+            target_major,
+            created_at
+          `)
           .order("created_at", { ascending: false });
 
-        if (announcementsData && announcementsData.length > 0) {
-          // Filtering Logic:
-          // Admin sees all.
-          // Student sees: is_global = true OR target_major == user_major
+        if (announcementsData) {
+          // Admin sees all. Student sees: is_global = true OR target_major == user_major
           const filtered = announcementsData.filter(ann => {
             if (isAdmin) return true;
             if (ann.is_global) return true;
             return ann.target_major === currentMajor;
           });
+          setAnnouncementsList(filtered);
+        }
 
-          if (filtered.length > 0) {
-            setAnnouncementsList(filtered);
-          } else {
-            // Fallback to local mock data if filtering results in empty list
-            const { announcements: localAnnouncements } = await import("@/data/announcements");
-            const localFiltered = localAnnouncements.filter(ann => {
-              if (isAdmin) return true;
-              if (ann.is_global) return true;
-              return ann.target_major === currentMajor;
-            });
-            setAnnouncementsList(localFiltered);
-          }
+        // 3. Fetch Buildings (Featured)
+        const { data: buildingsData } = await supabase
+          .from("buildings")
+          .select(`
+            id,
+            nameAr:name_ar,
+            nameEn:name_en,
+            descAr:desc_ar,
+            descEn:desc_en,
+            imageUrl:image_url,
+            mapUrl:map_url,
+            tag,
+            tagEn:tag_en
+          `)
+          .eq("is_featured", true)
+          .limit(3);
+
+        if (buildingsData && buildingsData.length > 0) {
+          setBuildingsList(buildingsData as any);
         } else {
-          // Fallback to local mock data if Supabase table is missing or empty
-          const { announcements: localAnnouncements } = await import("@/data/announcements");
-          const localFiltered = localAnnouncements.filter(ann => {
-            if (isAdmin) return true;
-            if (ann.is_global) return true;
-            return ann.target_major === currentMajor;
-          });
-          setAnnouncementsList(localFiltered);
+          const { buildings: localBuildings } = await import("@/data/buildings");
+          setBuildingsList(localBuildings.slice(0, 3));
         }
       } catch (err) {
         console.error("Critical Dashboard Fetch Error:", err);
@@ -272,11 +290,32 @@ export default function Dashboard() {
                 {lang === "ar" ? "الإعلانات والمستجدات" : "Announcements & Updates"}
               </h2>
               <div className="h-[2px] flex-1 bg-gradient-to-r from-accent/50 to-transparent rounded-full" />
+              {profile.isAdmin && (
+                <Link to="/admin?tab=announcements&openModal=true" className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl font-bold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20 shrink-0">
+                  <Plus className="w-5 h-5" />
+                  <span className="hidden sm:inline">{lang === "ar" ? "إضافة إعلان" : "Add Announcement"}</span>
+                </Link>
+              )}
             </div>
+
+            {/* Top Banner Ad Slot */}
+            <AdSpace placement="top_banner" className="mb-8" />
 
             <div className="grid grid-cols-1 gap-4 md:gap-6">
               {announcementsList.map((ann, idx) => (
-                <AnnouncementCard key={ann.id || idx} data={ann} />
+                <AnnouncementCard 
+                  key={ann.id || idx} 
+                  data={{
+                    ...ann,
+                    titleAr: ann.title_ar,
+                    shortDescription: ann.short_description,
+                    shortDescriptionAr: ann.short_description_ar,
+                    fullDescription: ann.full_description,
+                    fullDescriptionAr: ann.full_description_ar,
+                    badgeAr: ann.badge_ar,
+                    imageUrl: ann.image_url
+                  }} 
+                />
               ))}
             </div>
           </div>
@@ -319,7 +358,7 @@ export default function Dashboard() {
             <div className="h-[2px] flex-1 bg-gradient-to-r from-accent/50 via-accent/5 to-transparent rounded-full" />
           </div>
 
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:flex lg:justify-center lg:gap-10">
+          <div className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:flex lg:justify-center lg:gap-16">
             {quickActions?.map((a) => (
               <QuickLinkCard
                 key={a.to}
@@ -339,7 +378,7 @@ export default function Dashboard() {
             <div className="h-px flex-1 mx-6 md:mx-10 bg-gradient-to-r from-accent/40 to-transparent" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            {buildings?.slice(0, 3).map((b) => (
+            {buildingsList.map((b) => (
               <m.a
                 key={b.id}
                 href={b.mapUrl}
@@ -395,3 +434,4 @@ export default function Dashboard() {
     </m.div>
   );
 }
+

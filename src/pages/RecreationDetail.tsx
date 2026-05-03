@@ -47,22 +47,23 @@ export default function RecreationDetail() {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
       transition={{ type: "spring", stiffness: 260, damping: 20 }}
-      className="font-cairo min-h-screen bg-background max-w-[1440px] mx-auto w-full px-4 sm:px-6 md:px-8 pt-24 pb-12"
+      className="font-cairo min-h-screen bg-background w-full px-0 pt-16 md:pt-20 pb-12 overflow-x-hidden"
     >
-      <Link
-        to={`/recreation/${place.category}`}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-accent mb-6 transition-colors"
-      >
-        <ArrowLeft className={`h-4 w-4 ${dir === "rtl" ? "rotate-180" : ""}`} />
-        {lang === "ar" ? meta.labelAr : meta.label}
-      </Link>
+      <div className="fixed top-28 ltr:left-6 rtl:right-6 z-50">
+        <Link
+          to={`/recreation/${place.category}`}
+          className="flex items-center justify-center h-12 w-12 rounded-full bg-background/80 backdrop-blur-md border border-border shadow-xl hover:bg-accent hover:text-accent-foreground transition-all duration-300 group"
+        >
+          <ArrowLeft className={`h-6 w-6 transition-transform group-hover:scale-110 ${dir === "rtl" ? "rotate-180" : ""}`} />
+        </Link>
+      </div>
 
       {/* HERO */}
       <motion.section
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative w-full h-56 sm:h-72 rounded-2xl overflow-hidden shadow-elegant mb-6 border border-border"
+        className="relative w-full h-[40vh] md:h-[60vh] overflow-hidden shadow-elegant mb-8"
       >
         {place.imageUrl ? (
           <img src={place.imageUrl} alt={name} className="w-full h-full object-cover" />
@@ -75,44 +76,40 @@ export default function RecreationDetail() {
                 backgroundSize: "40px 40px",
               }}
             />
-            <div className="relative z-10 h-full grid place-items-center">
-              <div className="text-center">
-                <div className="mx-auto h-16 w-16 rounded-2xl bg-white/15 backdrop-blur-md grid place-items-center border border-white/30 shadow-elegant mb-2">
-                  <ImagePlus className="h-8 w-8 text-white" strokeWidth={1.5} />
-                </div>
-                <div className="text-white font-bold drop-shadow">
-                  {lang === "ar" ? "أضف صورة المكان" : "Place image placeholder"}
-                </div>
-              </div>
-            </div>
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/30 to-transparent pointer-events-none" />
-        <div className={`absolute top-4 ltr:left-4 rtl:right-4 h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-gradient-to-br ${meta.gradient} grid place-items-center text-white shadow-lg ring-2 ring-white/20`}>
-          <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.6} />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-black/20" />
+        
+        {/* Floating Category Icon - This is the "Shortcuts Icon" the user might be referring to */}
+        <div className={`absolute bottom-8 ltr:left-8 rtl:right-8 h-16 w-16 md:h-24 md:w-24 rounded-2xl bg-white/10 backdrop-blur-xl grid place-items-center text-white shadow-2xl border border-white/20 ring-4 ring-white/10`}>
+          <Icon className="h-8 w-8 md:h-12 md:w-12" strokeWidth={1.5} />
         </div>
       </motion.section>
 
-      {/* TITLE + meta */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1, duration: 0.4 }}
-        className="mb-6 sm:mb-8"
-      >
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-foreground tracking-tight mb-3 sm:mb-4">
-          {name}
-        </h1>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary/20 text-foreground font-semibold">
-            <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-accent" /> {dist}
-          </span>
-          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-accent/10 text-accent border border-accent/30 font-black tabular-nums">
-            {priceLevelLabel(place.priceLevel)}
-          </span>
-        </div>
-        <p className="mt-4 sm:mt-5 text-sm sm:text-base leading-relaxed text-muted-foreground font-medium max-w-3xl">{desc}</p>
-      </motion.div>
+      {/* Main Content Wrap */}
+      <div className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-20">
+        {/* TITLE + meta */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1, duration: 0.5 }}
+          className="mb-10"
+        >
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6">
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-foreground tracking-tighter leading-tight font-['Cairo']">
+              {name}
+            </h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent/10 text-accent border border-accent/20 font-black text-sm md:text-base">
+                <Clock className="h-4 w-4 md:h-5 md:w-5" /> {dist}
+              </span>
+              <span className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-secondary/20 text-foreground font-black text-sm md:text-base tabular-nums">
+                {priceLevelLabel(place.priceLevel)}
+              </span>
+            </div>
+          </div>
+          <p className="text-lg md:text-xl lg:text-2xl leading-relaxed text-muted-foreground font-medium max-w-4xl opacity-90">{desc}</p>
+        </motion.div>
 
       {/* CONTENT GRID */}
       <div className="grid lg:grid-cols-3 gap-6 sm:gap-8">
@@ -190,6 +187,7 @@ export default function RecreationDetail() {
             </span>
           </div>
         </motion.aside>
+        </div>
       </div>
     </motion.div>
   );

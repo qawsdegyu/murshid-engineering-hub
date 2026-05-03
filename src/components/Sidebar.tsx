@@ -1,15 +1,21 @@
 import { useState, memo, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard, GraduationCap, BookOpen, Users, Calculator, ShoppingBag, Sparkles, Settings, Menu, X, MapPin, ArrowLeft, ArrowRight,
+  LayoutDashboard, GraduationCap, BookOpen, Users, Calculator, ShoppingBag, Sparkles, Settings, Menu, X, MapPin, ArrowLeft, ArrowRight, ShieldAlert
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
-import { LogIn, LogOut, User } from "lucide-react";
+import { LogIn, LogOut, User, Megaphone } from "lucide-react";
+import AdSpace from "@/components/AdSpace";
 import { PAGE_IMPORTS, prefetchPage } from "@/lib/prefetch";
 
+
+interface AdSpaceProps {
+  placement?: "top_banner" | "sidebar" | "vault_banner" | "majors_sidebar";
+  className?: string;
+}
 
 interface SidebarProps {
   isOpen: boolean;
@@ -50,29 +56,29 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
     end ? location.pathname === to : location.pathname.startsWith(to);
 
   const sideClasses = cn(
-    "fixed top-0 z-40 h-[100dvh] bg-sidebar/95 backdrop-blur-[20px] border-sidebar-border transition-all duration-200 [transition-timing-function:cubic-bezier(0.33,1,0.68,1)] flex flex-col shadow-2xl will-change-transform",
+    "fixed top-0 z-40 h-[100dvh] bg-sidebar/95 backdrop-blur-[20px] border-sidebar-border transition-all duration-300 [transition-timing-function:cubic-bezier(0.33,1,0.68,1)] flex flex-col shadow-2xl will-change-transform",
     dir === "rtl" ? "right-0 border-l" : "left-0 border-r",
-    "w-[55%] md:w-60", // Strict width: 55% Mobile, 240px Desktop
+    "w-[70%] md:w-64", // Slightly wider for better readability in Arabic
     isOpen ? "translate-x-0" : (dir === "rtl" ? "translate-x-full" : "-translate-x-full"),
   );
 
   return (
     <>
       {/* Backdrop */}
-      <div 
+      <div
         className={cn(
           "fixed inset-0 bg-background/60 backdrop-blur-sm z-30 transition-opacity duration-200",
           isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         )}
-        onClick={() => onOpenChange(false)} 
+        onClick={() => onOpenChange(false)}
       />
 
       <aside className={cn(sideClasses, "border-sidebar-border")}>
         {/* Logo area - Highly compact */}
         <div className="p-2 md:p-3 flex items-center gap-2 border-b border-sidebar-border/50">
-          <img 
-        src="/rs.png" 
-            alt="Murshid Logo" 
+          <img
+            src="/rs.png"
+            alt="Murshid Logo"
             className="h-8 w-8 md:h-9 md:w-9 rounded-full object-contain shadow-lg shrink-0 border border-sidebar-border/20"
             loading="lazy"
             decoding="async"
@@ -95,19 +101,25 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
                   onClick={() => onOpenChange(false)}
                   onMouseEnter={() => prefetchPage(it.prefetch)}
                   className={cn(
-                    "group relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all active-press w-full",
+                    "group relative flex items-center gap-3 px-3 py-2 rounded-xl transition-all active-press w-full",
                     active
                       ? "gradient-primary text-primary-foreground shadow-md border border-white/20"
                       : "hover:bg-accent/5 text-sidebar-foreground hover:text-accent"
                   )}
                 >
-                  <it.icon className={cn("h-[18px] w-[18px] shrink-0 transition-colors navy-pop", active ? "text-primary-foreground" : "group-hover:text-accent")} />
-                  <span className="font-bold text-sm whitespace-nowrap overflow-hidden text-ellipsis navy-pop">{it.label}</span>
+                  <it.icon className={cn("h-[20px] w-[20px] shrink-0 transition-colors navy-pop", active ? "text-primary-foreground" : "group-hover:text-accent")} />
+                  <span className="font-bold text-sm md:text-base whitespace-nowrap overflow-hidden text-ellipsis navy-pop flex-1">{it.label}</span>
+                  {active && <div className={cn("absolute w-1.5 h-6 bg-white rounded-full", dir === "rtl" ? "left-1" : "right-1")} />}
                 </Link>
               </div>
             );
           })}
         </nav>
+
+        {/* Sidebar Ad Slot - Only shows if an active ad exists */}
+        <div className="px-2 mb-2">
+           <AdSpace placement="sidebar" className="py-0" />
+        </div>
 
         {/* Bottom actions - Minimalist */}
         <div className="p-2 pb-6 md:pb-2 border-t border-sidebar-border/50 space-y-1">
@@ -158,6 +170,21 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
             <Settings className="h-[18px] w-[18px] shrink-0 navy-pop" />
             <span className="font-bold text-sm whitespace-nowrap navy-pop">{t.nav.settings}</span>
           </Link>
+          {user && (user.email === "mocvskhfssr@gmail.com" || user.email === "mohammedsaqer151@gmail.com") && (
+            <Link
+              to="/admin"
+              onClick={() => onOpenChange(false)}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2 rounded-xl transition-all w-full",
+                isActive("/admin")
+                  ? "gradient-primary text-primary-foreground shadow-sm border border-white/20"
+                  : "hover:bg-red-500/10 text-sidebar-foreground hover:text-red-500"
+              )}
+            >
+              <ShieldAlert className={cn("h-[20px] w-[20px] shrink-0 navy-pop")} />
+              <span className="font-bold text-sm md:text-base whitespace-nowrap navy-pop flex-1">{dir === "rtl" ? "لوحة المسؤول" : "Admin Panel"}</span>
+            </Link>
+          )}
         </div>
       </aside>
     </>

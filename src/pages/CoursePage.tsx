@@ -6,9 +6,9 @@ import {
   ExternalLink, Share2, Youtube, MessageCircle,
   Book as BookIcon, ClipboardList, Video
 } from "lucide-react";
-import { 
-  courses, resourcesByCourse, instructorsByCourse, 
-  faculty, type Resource 
+import {
+  courses, resourcesByCourse, instructorsByCourse,
+  faculty, type Resource
 } from "@/data/mockData";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { cn } from "@/lib/utils";
@@ -39,7 +39,7 @@ export default function CoursePage() {
         <div className="text-center">
           <GraduationCap className="h-20 w-20 text-slate-800 mb-6 mx-auto" />
           <h2 className="text-2xl font-black mb-4">{isAr ? "المادة غير موجودة" : "Course Not Found"}</h2>
-          <button 
+          <button
             onClick={() => navigate(-1)}
             className="px-8 py-3 rounded-2xl bg-surface/5 border border-border hover:bg-surface/10 transition-all font-bold"
           >
@@ -68,8 +68,8 @@ export default function CoursePage() {
   };
 
   return (
-    <div 
-      dir={dir} 
+    <div
+      dir={dir}
       className="min-h-screen pb-24 transition-colors duration-300 animate-in fade-in duration-500"
     >
 
@@ -112,8 +112,8 @@ export default function CoursePage() {
                   onClick={() => setActiveTab(isActive ? null : tab.id)}
                   className={cn(
                     "relative flex items-center gap-2.5 px-6 py-3 rounded-2xl text-xs md:text-sm font-black transition-all duration-500 group overflow-hidden",
-                    isActive 
-                      ? "text-primary-foreground shadow-xl bg-primary" 
+                    isActive
+                      ? "text-primary-foreground shadow-xl bg-primary"
                       : "text-muted-foreground hover:text-foreground bg-surface border border-border"
                   )}
                   style={isActive ? { background: `linear-gradient(135deg, ${tab.color}, ${tab.color}dd)` } : {}}
@@ -128,38 +128,38 @@ export default function CoursePage() {
 
         <div className="min-h-[60vh] relative mb-20">
           <AnimatePresence mode="wait">
-          {!activeTab ? (
-            <motion.div
-              key="placeholder"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex flex-col items-center justify-center py-20 bg-surface/40 border border-dashed border-border rounded-[3rem]"
-            >
-              <div className="w-20 h-20 rounded-[2.5rem] bg-accent/10 flex items-center justify-center mb-6">
-                <Library className="w-10 h-10 text-accent" />
-              </div>
-              <h3 className="text-2xl font-black text-foreground mb-2">
-                {isAr ? "اختر تصنيفاً للعرض" : "Select a category to view"}
-              </h3>
-              <p className="text-sm text-muted-foreground font-bold max-w-xs text-center px-4">
-                {isAr ? "انقر على أحد الأزرار في الأعلى لاستعراض الملفات والمصادر" : "Click on one of the buttons above to explore files and resources"}
-              </p>
-            </motion.div>
-          ) : (
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="w-full"
-            >
-              <MaterialList 
-                items={getFilteredResources()} 
-                emptyMessage={isAr ? "سيتم إضافة المحتوى قريباً ✨" : "Content coming soon ✨"} 
-              />
-            </motion.div>
-          )}
+            {!activeTab ? (
+              <motion.div
+                key="placeholder"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="flex flex-col items-center justify-center py-20 bg-surface/40 border border-dashed border-border rounded-[3rem]"
+              >
+                <div className="w-20 h-20 rounded-[2.5rem] bg-accent/10 flex items-center justify-center mb-6">
+                  <Library className="w-10 h-10 text-accent" />
+                </div>
+                <h3 className="text-2xl font-black text-foreground mb-2">
+                  {isAr ? "اختر تصنيفاً للعرض" : "Select a category to view"}
+                </h3>
+                <p className="text-sm text-muted-foreground font-bold max-w-xs text-center px-4">
+                  {isAr ? "انقر على أحد الأزرار في الأعلى لاستعراض الملفات والمصادر" : "Click on one of the buttons above to explore files and resources"}
+                </p>
+              </motion.div>
+            ) : (
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="w-full"
+              >
+                <MaterialList
+                  items={getFilteredResources()}
+                  emptyMessage={isAr ? "سيتم إضافة المحتوى قريباً ✨" : "Content coming soon ✨"}
+                />
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
 
@@ -181,7 +181,7 @@ export default function CoursePage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-12 border-t border-slate-200 dark:border-white/5">
                 {courseInstructors.length > 0 ? (
                   courseInstructors.map((ins) => (
-                    <div 
+                    <div
                       key={ins.id}
                       className="p-8 rounded-[2.5rem] bg-white/80 border border-slate-200 dark:bg-white/[0.03] dark:border-white/[0.08] flex items-center gap-5"
                     >
@@ -223,7 +223,7 @@ export default function CoursePage() {
           )}
         </div>
 
-        <section 
+        <section
           className="mt-32 relative overflow-hidden rounded-[3.5rem] p-1 bg-surface/80 border border-border shadow-sm backdrop-blur-xl transition-all duration-500 animate-in fade-in duration-1000"
         >
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,hsl(var(--accent)/0.15),transparent)] pointer-events-none" />
@@ -237,8 +237,8 @@ export default function CoursePage() {
                   {isAr ? "شاركنا مصادرك التعليمية" : "Share your educational resources"}
                 </h4>
                 <p className="text-muted-foreground font-bold text-lg leading-relaxed max-w-xl">
-                  {isAr 
-                    ? "عندك ملخص أو فيديو مفيد؟ شاركنا لتفيد غيرك" 
+                  {isAr
+                    ? "عندك ملخص أو فيديو مفيد؟ شاركنا لتفيد غيرك"
                     : "Have a helpful summary or video? Share it with us to benefit others."}
                 </p>
               </div>

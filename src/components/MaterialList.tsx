@@ -2,7 +2,11 @@ import { motion } from "framer-motion";
 import { Download, FileText, BookMarked, FileCheck, PlayCircle, Eye, ExternalLink } from "lucide-react";
 import { type Resource } from "@/data/mockData";
 import { usePreferences } from "@/contexts/PreferencesContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
+import { Edit, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 interface MaterialListProps {
   items: Resource[];
@@ -27,7 +31,15 @@ const getDownloadLink = (r: Resource) => {
 
 export default function MaterialList({ items, emptyMessage }: MaterialListProps) {
   const { t, lang, dir } = usePreferences();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const isAr = lang === "ar";
+  
+  const ALLOWED_EMAILS = [
+    "mocvskhfssr@gmail.com",
+    "mohammedsaqer151@gmail.com"
+  ];
+  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
 
   if (items.length === 0) {
     return (
@@ -85,18 +97,38 @@ export default function MaterialList({ items, emptyMessage }: MaterialListProps)
               </div>
             </div>
 
-            {/* Icon on the End side - Scaled down */}
-            <div className={cn(
-              "shrink-0 w-8 h-8 md:w-12 md:h-12 lg:w-14 lg:h-14 rounded-xl flex items-center justify-center transition-all duration-300 pointer-events-none",
-              isVideo 
-                ? "bg-red-500/10 text-red-500 group-hover:bg-white/20 group-hover:text-white" 
-                : "bg-surface/80 text-muted-foreground group-hover:text-accent border border-border/50 shadow-inner"
-            )}>
-              {isVideo ? (
-                <PlayCircle className="w-4 h-4 md:w-6 md:h-6 lg:w-7 lg:h-7" />
-              ) : (
-                <Download className="w-4 h-4 md:w-6 md:h-6 lg:w-7 lg:h-7" />
+            <div className="flex items-center gap-2 md:gap-4 shrink-0">
+              {isAdmin && (
+                <div className="flex gap-2">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); navigate("/admin?tab=courses&openModal=true"); }}
+                    className={cn("w-8 h-8 rounded-full text-white flex items-center justify-center transition-colors shadow-sm", isVideo ? "bg-white/20 hover:bg-white/40" : "bg-blue-500/80 hover:bg-blue-600")}
+                    title={isAr ? "تعديل" : "Edit"}
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); toast.success(isAr ? "تم حذف الملف" : "File deleted"); }}
+                    className={cn("w-8 h-8 rounded-full text-white flex items-center justify-center transition-colors shadow-sm", isVideo ? "bg-white/20 hover:bg-red-500/80" : "bg-red-500/80 hover:bg-red-600")}
+                    title={isAr ? "حذف" : "Delete"}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               )}
+              {/* Icon on the End side - Scaled down */}
+              <div className={cn(
+                "shrink-0 w-8 h-8 md:w-12 md:h-12 lg:w-14 lg:h-14 rounded-xl flex items-center justify-center transition-all duration-300 pointer-events-none",
+                isVideo 
+                  ? "bg-red-500/10 text-red-500 group-hover:bg-white/20 group-hover:text-white" 
+                  : "bg-surface/80 text-muted-foreground group-hover:text-accent border border-border/50 shadow-inner"
+              )}>
+                {isVideo ? (
+                  <PlayCircle className="w-4 h-4 md:w-6 md:h-6 lg:w-7 lg:h-7" />
+                ) : (
+                  <Download className="w-4 h-4 md:w-6 md:h-6 lg:w-7 lg:h-7" />
+                )}
+              </div>
             </div>
           </motion.button>
         );

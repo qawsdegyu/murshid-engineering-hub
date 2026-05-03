@@ -62,7 +62,7 @@ export default function MajorPage() {
       <div className='bg-background h-screen flex flex-col items-center justify-center text-foreground transition-colors duration-500'>
         <GraduationCap className="h-20 w-20 text-slate-800 mb-6 animate-pulse" />
         <h2 className="text-2xl font-black mb-4">Loading or Data not found...</h2>
-        <button 
+        <button
           onClick={() => navigate(-1)}
           className="px-8 py-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all font-bold"
         >
@@ -199,7 +199,7 @@ export default function MajorPage() {
               className="relative overflow-hidden p-5 md:p-7 rounded-2xl md:rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] backdrop-blur-2xl shadow-sm dark:shadow-none isolation-isolate"
             >
               <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full blur-2xl opacity-30 pointer-events-none"
-                style={{ background: major.accentColor }} 
+                style={{ background: major.accentColor }}
               />
               <div className="relative pointer-events-none">
                 <div
@@ -211,7 +211,7 @@ export default function MajorPage() {
                 <div className="text-[10px] font-black uppercase tracking-[0.22em] text-muted-foreground mb-4">
                   {isAr ? "سعر الساعة المعتمدة" : "Credit Hour Price"}
                 </div>
-                
+
                 <div className="space-y-4">
                   {/* Competitive */}
                   <div className="flex items-center justify-between gap-4">
@@ -366,7 +366,7 @@ export default function MajorPage() {
               {(() => {
                 const yearData = curriculum.find(yr => yr.year === activeYear);
                 const semesterData = yearData?.semesters.find(s => s.semester === activeSemester);
-                
+
                 // Safe mapping with strict filtering for orphaned IDs
                 const validCourses = (semesterData?.courseIds || [])
                   .map(cid => allMaterials?.find(c => c.id === cid))
@@ -383,7 +383,7 @@ export default function MajorPage() {
                     >
                       <div className="absolute inset-0 bg-slate-100 dark:bg-white/[0.02] backdrop-blur-3xl rounded-[2.5rem] border border-dashed border-slate-200 dark:border-white/[0.1] -z-10" />
                       <div className="py-20 flex flex-col items-center justify-center text-center px-6">
-                        <div 
+                        <div
                           className="w-20 h-20 rounded-full flex items-center justify-center mb-6 relative"
                           style={{ background: `${major.accentColor}15` }}
                         >
@@ -394,8 +394,8 @@ export default function MajorPage() {
                           {isAr ? "سيتم إضافة مواد هذا التخصص قريباً" : "Materials coming soon"}
                         </h3>
                         <p className="text-muted-foreground text-sm max-w-xs font-medium">
-                          {isAr 
-                            ? "نحن نعمل على جمع وتنقيح أفضل المصادر الدراسية لهذا القسم." 
+                          {isAr
+                            ? "نحن نعمل على جمع وتنقيح أفضل المصادر الدراسية لهذا القسم."
                             : "We are working on collecting and curating the best academic resources for this section."}
                         </p>
                       </div>
@@ -480,23 +480,7 @@ export default function MajorPage() {
                 <Download className="h-8 w-8 text-slate-400 dark:text-slate-600 shrink-0" />
                 <div>
                   <div className="font-black text-slate-900 dark:text-slate-500 [data-theme=pink]:text-rose-950">
-                    {isAr ? "الخطة الدراسية غير متاحة حالياً" : "Study plan not available yet"}
-                  </div>
-                  <div className="text-sm text-slate-500 dark:text-slate-600 mt-0.5">
-                    {isAr ? "سيتم إضافتها قريباً" : "Coming soon"}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </motion.section>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-// ─── Section Label ─────────────────────────────────────────────
-function SectionLabel({ icon, label, color }: { icon: React.ReactNode; label: string; color: string }) {
+                    {isAr ? "الخطة الدراسية غير متاحة حا�function SectionLabel({ icon, label, color }: { icon: React.ReactNode; label: string; color: string }) {
   return (
     <div className="flex items-center gap-3 mb-1">
       <div
@@ -512,6 +496,18 @@ function SectionLabel({ icon, label, color }: { icon: React.ReactNode; label: st
         {label}
       </span>
       <div className="h-px flex-1 opacity-15" style={{ background: color }} />
+    </div>
+  );
+}px] font-black uppercase tracking-[0.4em] text-muted-foreground group-hover:text-primary transition-colors">{label}</span>
+        <div className="flex items-center gap-3 opacity-40">
+          <Clock className="w-4 h-4" />
+          <span className="text-xs font-bold uppercase tracking-widest">Per Credit Hour</span>
+        </div>
+      </div>
+      <div className={cn("px-8 py-5 rounded-[1.8rem] font-black text-3xl flex items-baseline gap-3 shadow-2xl", bg, color)}>
+        {price}
+        <span className="text-sm opacity-60">JOD</span>
+      </div>
     </div>
   );
 }

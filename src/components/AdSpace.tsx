@@ -1,61 +1,107 @@
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { usePreferences } from "@/contexts/PreferencesContext";
-import { Megaphone, ExternalLink, Sparkles } from "lucide-react";
+import { Megaphone, ExternalLink, Sparkles, X } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
 
-interface AdSpaceProps {
-  isAdmin?: boolean;
+interface Ad {
+  id: string;
+  advertiser_name: string;
+  banner_url: string;
+  target_url: string;
+  placement: "top_banner" | "sidebar" | "popup" | "vault_banner" | "majors_sidebar";
+  end_date?: string;
 }
 
-const AdSpace = ({ isAdmin }: AdSpaceProps) => {
+interface AdSpaceProps {
+  placement?: "top_banner" | "sidebar" | "vault_banner" | "majors_sidebar";
+  className?: string;
+}
+
+const AdSpace = ({ placement = "top_banner", className }: AdSpaceProps) => {
   const { lang, dir } = usePreferences();
   const isAr = lang === "ar";
+  const [ads, setAds] = useState<Ad[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    const fetchAds = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("ads")
+          .select("*")
+          .eq("placement", placement)
+          .or(`end_date.is.null,end_date.gte.${new Date().toISOString().split('T')[0]}`)
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        setAds(data || []);
+      } catch (error) {
+        console.error("Error fetching ads:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAds();
+  }, [placement]);
+
+  // Rotation logic if multiple ads exist
+  useEffect(() => {
+    if (ads.length <= 1) return;
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % ads.length);
+    }, 8000);
+    return () => clearInterval(interval);
+  }, [ads.length]);
+
+  if (loading) return null;
+
+  const currentAd = ads[currentIndex];
+
+  if (!currentAd) {
+    return null;
+  }
 
   return (
-    <section className="w-full bg-background pt-0 pb-10 overflow-hidden border-t border-border/20">
-      <div className="max-w-[1440px] mx-auto flex justify-center pt-8 md:pt-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="w-[95%] md:w-[85%] relative group cursor-pointer"
-        >
-          {/* Animated Glowing Border */}
-          <div className="absolute -inset-[1px] bg-gradient-to-r from-accent/20 via-accent/40 to-accent/20 rounded-2xl md:rounded-3xl blur-[2px] opacity-50 group-hover:opacity-100 transition-opacity duration-500" />
-          
-          {/* Main Card */}
-          <div className="relative h-40 md:h-48 bg-card/60 backdrop-blur-3xl rounded-2xl md:rounded-3xl overflow-hidden border border-accent/10 shadow-2xl flex items-center justify-center">
+    <section className={cn("w-full overflow-hidden py-6", className)}>
+      <div className="max-w-[1440px] mx-auto flex justify-center">
+        <AnimatePresence mode="wait">
+          <motion.a
+            key={currentAd.id}
+            href={currentAd.target_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.02 }}
+            className="w-[95%] md:w-[85%] relative group block aspect-[21/9] md:aspect-[5/1] rounded-2xl md:rounded-[2.5rem] overflow-hidden shadow-2xl border border-white/10"
+          >
+            <img 
+              src={currentAd.banner_url} 
+              alt={currentAd.advertiser_name}
+              className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
             
-            {/* Background Pattern */}
-            <div className="absolute inset-0 opacity-10 pointer-events-none">
-              <div className="absolute inset-0" style={{ backgroundImage: `radial-gradient(circle at 2px 2px, hsl(var(--accent)) 1px, transparent 0)`, backgroundSize: '24px 24px' }} />
+            <div className="absolute bottom-4 ltr:left-6 rtl:right-6 flex flex-col items-start">
+              <span className="text-[10px] md:text-xs font-black text-white/70 uppercase tracking-[0.2em] mb-1">
+                {isAr ? "إعلان برعاية" : "Sponsored By"}
+              </span>
+              <h4 className="text-lg md:text-2xl font-black text-white tracking-tight">
+                {currentAd.advertiser_name}
+              </h4>
             </div>
 
-            {/* Content */}
-            <div className="relative z-10 flex flex-col items-center text-center px-6">
-              <div className="mb-4 p-3 rounded-full bg-accent/10 border border-accent/20 text-accent group-hover:scale-110 group-hover:bg-accent/20 transition-all duration-300">
-                <Megaphone className="w-6 h-6 md:w-8 md:h-8" />
+            <div className="absolute top-4 ltr:right-6 rtl:left-6">
+              <div className="p-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                <ExternalLink className="w-4 h-4 md:w-5 md:h-5" />
               </div>
-              
-              <h3 className="text-xl md:text-3xl font-black text-foreground font-['Cairo'] tracking-tight mb-2 flex items-center gap-3">
-                {isAr ? "مساحة إعلانية مخصصة" : "Premium Ad Space"}
-                <Sparkles className="w-5 h-5 text-yellow-400 animate-pulse" />
-              </h3>
-              
-              <p className="text-accent/70 text-xs md:text-sm font-bold font-['Cairo'] uppercase tracking-widest flex items-center gap-2">
-                {isAdmin 
-                  ? (isAr ? "إدارة المساحات الإعلانية" : "Manage Advertisement Slots")
-                  : (isAr ? "فرصتك للوصول لمهندسي المستقبل" : "Reach the engineers of tomorrow")
-                }
-                <ExternalLink className="w-3 h-3" />
-              </p>
             </div>
-
-            {/* Decorative Corner Accents */}
-            <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-accent/30 rounded-tl-2xl" />
-            <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-accent/30 rounded-br-2xl" />
-          </div>
-        </motion.div>
+          </motion.a>
+        </AnimatePresence>
       </div>
     </section>
   );

@@ -1,17 +1,21 @@
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BookOpen, Search, Code2, Shield,
   Banknote, Languages, LayoutGrid,
   Wrench, Flag, Lightbulb, Type, GraduationCap, FileText,
-  Share2, Upload, FlaskConical, Calculator
+  Share2, Upload, FlaskConical, Calculator, Plus
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import CourseCard from "@/components/CourseCard";
 import { Input } from "@/components/ui/input";
 import { courses, resourcesByCourse } from "@/data/mockData";
 import { usePreferences } from "@/contexts/PreferencesContext";
+import { useAuth } from "@/contexts/AuthContext";
+import AdSpace from "@/components/AdSpace";
+import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
 
 const categories = [
   { id: "all", nameEn: "All", nameAr: "الكل", icon: LayoutGrid },
@@ -28,10 +32,18 @@ const categories = [
 
 export default function Vault() {
   const { t, lang, dir } = usePreferences();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [q, setQ] = useState("");
   const activeTab = searchParams.get("category") || "all";
+
+  // Allowed admin emails
+  const ALLOWED_EMAILS = [
+    "mocvskhfssr@gmail.com",
+    "mohammedsaqer151@gmail.com"
+  ];
+  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
 
   const setActiveTab = (id: string) => {
     if (id === "all") {
@@ -42,11 +54,41 @@ export default function Vault() {
     setSearchParams(searchParams);
   };
 
-  const groupedData = useMemo(() => {
-    const baseFiltered = courses.filter(c => {
-      const hasFiles = resourcesByCourse[c.id] && resourcesByCourse[c.id].length > 0;
-      if (!hasFiles) return false;
+  const [coursesList, setCoursesList] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
+  // Fetch courses from Supabase
+  useEffect(() => {
+    async function fetchCourses() {
+      setIsLoading(true);
+      const { data, error } = await supabase
+        .from('courses')
+        .select(`
+          id,
+          code,
+          name:name_en,
+          nameAr:name_ar,
+          hours:credit_hours,
+          department,
+          category
+        `)
+        .order('name_ar', { ascending: true });
+
+      if (error) {
+        console.error('Error fetching courses:', error);
+        toast.error(lang === 'ar' ? 'حدث خطأ أثناء جلب المواد' : 'Error fetching courses');
+      } else {
+        setCoursesList(data || []);
+      }
+      setIsLoading(false);
+    }
+    fetchCourses();
+  }, [lang]);
+
+  const groupedData = useMemo(() => {
+    if (isLoading) return [];
+
+    const baseFiltered = coursesList.filter(c => {
       const matchesSearch = !q ||
         c.name.toLowerCase().includes(q.toLowerCase()) ||
         c.nameAr.includes(q) ||
@@ -75,7 +117,7 @@ export default function Vault() {
         categoryName: lang === "ar" ? cat.nameAr : cat.nameEn,
         courses: groups[cat.id]
       }));
-  }, [q, activeTab, lang]);
+  }, [q, activeTab, lang, coursesList, isLoading]);
 
   return (
     <div className="relative min-h-screen overflow-y-auto scrollbar-hide pointer-events-auto pb-20 gpu-accelerated" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}>
@@ -86,6 +128,21 @@ export default function Vault() {
           icon={<BookOpen className="h-10 w-10 md:h-14 md:w-14 text-accent" />}
           className="mb-10"
         />
+
+        {/* Vault Banner Ad */}
+        <AdSpace placement="vault_banner" className="mb-8" />
+
+        {isAdmin && (
+          <div className="flex justify-start md:justify-end mb-6">
+            <button
+              onClick={() => navigate("/admin?tab=courses&openModal=true")}
+              className="px-6 py-3 bg-primary text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 shrink-0"
+            >
+              <Plus className="w-5 h-5" />
+              {lang === "ar" ? "إضافة مادة / ملف" : "Add Course / File"}
+            </button>
+          </div>
+        )}
 
         <div className="space-y-12">
           {/* ── Contribute Card ── */}
@@ -219,3 +276,4 @@ export default function Vault() {
     </div>
   );
 }
+

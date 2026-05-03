@@ -17,13 +17,17 @@
        ☀️  WHITE THEME (Professional Light)
        Pure light base, crisp dark text
        ═══════════════════════════════ */
-    --bg-color: 0 0% 98%;           /* Pure Light Base */
+    --bg-color: 0 0% 98%;
+    /* Pure Light Base */
     --surface-color: 0 0% 100%;
-    --text-primary: 222 47% 12%;    /* Crisp Dark Text */
+    --text-primary: 222 47% 12%;
+    /* Crisp Dark Text */
     --text-secondary: 215 16% 40%;
     --border-color: 214 32% 85%;
-    --accent-color: 187 100% 40%;    /* Cyan for tech feel */
-    --secondary-color: 330 100% 50%; /* Pink for contrast */
+    --accent-color: 187 100% 40%;
+    /* Cyan for tech feel */
+    --secondary-color: 330 100% 50%;
+    /* Pink for contrast */
 
     --background: var(--bg-color);
     --foreground: var(--text-primary);
@@ -32,9 +36,11 @@
     --popover: var(--surface-color);
     --popover-foreground: var(--text-primary);
     --primary: var(--accent-color);
-    --primary-foreground: 0 0% 0%; /* Pure Black for Active States in White Theme */
+    --primary-foreground: 0 0% 0%;
+    /* Pure Black for Active States in White Theme */
     --accent: var(--accent-color);
-    --accent-foreground: 222 47% 12%; /* Crisp Dark Text on Cyan */
+    --accent-foreground: 222 47% 12%;
+    /* Crisp Dark Text on Cyan */
     --secondary: var(--secondary-color);
     --secondary-foreground: 0 0% 100%;
     --muted: 210 40% 94%;
@@ -69,15 +75,23 @@
      Deep black, pure white text, cyan/pink glow
      ═══════════════════════════════ */
   .dark {
-    --bg-color: 0 0% 0%;            /* #000000 - pure black */
-    --surface-color: 0 0% 4%;       /* #0a0a0a - dark charcoal */
-    --text-primary: 0 0% 100%;      /* #FFFFFF - pure white */
-    --text-secondary: 0 0% 88%;     /* #E0E0E0 - silver */
-    --text-muted: 0 0% 63%;          /* #A0A0A0 - light gray */
-    
-    --border-color: 187 100% 50% / 0.1; /* 10% cyan default border */
-    --accent-color: 187 100% 50%;    /* Cyan */
-    --secondary-color: 330 100% 60%; /* Pink */
+    --bg-color: 0 0% 0%;
+    /* #000000 - pure black */
+    --surface-color: 0 0% 4%;
+    /* #0a0a0a - dark charcoal */
+    --text-primary: 0 0% 100%;
+    /* #FFFFFF - pure white */
+    --text-secondary: 0 0% 88%;
+    /* #E0E0E0 - silver */
+    --text-muted: 0 0% 63%;
+    /* #A0A0A0 - light gray */
+
+    --border-color: 187 100% 50% / 0.1;
+    /* 10% cyan default border */
+    --accent-color: 187 100% 50%;
+    /* Cyan */
+    --secondary-color: 330 100% 60%;
+    /* Pink */
 
     --background: var(--bg-color);
     --foreground: var(--text-primary);
@@ -85,25 +99,30 @@
     --card-foreground: var(--text-primary);
     --popover: var(--surface-color);
     --popover-foreground: var(--text-primary);
-    
-    --primary: var(--secondary-color); /* Pink as primary action */
+
+    --primary: var(--secondary-color);
+    /* Pink as primary action */
     --primary-foreground: 0 0% 100%;
-    
-    --accent: var(--accent-color); /* Cyan for tech details */
+
+    --accent: var(--accent-color);
+    /* Cyan for tech details */
     --accent-foreground: 0 0% 0%;
-    
+
     --secondary: var(--secondary-color);
     --secondary-foreground: 0 0% 100%;
-    
+
     --muted: 0 0% 6%;
     --muted-foreground: var(--text-muted);
     --border: var(--border-color);
-    --input: var(--accent-color) / 0.3; /* Input border starts Cyan */
-    --ring: var(--secondary-color);      /* Glow Pink on focus */
+    --input: var(--accent-color) / 0.3;
+    /* Input border starts Cyan */
+    --ring: var(--secondary-color);
+    /* Glow Pink on focus */
 
     --success: 158 64% 52%;
     --success-foreground: 0 0% 0%;
-    --destructive: 330 100% 60%; /* Pinkish Red for errors */
+    --destructive: 330 100% 60%;
+    /* Pinkish Red for errors */
     --destructive-foreground: 0 0% 100%;
 
     --glass-bg: 0 0% 0%;
@@ -114,7 +133,8 @@
     --sidebar-border: 0 0% 6%;
     --active-link-text: 0 0% 100%;
 
-    --gradient-primary: linear-gradient(135deg, #ff007f, #00ffff); /* Deep Pink to Cyan */
+    --gradient-primary: linear-gradient(135deg, #ff007f, #00ffff);
+    /* Deep Pink to Cyan */
     --gradient-gold: linear-gradient(135deg, #00ffff, #34D399);
     --gradient-hero: linear-gradient(135deg, #000000 0%, #0a0a0a 100%);
     --shadow-elegant: 0 20px 50px -15px rgba(0, 0, 0, 1);
@@ -126,14 +146,18 @@
      Vibrant but readable pink base
      ═══════════════════════════════ */
   .pink {
-    --bg-color: 330 70% 92%;        /* Medium Pink Base */
+    --bg-color: 330 70% 92%;
+    /* Medium Pink Base */
     --surface-color: 0 0% 100%;
-    --text-primary: 330 60% 15%;    /* Dark Text */
+    --text-primary: 330 60% 15%;
+    /* Dark Text */
     --text-secondary: 330 30% 40%;
     --text-muted: 330 20% 55%;
-    
-    --border-color: 330 40% 85%;    /* Visible Borders */
-    --accent-color: 330 85% 50%;    /* Vibrant Pink Accent */
+
+    --border-color: 330 40% 85%;
+    /* Visible Borders */
+    --accent-color: 330 85% 50%;
+    /* Vibrant Pink Accent */
     --secondary-color: 330 80% 88%;
 
     --background: var(--bg-color);
@@ -142,16 +166,16 @@
     --card-foreground: var(--text-primary);
     --popover: var(--surface-color);
     --popover-foreground: var(--text-primary);
-    
+
     --primary: var(--accent-color);
     --primary-foreground: 0 0% 100%;
-    
+
     --accent: var(--accent-color);
     --accent-foreground: 0 0% 100%;
-    
+
     --secondary: var(--secondary-color);
     --secondary-foreground: var(--text-primary);
-    
+
     --muted: 330 40% 90%;
     --muted-foreground: var(--text-muted);
     --border: var(--border-color);
@@ -237,6 +261,7 @@
 }
 
 @layer utilities {
+
   /* Fast Animation Utilities */
   .transition-snappy {
     transition: all var(--transition-fast);
@@ -248,21 +273,30 @@
     perspective: 1000;
   }
 
-  .scrollbar-hide::-webkit-scrollbar { display: none; }
-  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 
   /* Theme-aware Scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
   }
+
   ::-webkit-scrollbar-track {
     background: #000000;
   }
+
   ::-webkit-scrollbar-thumb {
     background: hsl(var(--accent));
     border-radius: 10px;
     transition: background 0.3s;
   }
+
   ::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--accent));
     box-shadow: 0 0 10px hsl(var(--accent));

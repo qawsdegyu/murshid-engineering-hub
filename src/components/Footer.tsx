@@ -7,7 +7,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full mt-auto py-8 px-4 flex flex-col items-center justify-center gap-4 relative z-10">
+    <footer className="w-full mt-auto py-8 px-4 flex flex-col items-center justify-center gap-4 relative z-0">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}

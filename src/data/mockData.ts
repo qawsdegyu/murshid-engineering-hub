@@ -215,7 +215,7 @@ export const courses: Course[] = [
   { id: "p101", code: "PHYS 101", name: "Physics I", nameAr: "فيزياء 1", hours: 3, department: "General", category: "physics", instructors: ["د. أنور الشيشاني", "د. أحمد عوض الله"] },
   { id: "plab101", code: "PHYS 111", name: "Physics Lab I", nameAr: "مختبر فيزياء 1", hours: 1, department: "General", category: "physics", instructors: ["د. أنور الشيشاني"] },
   { id: "c4", code: "CE 211", name: "Statics", nameAr: "الاستاتيكا", hours: 3, department: "Civil Engineering", category: "physics" },
-  { id: "p102", code: "PHYS 102", name: "Physics II", nameAr: "فيزياء 2", hours: 3, department: "General", category: "physics" },
+  { id: "p102", code: "PHYS 102", name: "Physics II", nameAr: "فيزياء 2", hours: 3, department: "General", category: "physics", instructors: ["د. أحمد عوض الله", "أ. وسيم الحوامدة"] },
   { id: "plab102", code: "PHYS 112", name: "Physics Lab 2", nameAr: "مختبر الفيزياء العامة 2", hours: 1, department: "General", category: "physics" },
 
   // --- مواد الكيمياء (chemistry) ---
@@ -364,6 +364,7 @@ export const resourcesByCourse: Record<string, Resource[]> = {
   "p102": [
     // --- الشروحات المرئية (Videos & Visuals) ---
     { id: "p2-v1", title: "شرح الدكتور أحمد عوض الله - فيزياء 102 (الكهرباء والمغناطيسية)", type: "video", uploader: "د. أحمد عوض الله", size: "Playlist", url: "https://youtube.com/playlist?list=PLxRkgs4bYI6_pOSOfl-JPRTxgziqUnWtP" },
+    { id: "p2-v2", title: "شرح الأستاذ وسيم الحوامدة - فيزياء 2", type: "video", uploader: "أ. وسيم الحوامدة", size: "Playlist", url: "https://youtube.com/playlist?list=PL6H-waMaCjslq5jI461s9JUfwJ5IIWZYd&si=S8rwqMbYtJqzfgOi" },
 
     // --- شروحات وملخصات (Summaries) ---
     { id: "p2-s1", title: "ملخص د. أحمد عوض - فيزياء 2", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/uc?export=download&id=1JYMAxasZ_O1zRD5NZEX3pY57bfYvzYTl" },

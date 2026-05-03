@@ -1,0 +1,816 @@
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/contexts/AuthContext";
+import { usePreferences } from "@/contexts/PreferencesContext";
+import PageHeader from "@/components/PageHeader";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  ShieldAlert, Users, Building2, Utensils, Edit, Trash2, Plus, X, Save,
+  GraduationCap, BookOpen, Megaphone, Settings as SettingsIcon, LayoutTemplate, FileText
+} from "lucide-react";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { supabase } from "@/lib/supabase";
+import FileUpload from "@/components/FileUpload";
+
+// Allowed admin emails
+const ALLOWED_EMAILS = [
+  "mocvskhfssr@gmail.com",
+  "mohammedsaqer151@gmail.com"
+];
+
+const MAJORS = [
+  { id: "computer", name: "هندسة الحاسوب والبرمجيات" },
+  { id: "network-security", name: "أمن الشبكات والسيبراني" },
+  { id: "mechatronics", name: "هندسة الميكاترونكس" },
+  { id: "autotronics", name: "هندسة الأوتوترونكس" },
+  { id: "civil", name: "هندسة الطرق والجسور" },
+  { id: "architecture", name: "الهندسة المعمارية" },
+  { id: "telecom", name: "هندسة الاتصالات" },
+  { id: "electrical", name: "هندسة القوى الكهربائية" },
+  { id: "mechanical", name: "هندسة الميكانيك العام" },
+  { id: "chemical", name: "هندسة الصناعات الكيميائية" },
+  { id: "industrial", name: "الهندسة الصناعية" },
+  { id: "thermal", name: "الآلات الحرارية والهيدروليكية" },
+];
+
+export default function AdminDashboard() {
+  const { user } = useAuth();
+  const { lang, dir } = usePreferences();
+  const ar = lang === "ar";
+
+  const [searchParams] = useSearchParams();
+  const initialTab = searchParams.get("tab") || "professors";
+  const shouldOpenModal = searchParams.get("openModal") === "true";
+
+  const [activeTab, setActiveTab] = useState(initialTab);
+
+  // Modal State
+  const [isModalOpen, setIsModalOpen] = useState(shouldOpenModal);
+  const [modalType, setModalType] = useState<string | null>(shouldOpenModal ? initialTab : null);
+  const [editingItem, setEditingItem] = useState<any>(null);
+  const [uploadedUrls, setUploadedUrls] = useState<Record<string, string>>({});
+
+  // Supabase Data State
+  const [data, setData] = useState<any>({
+    professors: [],
+    buildings: [],
+    restaurants: [],
+    majors: [],
+    courses: [],
+    announcements: [],
+    ads: [],
+    resources: []
+  });
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Fetch Data
+  useEffect(() => {
+    if (activeTab && activeTab !== "settings") {
+      fetchData(activeTab);
+    }
+  }, [activeTab]);
+
+  async function fetchData(tab: string) {
+    setIsLoading(true);
+    const tableName = tab === "restaurants" ? "recreation_places" : tab;
+    const { data: result, error } = await supabase
+      .from(tableName)
+      .select("*");
+
+    if (error) {
+      toast.error(ar ? `خطأ في جلب ${tab}` : `Error fetching ${tab}`);
+      console.error(error);
+    } else {
+      setData((prev: any) => ({ ...prev, [tab]: result || [] }));
+    }
+    setIsLoading(false);
+  }
+
+  // Security check
+  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
+        <ShieldAlert className="w-20 h-20 text-destructive mb-6" />
+        <h2 className="text-3xl font-black text-foreground mb-3">
+          {ar ? "وصول غير مصرح" : "Unauthorized Access"}
+        </h2>
+        <p className="text-lg text-muted-foreground font-bold max-w-md mx-auto">
+          {ar ? "هذه الصفحة مخصصة لمديري النظام فقط. حسابك غير مصرح له بالدخول." : "This page is strictly for system administrators. Your account does not have access."}
+        </p>
+      </div>
+    );
+  }
+
+  const handleDelete = (item: string) => {
+    toast.success(ar ? `تم حذف ${item} بنجاح` : `Successfully deleted ${item}`);
+  };
+
+  const openModal = (type: string, item?: any) => {
+    setModalType(type);
+    setEditingItem(item || null);
+
+    // Initialize uploaded URLs from editing item
+    if (item) {
+      setUploadedUrls({
+        image_url: item.image_url || "",
+        study_plan_url: item.study_plan_url || "",
+        banner_url: item.banner_url || ""
+      });
+    } else {
+      setUploadedUrls({});
+    }
+
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingItem(null);
+    setUploadedUrls({});
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const formData = new FormData(e.target as HTMLFormElement);
+    const formValues = Object.fromEntries(formData.entries());
+
+    setIsLoading(true);
+    const tableName = modalType === "restaurants" ? "recreation_places" : modalType as string;
+    
+    // 1. Prepare payload from form data
+    const payload: any = { ...formValues };
+
+    // Use uploaded URLs if available
+    if (uploadedUrls.image_url) payload.image_url = uploadedUrls.image_url;
+    if (uploadedUrls.study_plan_url) payload.study_plan_url = uploadedUrls.study_plan_url;
+    if (uploadedUrls.banner_url) payload.banner_url = uploadedUrls.banner_url;
+
+    // 2. Generate a random ID if it's a new record and table needs it
+    if (!editingItem && !payload.id) {
+      // Use a timestamp-based ID for text/string IDs, or a random number
+      payload.id = `item-${Date.now()}`;
+    }
+
+    // 2. Clean up payload (convert boolean strings, numbers, etc.)
+    if (payload.is_global) payload.is_global = payload.is_global === "true";
+    if (payload.price_level) payload.price_level = parseInt(payload.price_level);
+    if (payload.credit_hours) payload.credit_hours = parseInt(payload.credit_hours);
+    if (payload.price_competitive) payload.price_competitive = parseFloat(payload.price_competitive);
+    if (payload.price_parallel) payload.price_parallel = parseFloat(payload.price_parallel);
+
+    // 3. Mapping and Cleaning for consistency (Sync with Dashboard.tsx and DB Schema)
+    if (modalType === "announcements") {
+      // Map to DB columns based on the new SQL schema
+      payload.title = payload.title_en || payload.title;
+      payload.title_ar = payload.title_ar || payload.titleAr;
+      payload.image_url = payload.image_url || payload.imageUrl;
+      payload.short_description = payload.short_description_en || payload.short_description;
+      payload.short_description_ar = payload.short_description_ar;
+      payload.full_description = payload.full_description_en || payload.full_description;
+      payload.full_description_ar = payload.full_description_ar;
+      payload.badge_ar = payload.badge_ar;
+      payload.is_global = payload.is_global === "true";
+      payload.target_major = payload.target_major;
+      payload.cta_label = payload.cta_label_en || payload.cta_label;
+      payload.cta_label_ar = payload.cta_label_ar;
+      payload.cta_link = payload.cta_link;
+
+      // Clean up temp keys to avoid Supabase errors
+      const keysToRemove = [
+        'title_en', 'titleAr', 'imageUrl', 'short_description_en',
+        'full_description_en', 'badge_en', 'cta_label_en'
+      ];
+      keysToRemove.forEach(k => delete payload[k]);
+    }
+    if (modalType === "ads") {
+      // Ensure specific fields are cleaned if necessary
+      payload.banner_url = payload.banner_url || uploadedUrls.banner_url;
+      // Remove any temporary UI state from payload if it exists
+    }
+    if (modalType === "buildings") {
+      // Handle featured checkbox (FormData only includes it if checked)
+      payload.is_featured = formData.get("is_featured") === "on";
+
+      // Tags is expected as a comma-separated string from the UI, convert to array for Postgres
+      if (typeof payload.tags === "string") {
+        payload.tags = payload.tags.split(",").map(t => t.trim()).filter(Boolean);
+      }
+      // Floors is expected as JSON
+      if (typeof payload.floors === "string") {
+        try {
+          payload.floors = JSON.parse(payload.floors);
+        } catch (e) {
+          console.error("Invalid JSON for floors");
+        }
+      }
+    }
+    if (modalType === "courses") {
+      payload.name_en = payload.name_en || payload.name;
+      payload.name_ar = payload.name_ar || payload.nameAr;
+      payload.credit_hours = parseInt(payload.credit_hours || "3");
+      delete payload.name;
+      delete payload.nameAr;
+    }
+    if (modalType === "majors") {
+      // Keep snake_case keys
+    }
+
+    console.log("SENDING PAYLOAD TO", tableName, ":", payload);
+
+    const { error } = await supabase
+      .from(tableName)
+      .upsert(editingItem ? { ...payload, id: editingItem.id } : payload);
+
+    if (error) {
+      toast.error(ar ? `خطأ: ${error.message}` : `Error: ${error.message}`);
+      console.error("SUPABASE SAVE ERROR DETAILS:", error);
+    } else {
+      toast.success(ar ? "تم الحفظ بنجاح!" : "Saved successfully!");
+      fetchData(modalType as string);
+      closeModal();
+    }
+    setIsLoading(false);
+  };
+
+  const confirmDelete = async (tab: string, id: string) => {
+    if (!window.confirm(ar ? "هل أنت متأكد من الحذف؟" : "Are you sure you want to delete?")) return;
+
+    setIsLoading(true);
+    const tableName = tab === "restaurants" ? "recreation_places" : tab;
+    const { error } = await supabase.from(tableName).delete().eq("id", id);
+
+    if (error) {
+      toast.error(ar ? "خطأ في الحذف" : "Error deleting");
+    } else {
+      toast.success(ar ? "تم الحذف بنجاح" : "Deleted successfully");
+      fetchData(tab);
+    }
+    setIsLoading(false);
+  };
+
+  const tabs = [
+    { id: "professors", icon: Users, label: ar ? "الدكاترة" : "Professors" },
+    { id: "buildings", icon: Building2, label: ar ? "المباني" : "Buildings" },
+    { id: "restaurants", icon: Utensils, label: ar ? "المطاعم والاستراحات" : "Restaurants" },
+    { id: "majors", icon: GraduationCap, label: ar ? "التخصصات" : "Majors" },
+    { id: "courses", icon: BookOpen, label: ar ? "المواد الدراسية" : "Courses" },
+    { id: "resources", icon: FileText, label: ar ? "الملفات والمصادر" : "Files & Resources" },
+    { id: "announcements", icon: Megaphone, label: ar ? "الإعلانات" : "Announcements" },
+    { id: "settings", icon: SettingsIcon, label: ar ? "إعدادات النظام" : "Global Settings" },
+  ];
+
+  return (
+    <motion.div
+      dir={dir}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      className="max-w-[1440px] mx-auto px-4 md:px-8 pt-28 pb-20"
+    >
+      <PageHeader
+        title={ar ? "التحكم الشامل (CMS)" : "Master Admin CMS"}
+        subtitle={ar ? "إدارة كاملة لكل تفاصيل التطبيق دون الحاجة لتعديل الكود البرمجي." : "Complete management of the app content without touching the code."}
+        icon={<ShieldAlert className="w-8 h-8 md:w-12 md:h-12 text-primary" />}
+        className="mb-8"
+      />
+
+      <div className="bg-surface/50 border border-border/50 rounded-3xl p-4 md:p-8 backdrop-blur-xl shadow-sm">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex flex-col md:flex-row gap-6">
+
+          {/* Vertical/Horizontal Sidebar for Tabs */}
+          <div className="md:w-64 shrink-0 overflow-x-auto md:overflow-visible pb-2 md:pb-0 no-scrollbar">
+            <TabsList className="bg-transparent border-none flex md:flex-col gap-2 h-auto w-max md:w-full">
+              {tabs.map(t => (
+                <TabsTrigger
+                  key={t.id}
+                  value={t.id}
+                  className="rounded-xl px-5 py-3.5 font-black data-[state=active]:bg-primary data-[state=active]:text-white transition-all text-sm justify-start w-full whitespace-nowrap md:whitespace-normal text-start"
+                >
+                  <t.icon className="w-4 h-4 ltr:mr-3 rtl:ml-3 shrink-0 inline-block" />
+                  {t.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+
+          <div className="flex-1 min-w-0 bg-card rounded-3xl border border-border/50 p-6 shadow-sm overflow-hidden">
+
+            {/* Common Header for each tab */}
+            <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
+              <h3 className="text-2xl font-black">
+                {tabs.find(t => t.id === activeTab)?.label}
+              </h3>
+              {activeTab !== "settings" && (
+                <button onClick={() => openModal(activeTab)} className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl font-bold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20">
+                  <Plus className="w-5 h-5" />
+                  {ar ? "إضافة جديد" : "Add New"}
+                </button>
+              )}
+            </div>
+
+            <TabsContent value="professors" className="mt-0 animate-in fade-in duration-300">
+              <TableLayout
+                headers={[ar ? "الاسم" : "Name", ar ? "القسم" : "Dept", ar ? "المبنى" : "Building"]}
+                items={(data.professors || []).map((p: any) => ({
+                  id: p.id,
+                  col1: ar ? (p.name_ar || p.nameAr || "-") : (p.name_en || p.name || "-"),
+                  col2: p.department || "-",
+                  col3: (p.office_number || p.officeNumber || p.buildingId) || "-",
+                  raw: p
+                }))}
+                onEdit={(item: any) => openModal("professors", item.raw)}
+                onDelete={(item: any) => confirmDelete("professors", item.id)}
+                ar={ar}
+                isLoading={isLoading}
+              />
+            </TabsContent>
+
+            <TabsContent value="buildings" className="mt-0 animate-in fade-in duration-300">
+              <TableLayout
+                headers={[ar ? "المبنى" : "Building", ar ? "الرمز" : "Code", ar ? "التصنيف" : "Tag"]}
+                items={(data.buildings || []).map((b: any) => ({
+                  id: b.id,
+                  col1: ar ? (b.name_ar || b.nameAr || "-") : (b.name_en || b.name || "-"),
+                  col2: b.tag_en || b.tag || "-",
+                  col3: ar ? (b.tag_ar || b.tagAr || "-") : (b.tag_en || b.tag || "-"),
+                  raw: b
+                }))}
+                onEdit={(item: any) => openModal("buildings", item.raw)}
+                onDelete={(item: any) => confirmDelete("buildings", item.id)}
+                ar={ar}
+                isLoading={isLoading}
+              />
+            </TabsContent>
+
+            <TabsContent value="restaurants" className="mt-0 animate-in fade-in duration-300">
+              <TableLayout
+                headers={[ar ? "الاسم" : "Name", ar ? "المسافة" : "Distance", ar ? "السعر" : "Price"]}
+                items={(data.restaurants || []).map((r: any) => ({
+                  id: r.id,
+                  col1: ar ? (r.name_ar || r.nameAr || "-") : (r.name_en || r.name || "-"),
+                  col2: ar ? (r.distance_ar || r.distanceAr || "-") : (r.distance_en || r.distance || "-"),
+                  col3: "$".repeat(r.price_level || 1),
+                  raw: r
+                }))}
+                onEdit={(item: any) => openModal("restaurants", item.raw)}
+                onDelete={(item: any) => confirmDelete("restaurants", item.id)}
+                ar={ar}
+                isLoading={isLoading}
+              />
+            </TabsContent>
+
+            <TabsContent value="majors" className="mt-0 animate-in fade-in duration-300">
+              <TableLayout
+                headers={[ar ? "التخصص" : "Major", ar ? "التنافس" : "Comp", ar ? "الموازي" : "Para"]}
+                items={(data.majors || []).map((m: any) => ({
+                  id: m.id,
+                  col1: ar ? (m.nameAr || m.name_ar) : (m.name || m.name_en),
+                  col2: (m.price_competitive || m.priceCompetitive) + " JOD",
+                  col3: (m.price_parallel || m.priceParallel) + " JOD",
+                  raw: m
+                }))}
+                onEdit={(item: any) => openModal("majors", item.raw)}
+                onDelete={(item: any) => confirmDelete("majors", item.id)}
+                ar={ar}
+                isLoading={isLoading}
+              />
+            </TabsContent>
+
+            <TabsContent value="courses" className="mt-0 animate-in fade-in duration-300">
+              <TableLayout
+                headers={[ar ? "المادة" : "Course", ar ? "الرمز" : "Code", ar ? "الساعات" : "Hrs"]}
+                items={(data.courses || []).map((c: any) => ({
+                  id: c.id,
+                  col1: ar ? c.name_ar : c.name_en,
+                  col2: c.code,
+                  col3: c.credit_hours,
+                  raw: c
+                }))}
+                onEdit={(item: any) => openModal("courses", item.raw)}
+                onDelete={(item: any) => confirmDelete("courses", item.id)}
+                ar={ar}
+                isLoading={isLoading}
+              />
+            </TabsContent>
+
+            <TabsContent value="resources" className="mt-0 animate-in fade-in duration-300">
+              <TableLayout
+                headers={[ar ? "العنوان" : "Title", ar ? "المادة" : "Course ID", ar ? "النوع" : "Type"]}
+                items={(data.resources || []).map((r: any) => ({
+                  id: r.id,
+                  col1: r.title,
+                  col2: r.course_id,
+                  col3: r.type,
+                  raw: r
+                }))}
+                onEdit={(item: any) => openModal("resources", item.raw)}
+                onDelete={(item: any) => confirmDelete("resources", item.id)}
+                ar={ar}
+                isLoading={isLoading}
+              />
+            </TabsContent>
+
+            <TabsContent value="announcements" className="mt-0 animate-in fade-in duration-300">
+              <TableLayout
+                headers={[ar ? "العنوان" : "Title", ar ? "التخصص" : "Target", ar ? "تاريخ النشر" : "Date"]}
+                items={(data.announcements || []).map((a: any) => {
+                  let dateStr = "-";
+                  try {
+                    dateStr = a.created_at ? new Date(a.created_at).toLocaleDateString(ar ? 'ar-EG' : 'en-US') : "-";
+                  } catch (e) {
+                    dateStr = "-";
+                  }
+                  return {
+                    id: a.id,
+                    col1: ar ? (a.title_ar || a.titleAr || "-") : (a.title_en || a.title || "-"),
+                    col2: a.is_global ? (ar ? "عام" : "Global") : (a.target_major || "-"),
+                    col3: dateStr,
+                    raw: a
+                  };
+                })}
+                onEdit={(item: any) => openModal("announcements", item.raw)}
+                onDelete={(item: any) => confirmDelete("announcements", item.id)}
+                ar={ar}
+                isLoading={isLoading}
+              />
+            </TabsContent>
+
+            <TabsContent value="ads" className="mt-0 animate-in fade-in duration-300">
+              <TableLayout
+                headers={[ar ? "المعلن" : "Advertiser", ar ? "الموقع" : "Placement", ar ? "الحالة" : "Status"]}
+                items={(data.ads || []).map((ad: any) => ({
+                  id: ad.id,
+                  col1: ad.advertiser_name,
+                  col2: ad.placement,
+                  col3: new Date(ad.end_date) > new Date() ? (ar ? "نشط" : "Active") : (ar ? "منتهي" : "Expired"),
+                  raw: ad
+                }))}
+                onEdit={(item: any) => openModal("ads", item.raw)}
+                onDelete={(item: any) => confirmDelete("ads", item.id)}
+                ar={ar}
+                isLoading={isLoading}
+              />
+            </TabsContent>
+
+            <TabsContent value="settings" className="mt-0 animate-in fade-in duration-300">
+              <div className="space-y-6 max-w-2xl">
+                <div className="space-y-2">
+                  <label className="text-sm font-bold">{ar ? "اسم التطبيق" : "App Name"}</label>
+                  <input type="text" defaultValue="Murshid | BAU Engineering Hub" className="w-full px-4 py-3 rounded-xl bg-surface border border-border focus:ring-2 focus:ring-primary/50 outline-none transition-all font-medium" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-bold">{ar ? "وصف التطبيق (SEO)" : "App Description"}</label>
+                  <textarea rows={3} defaultValue="The ultimate hub for engineering students..." className="w-full px-4 py-3 rounded-xl bg-surface border border-border focus:ring-2 focus:ring-primary/50 outline-none transition-all font-medium" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-bold">{ar ? "حالة الصيانة" : "Maintenance Mode"}</label>
+                  <select className="w-full px-4 py-3 rounded-xl bg-surface border border-border focus:ring-2 focus:ring-primary/50 outline-none transition-all font-medium">
+                    <option value="false">{ar ? "مغلق (المنصة تعمل)" : "Off (Platform is live)"}</option>
+                    <option value="true">{ar ? "مفعل (المنصة في وضع الصيانة)" : "On (Maintenance Mode)"}</option>
+                  </select>
+                </div>
+                <button onClick={handleSave as any} className="flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-white rounded-xl font-bold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20 mt-4 w-full sm:w-auto">
+                  <Save className="w-5 h-5" />
+                  {ar ? "حفظ إعدادات النظام" : "Save Global Settings"}
+                </button>
+              </div>
+            </TabsContent>
+
+          </div>
+        </Tabs>
+      </div>
+
+      {/* Dynamic Master Modal */}
+      <AnimatePresence>
+        {isModalOpen && (
+          <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={closeModal}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            />
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-card border border-border/50 rounded-3xl shadow-2xl z-10"
+              dir={dir}
+            >
+              <div className="sticky top-0 flex items-center justify-between p-6 border-b border-border/50 bg-surface/90 backdrop-blur-md z-20">
+                <h3 className="text-xl font-black">
+                  {editingItem ? (ar ? "تعديل السجل" : "Edit Record") : (ar ? "إضافة سجل جديد" : "Add New Record")}
+                </h3>
+                <button onClick={closeModal} className="w-8 h-8 rounded-full bg-surface hover:bg-surface-hover flex items-center justify-center transition-colors">
+                  <X className="w-5 h-5 text-muted-foreground" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSave} className="p-6 space-y-5">
+
+                {modalType === "professors" && (
+                  <>
+                    <Input name="name_en" label={ar ? "الاسم (إنجليزي)" : "Name (English)"} defaultValue={editingItem?.name_en} />
+                    <Input name="name_ar" label={ar ? "الاسم (عربي)" : "Name (Arabic)"} defaultValue={editingItem?.name_ar} />
+                    <Input name="rank_ar" label={ar ? "الرتبة العلمية" : "Academic Rank"} defaultValue={editingItem?.rank_ar} />
+                    <Input name="department" label={ar ? "القسم" : "Department"} defaultValue={editingItem?.department} />
+                    <Input name="office_hours" label={ar ? "الساعات المكتبية" : "Office Hours"} defaultValue={editingItem?.office_hours} />
+                    <Input name="office_number" label={ar ? "رقم المكتب / المبنى" : "Office / Building"} defaultValue={editingItem?.office_number} />
+                    <Input name="email" label={ar ? "البريد الإلكتروني" : "Email"} defaultValue={editingItem?.email} />
+                    <Input name="teams_link" label={ar ? "رابط Teams" : "Teams Link"} defaultValue={editingItem?.teams_link} />
+                  </>
+                )}
+
+                {modalType === "buildings" && (
+                  <>
+                    <Input name="name_en" label={ar ? "اسم المبنى (إنجليزي)" : "Building Name (English)"} defaultValue={editingItem?.name_en} />
+                    <Input name="name_ar" label={ar ? "اسم المبنى (عربي)" : "Building Name (Arabic)"} defaultValue={editingItem?.name_ar} />
+                    <Input name="tag_en" label={ar ? "الرمز (Tag EN)" : "Tag (English)"} defaultValue={editingItem?.tag_en} />
+                    <Input name="tag_ar" label={ar ? "التصنيف (Tag AR)" : "Tag (Arabic)"} defaultValue={editingItem?.tag_ar} />
+                    <FileUpload
+                      name="image_url"
+                      label={ar ? "صورة المبنى" : "Building Image"}
+                      folder="buildings"
+                      value={uploadedUrls.image_url}
+                      onChange={(url) => setUploadedUrls(prev => ({ ...prev, image_url: url }))}
+                      ar={ar}
+                    />
+                    <Input name="map_url" label={ar ? "رابط جوجل ماب" : "Google Maps URL"} defaultValue={editingItem?.map_url} />
+                    <div className="flex items-center gap-2 py-4 bg-accent/5 rounded-xl px-4 border border-accent/20">
+                      <input
+                        type="checkbox"
+                        name="is_featured"
+                        id="is_featured"
+                        defaultChecked={editingItem?.is_featured}
+                        className="w-5 h-5 rounded-md border-border bg-surface accent-accent cursor-pointer"
+                      />
+                      <label htmlFor="is_featured" className="text-sm font-black cursor-pointer text-accent">
+                        {ar ? "ظهور في الصفحة الرئيسية (مميز)" : "Show on Home Page (Featured)"}
+                      </label>
+                    </div>
+                  </>
+                )}
+
+                {modalType === "restaurants" && (
+                  <>
+                    <Input name="name_en" label={ar ? "الاسم (إنجليزي)" : "Name (English)"} defaultValue={editingItem?.name_en} />
+                    <Input name="name_ar" label={ar ? "الاسم (عربي)" : "Name (Arabic)"} defaultValue={editingItem?.name_ar} />
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold">{ar ? "الفئة" : "Category"}</label>
+                      <select name="category" defaultValue={editingItem?.category || "restaurants"} className="w-full px-4 py-3 rounded-xl bg-surface border border-border outline-none">
+                        <option value="restaurants">{ar ? "مطاعم" : "Restaurants"}</option>
+                        <option value="cafes">{ar ? "كافيهات" : "Cafes"}</option>
+                        <option value="sports">{ar ? "رياضة وترفيه" : "Sports"}</option>
+                      </select>
+                    </div>
+                    <Input name="distance_en" label={ar ? "المسافة (إنجليزي)" : "Distance (English)"} defaultValue={editingItem?.distance_en} />
+                    <Input name="distance_ar" label={ar ? "المسافة (عربي)" : "Distance (Arabic)"} defaultValue={editingItem?.distance_ar} />
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold">{ar ? "مستوى السعر" : "Price Level"}</label>
+                      <select name="price_level" defaultValue={editingItem?.price_level || 1} className="w-full px-4 py-3 rounded-xl bg-surface border border-border outline-none">
+                        <option value={1}>$ (رخيص)</option>
+                        <option value={2}>$$ (متوسط)</option>
+                        <option value={3}>$$$ (غالي)</option>
+                      </select>
+                    </div>
+                    <FileUpload
+                      name="image_url"
+                      label={ar ? "صورة المطعم/الاستراحة" : "Restaurant Image"}
+                      folder="restaurants"
+                      value={uploadedUrls.image_url}
+                      onChange={(url) => setUploadedUrls(prev => ({ ...prev, image_url: url }))}
+                      ar={ar}
+                    />
+                  </>
+                )}
+
+                {modalType === "majors" && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Input name="name_en" label={ar ? "اسم التخصص (إنجليزي)" : "Major Name (English)"} defaultValue={editingItem?.name_en} />
+                    <Input name="name_ar" label={ar ? "اسم التخصص (عربي)" : "Major Name (Arabic)"} defaultValue={editingItem?.name_ar} />
+                    <Input name="price_competitive" label={ar ? "سعر التنافس" : "Competitive Price"} type="number" defaultValue={editingItem?.price_competitive} />
+                    <Input name="price_parallel" label={ar ? "سعر الموازي" : "Parallel Price"} type="number" defaultValue={editingItem?.price_parallel} />
+                    <FileUpload
+                      name="image_url"
+                      label={ar ? "أيقونة/صورة التخصص" : "Major Icon/Image"}
+                      folder="majors"
+                      value={uploadedUrls.image_url}
+                      onChange={(url) => setUploadedUrls(prev => ({ ...prev, image_url: url }))}
+                      ar={ar}
+                    />
+                    <FileUpload
+                      name="study_plan_url"
+                      label={ar ? "ملف الخطة الدراسية (PDF)" : "Study Plan (PDF)"}
+                      folder="study-plans"
+                      accept="application/pdf"
+                      value={uploadedUrls.study_plan_url}
+                      onChange={(url) => setUploadedUrls(prev => ({ ...prev, study_plan_url: url }))}
+                      ar={ar}
+                    />
+                  </div>
+                )}
+
+                {modalType === "courses" && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Input name="id" label={ar ? "معرف المادة (ID)" : "Course ID (Unique)"} defaultValue={editingItem?.id} />
+                    <Input name="code" label={ar ? "رمز المادة" : "Course Code"} defaultValue={editingItem?.code} />
+                    <Input name="name_en" label={ar ? "اسم المادة (إنجليزي)" : "Course Name (English)"} defaultValue={editingItem?.name_en} />
+                    <Input name="name_ar" label={ar ? "اسم المادة (عربي)" : "Course Name (Arabic)"} defaultValue={editingItem?.name_ar} />
+                    <Input name="credit_hours" label={ar ? "عدد الساعات" : "Credits"} type="number" defaultValue={editingItem?.credit_hours || 3} />
+                    <Input name="department" label={ar ? "القسم" : "Department"} defaultValue={editingItem?.department} />
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold">{ar ? "الفئة" : "Category"}</label>
+                      <select name="category" defaultValue={editingItem?.category || "math"} className="w-full px-4 py-3 rounded-xl bg-surface border border-border outline-none">
+                        <option value="math">{ar ? "رياضيات" : "Math"}</option>
+                        <option value="physics">{ar ? "فيزياء" : "Physics"}</option>
+                        <option value="chemistry">{ar ? "كيمياء" : "Chemistry"}</option>
+                        <option value="computing">{ar ? "حاسوب" : "Computing"}</option>
+                        <option value="support">{ar ? "مواد مساندة" : "Support"}</option>
+                        <option value="culture">{ar ? "ثقافة" : "Culture"}</option>
+                        <option value="arabic">{ar ? "عربي" : "Arabic"}</option>
+                        <option value="skills">{ar ? "مهارات" : "Skills"}</option>
+                        <option value="english">{ar ? "إنجليزي" : "English"}</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {modalType === "resources" && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Input name="id" label={ar ? "معرف الملف (ID)" : "File ID"} defaultValue={editingItem?.id} />
+                    <Input name="course_id" label={ar ? "معرف المادة (Course ID)" : "Course ID"} defaultValue={editingItem?.course_id} />
+                    <Input name="title" label={ar ? "عنوان الملف" : "Title"} defaultValue={editingItem?.title} />
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold">{ar ? "النوع" : "Type"}</label>
+                      <select name="type" defaultValue={editingItem?.type || "summary"} className="w-full px-4 py-3 rounded-xl bg-surface border border-border outline-none">
+                        <option value="summary">{ar ? "ملخص" : "Summary"}</option>
+                        <option value="book">{ar ? "كتاب" : "Book"}</option>
+                        <option value="exam">{ar ? "سنوات" : "Exam"}</option>
+                        <option value="video">{ar ? "فيديو" : "Video"}</option>
+                      </select>
+                    </div>
+                    <Input name="uploader" label={ar ? "المرفوع بواسطة" : "Uploader"} defaultValue={editingItem?.uploader || "Admin"} />
+                    <Input name="url" label={ar ? "رابط الملف/الفيديو" : "URL"} defaultValue={editingItem?.url} />
+                  </div>
+                )}
+
+                {modalType === "announcements" && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Input name="title_en" label={ar ? "العنوان (إنجليزي)" : "Title (English)"} defaultValue={editingItem?.title_en || editingItem?.title} />
+                    <Input name="title_ar" label={ar ? "العنوان (عربي)" : "Title (Arabic)"} defaultValue={editingItem?.title_ar} />
+                    <div className="md:col-span-2">
+                      <Input name="short_description_en" label={ar ? "وصف قصير (إنجليزي)" : "Short Description (English)"} defaultValue={editingItem?.short_description} />
+                      <Input name="short_description_ar" label={ar ? "وصف قصير (عربي)" : "Short Description (Arabic)"} defaultValue={editingItem?.short_description_ar} />
+                    </div>
+                    <div className="md:col-span-2 space-y-2">
+                      <label className="text-sm font-bold">{ar ? "الوصف الكامل (عربي)" : "Full Description (Arabic)"}</label>
+                      <textarea name="full_description_ar" defaultValue={editingItem?.full_description_ar} rows={4} className="w-full px-4 py-3 rounded-xl bg-surface border border-border outline-none font-medium" />
+                    </div>
+                    <Input name="badge_ar" label={ar ? "الشارة (مثلاً: إعلان، ورشة)" : "Badge (e.g. News, Workshop)"} defaultValue={editingItem?.badge_ar} />
+                    <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 bg-accent/5 p-4 rounded-2xl border border-accent/10">
+                      <Input name="cta_label_en" label={ar ? "نص الزر (إنجليزي)" : "Button Label (English)"} defaultValue={editingItem?.cta_label} />
+                      <Input name="cta_label_ar" label={ar ? "نص الزر (عربي)" : "Button Label (Arabic)"} defaultValue={editingItem?.cta_label_ar} />
+                      <div className="md:col-span-2">
+                         <Input name="cta_link" label={ar ? "رابط الزر (URL)" : "Button Link (URL)"} defaultValue={editingItem?.cta_link} />
+                      </div>
+                    </div>
+                    <FileUpload
+                      name="image_url"
+                      label={ar ? "صورة الإعلان" : "Announcement Image"}
+                      folder="announcements"
+                      value={uploadedUrls.image_url}
+                      onChange={(url) => setUploadedUrls(prev => ({ ...prev, image_url: url }))}
+                      ar={ar}
+                    />
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold">{ar ? "موجه لـ" : "Target Major"}</label>
+                      <select name="target_major" defaultValue={editingItem?.target_major || "all"} className="w-full px-4 py-3 rounded-xl bg-surface border border-border">
+                        <option value="all">{ar ? "الكل (عام)" : "All (Global)"}</option>
+                        {MAJORS.map(m => (
+                          <option key={m.id} value={m.id}>{m.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold">{ar ? "عرض للجميع؟" : "Is Global?"}</label>
+                      <select name="is_global" defaultValue={editingItem?.is_global?.toString() || "true"} className="w-full px-4 py-3 rounded-xl bg-surface border border-border">
+                        <option value="true">{ar ? "نعم" : "Yes"}</option>
+                        <option value="false">{ar ? "لا (حسب التخصص)" : "No (Major specific)"}</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {modalType === "ads" && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Input name="advertiser_name" label={ar ? "اسم المعلن" : "Advertiser"} defaultValue={editingItem?.advertiser_name} />
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold">{ar ? "موقع الإعلان" : "Placement"}</label>
+                      <select name="placement" defaultValue={editingItem?.placement || "top_banner"} className="w-full px-4 py-3 rounded-xl bg-surface border border-border">
+                        <option value="top_banner">{ar ? "بانر علوي (الرئيسية)" : "Top Banner (Home)"}</option>
+                        <option value="sidebar">{ar ? "جانبي (القائمة)" : "Sidebar (Menu)"}</option>
+                        <option value="popup">{ar ? "نافذة منبثقة" : "Popup"}</option>
+                        <option value="vault_banner">{ar ? "بانر خزانة المواد" : "Vault Banner"}</option>
+                        <option value="majors_sidebar">{ar ? "جانبي صفحات التخصصات" : "Majors Sidebar"}</option>
+                      </select>
+                    </div>
+                    <FileUpload
+                      name="banner_url"
+                      label={ar ? "صورة البانر" : "Banner Image"}
+                      folder="ads"
+                      value={uploadedUrls.banner_url}
+                      onChange={(url) => setUploadedUrls(prev => ({ ...prev, banner_url: url }))}
+                      ar={ar}
+                    />
+                    <Input name="target_url" label={ar ? "رابط التحويل" : "Target URL"} defaultValue={editingItem?.target_url} />
+                    <Input name="end_date" label={ar ? "تاريخ الانتهاء" : "End Date"} type="date" defaultValue={editingItem?.end_date} />
+                  </div>
+                )}
+
+                <div className="pt-4 flex gap-3 sticky bottom-0 bg-card z-10 pb-2">
+                  <button type="submit" disabled={isLoading} className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-white rounded-xl font-bold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20 disabled:opacity-50">
+                    <Save className="w-5 h-5" />
+                    {ar ? (isLoading ? "جاري الحفظ..." : "حفظ التغييرات") : (isLoading ? "Saving..." : "Save Changes")}
+                  </button>
+                  <button type="button" onClick={closeModal} className="flex-1 px-6 py-3.5 bg-surface-hover text-foreground rounded-xl font-bold hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors">
+                    {ar ? "إلغاء" : "Cancel"}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+    </motion.div>
+  );
+}
+
+// Utility components to keep code clean
+function Input({ label, name, type = "text", defaultValue }: { label: string, name?: string, type?: string, defaultValue?: any }) {
+  return (
+    <div className="space-y-2">
+      <label className="text-sm font-bold">{label}</label>
+      <input
+        name={name}
+        defaultValue={defaultValue}
+        required
+        type={type}
+        className="w-full px-4 py-3 rounded-xl bg-surface border border-border focus:ring-2 focus:ring-primary/50 outline-none transition-all font-medium"
+      />
+    </div>
+  );
+}
+
+function TableLayout({ headers, items, onEdit, onDelete, ar, isLoading }: any) {
+  if (isLoading) {
+    return (
+      <div className="py-20 text-center flex flex-col items-center justify-center gap-3">
+        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        <p className="text-muted-foreground font-black">{ar ? "جاري التحميل..." : "Loading data..."}</p>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="py-20 text-center border-2 border-dashed border-border rounded-2xl">
+        <p className="text-muted-foreground font-black">{ar ? "لا يوجد بيانات حالياً" : "No data available yet"}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-border/50 bg-card shadow-sm">
+      <table className="w-full text-sm text-left rtl:text-right">
+        <thead className="text-xs text-muted-foreground uppercase bg-surface/80 border-b border-border/50">
+          <tr>
+            {headers.map((h: string, i: number) => (
+              <th key={i} className="px-6 py-5 font-black">{h}</th>
+            ))}
+            <th className="px-6 py-5 font-black text-center">{ar ? "الإجراءات" : "Actions"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item: any) => (
+            <tr key={item.id} className="border-b border-border/30 hover:bg-surface/40 transition-colors">
+              <td className="px-6 py-4 font-bold text-base">{item.col1}</td>
+              <td className="px-6 py-4 font-semibold text-muted-foreground">{item.col2}</td>
+              <td className="px-6 py-4 font-semibold text-muted-foreground">{item.col3}</td>
+              <td className="px-6 py-4 flex justify-center gap-2">
+                <button onClick={() => onEdit(item)} className="p-2.5 text-blue-500 bg-blue-500/10 hover:bg-blue-500/20 rounded-xl transition-colors"><Edit className="w-4 h-4" /></button>
+                <button onClick={() => onDelete(item)} className="p-2.5 text-red-500 bg-red-500/10 hover:bg-red-500/20 rounded-xl transition-colors"><Trash2 className="w-4 h-4" /></button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

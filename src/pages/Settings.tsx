@@ -86,7 +86,7 @@ export default function Settings() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
             <Label className="mb-5 block text-foreground text-base font-black">{t.settings.theme}</Label>
-            
+
             {/* Segmented Theme Switcher */}
             <div className="relative p-1.5 rounded-2xl bg-surface/50 border border-border backdrop-blur-xl grid grid-cols-3 gap-1 mb-8 shadow-inner overflow-hidden">
               {(["light", "dark", "pink"] as const).map((tId) => {

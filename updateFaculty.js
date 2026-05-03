@@ -759,22 +759,22 @@ const data = `1.  **الاسم:** خليل ناصر صالح ابوشقير
 147. **الاسم:** عادل محمد عادل العبادي
        - **القسم الأكاديمي:** قسم الهندسة الكهربائية
        - **البريد الإلكتروني:** adel.alabbadi@bau.edu.jo
-       - **رابط الملف الشخصي:** https://www.bau.edu.jo/Academic/Academic_Profile.aspx?lang=en&userid=699yN/G69f06q7f9679Zlg==\`;
+       - **رابط الملف الشخصي:** https://www.bau.edu.jo/Academic/Academic_Profile.aspx?lang=en&userid=699yN/G69f06q7f9679Zlg==`;
 
-let lines = data.split('\\n');
+let lines = data.split('\n');
 let records = [];
 let current = null;
 
 for (let line of lines) {
-  if (line.match(/^\\d+\\.\\s+\\*\\*الاسم:\\*\\*\\s+(.+)$/)) {
+  if (line.match(/^\d+\.\s+\*\*الاسم:\*\*\s+(.+)$/)) {
     if (current) records.push(current);
-    current = { name: line.match(/^\\d+\\.\\s+\\*\\*الاسم:\\*\\*\\s+(.+)$/)[1].trim() };
-  } else if (line.match(/\\*\\*القسم الأكاديمي:\\*\\*\\s+(.+)$/)) {
-    if (current) current.department = line.match(/\\*\\*القسم الأكاديمي:\\*\\*\\s+(.+)$/)[1].trim();
-  } else if (line.match(/\\*\\*البريد الإلكتروني:\\*\\*\\s+(.+)$/)) {
-    if (current) current.email = line.match(/\\*\\*البريد الإلكتروني:\\*\\*\\s+(.*)$/)[1].trim();
-  } else if (line.match(/\\*\\*رابط الملف الشخصي:\\*\\*\\s+(.+)$/)) {
-    if (current) current.profileUrl = line.match(/\\*\\*رابط الملف الشخصي:\\*\\*\\s+(.+)$/)[1].trim();
+    current = { name: line.match(/^\d+\.\s+\*\*الاسم:\*\*\s+(.+)$/)[1].trim() };
+  } else if (line.match(/\*\*القسم الأكاديمي:\*\*\s+(.+)$/)) {
+    if (current) current.department = line.match(/\*\*القسم الأكاديمي:\*\*\s+(.+)$/)[1].trim();
+  } else if (line.match(/\*\*البريد الإلكتروني:\*\*\s+(.+)$/)) {
+    if (current) current.email = line.match(/\*\*البريد الإلكتروني:\*\*\s+(.*)$/)[1].trim();
+  } else if (line.match(/\*\*رابط الملف الشخصي:\*\*\s+(.+)$/)) {
+    if (current) current.profileUrl = line.match(/\*\*رابط الملف الشخصي:\*\*\s+(.+)$/)[1].trim();
   }
 }
 if (current) records.push(current);
@@ -783,7 +783,7 @@ const facultyPath = path.join(__dirname, 'src/data/facultyData.ts');
 let facultyTs = fs.readFileSync(facultyPath, 'utf8');
 
 // Match the list
-const listRegex = /export const facultyList: FacultyMember\\[\\] = \\[(\\s*[\\s\\S]*?\\s*)\\];/m;
+const listRegex = /export const facultyList: FacultyMember\[\] = \[(\s*[\s\S]*?\s*)\];/m;
 const match = facultyTs.match(listRegex);
 if (!match) {
   console.log("Could not find facultyList");
@@ -827,9 +827,14 @@ for (let rec of records) {
 }
 
 // Write it back
-let newStr = "export const facultyList: FacultyMember[] = [\\n";
+let newStr = "export const facultyList: FacultyMember[] = [\n";
 for (let obj of listObj) {
-  newStr += `  { id: "${obj.id}", name: "${obj.name}", rank: "${obj.rank || 'مدرس'}", department: "${obj.department}", email: "${obj.email || ''}", buildingId: ${obj.buildingId}${obj.profileUrl ? \`, profileUrl: "\${obj.profileUrl.replace(/\\\\/g, '')}"\` : ''} },\\n`;
+  let profileUrlPart = "";
+  if (obj.profileUrl) {
+    const cleanUrl = obj.profileUrl.replace(/\\/g, '');
+    profileUrlPart = `, profileUrl: "${cleanUrl}"`;
+  }
+  newStr += `  { id: "${obj.id}", name: "${obj.name}", rank: "${obj.rank || 'مدرس'}", department: "${obj.department}", email: "${obj.email || ''}", buildingId: ${obj.buildingId}${profileUrlPart} },\n`;
 }
 newStr += "];";
 
@@ -837,7 +842,7 @@ facultyTs = facultyTs.replace(listRegex, newStr);
 
 // Also add profileUrl to the interface
 if (!facultyTs.includes('profileUrl?: string;')) {
-  facultyTs = facultyTs.replace('buildingId?: number;', 'buildingId?: number;\\n  profileUrl?: string;');
+  facultyTs = facultyTs.replace('buildingId?: number;', 'buildingId?: number;\n  profileUrl?: string;');
 }
 
 fs.writeFileSync(facultyPath, facultyTs, 'utf8');

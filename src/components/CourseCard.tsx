@@ -18,7 +18,6 @@ const CourseCard = memo(forwardRef<HTMLButtonElement, CourseCardProps>(
   ({ course, onClick, accentColor = "#00ffff", index = 0, icon }, ref) => {
     const { lang, dir } = usePreferences();
     const isAr = lang === "ar";
-    const hasResources = !!(course?.id && resourcesByCourse[course.id]?.length);
 
     if (!course) return null;
 
@@ -36,7 +35,7 @@ const CourseCard = memo(forwardRef<HTMLButtonElement, CourseCardProps>(
         whileTap={{ scale: 0.98 }}
         style={{ willChange: "transform, opacity" }}
         onClick={onClick}
-        onMouseEnter={() => prefetchPage(PAGE_IMPORTS.CoursePage)}
+        onMouseEnter={() => prefetchPage(PAGE_IMPORTS.VaultDetail)}
         className="group relative text-start p-6 md:p-8 rounded-[2rem] bg-background border border-accent/30 shadow-[0_8px_32px_rgba(0,0,0,0.4)] backdrop-blur-xl hover:shadow-[0_20px_50px_hsl(var(--accent)/0.15)] hover:border-accent/60 transition-all duration-500 overflow-hidden flex flex-col h-full isolation-isolate"
       >
         {/* Animated Background Gradient */}
@@ -70,19 +69,13 @@ const CourseCard = memo(forwardRef<HTMLButtonElement, CourseCardProps>(
 
         <div className="mt-auto pt-5 border-t border-border/50 flex items-center justify-between relative z-10 pointer-events-none">
           <div className="flex items-center gap-3">
-            {hasResources ? (
-              <span
-                className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-black px-3 py-1 rounded-lg shadow-sm"
-                style={{ background: `${accentColor}20`, color: accentColor }}
-              >
-                <FileText className="h-3 w-3 md:h-3.5 md:w-3.5" />
-                {isAr ? "ملفات متاحة" : "Resources"}
-              </span>
-            ) : (
-              <span className="text-[10px] md:text-xs text-slate-500 font-black uppercase tracking-widest">
-                {isAr ? "قريباً" : "Soon"}
-              </span>
-            )}
+            <span
+              className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-black px-3 py-1 rounded-lg shadow-sm"
+              style={{ background: `${accentColor}20`, color: accentColor }}
+            >
+              <FileText className="h-3 w-3 md:h-3.5 md:w-3.5" />
+              {isAr ? "عرض المحتوى" : "View Content"}
+            </span>
             <span className="text-[10px] md:text-xs text-muted-foreground/60 font-black uppercase tracking-[0.1em]">
               {course?.hours || 0} {isAr ? "ساعات" : "hrs"}
             </span>

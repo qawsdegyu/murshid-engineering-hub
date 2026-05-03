@@ -69,12 +69,12 @@ export default function AnnouncementDetail() {
     );
   }
 
-  const title = lang === "ar" ? (ann.titleAr || ann.title) : ann.title;
-  const full = lang === "ar" ? (ann.fullDescriptionAr || ann.fullDescription) : (ann.fullDescription);
-  const badge = lang === "ar" ? (ann.badgeAr || ann.badge) : ann.badge;
-  const ctaLabel = lang === "ar" ? (ann.ctaLabelAr || ann.ctaLabel) : (ann.ctaLabel);
-  const ctaLink = ann.ctaLink;
-  const imageUrl = ann.imageUrl;
+  const title = lang === "ar" ? (ann.title_ar || ann.title) : (ann.title || ann.title_ar);
+  const full = lang === "ar" ? (ann.full_description_ar || ann.full_description) : (ann.full_description || ann.full_description_ar);
+  const badge = lang === "ar" ? (ann.badge_ar || ann.badge) : (ann.badge || ann.badge_ar);
+  const ctaLabel = lang === "ar" ? (ann.cta_label_ar || ann.cta_label) : (ann.cta_label || ann.cta_label_ar);
+  const ctaLink = ann.cta_link;
+  const imageUrl = ann.image_url;
   const backLabel = lang === "ar" ? "العودة إلى الرئيسية" : "Back to Dashboard";
 
   return (
@@ -109,11 +109,11 @@ export default function AnnouncementDetail() {
           <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#0a192f] to-[#001a33] flex items-center justify-center">
-             <Sparkles className="h-20 w-20 text-cyan-500/20" />
+            <Sparkles className="h-20 w-20 text-cyan-500/20" />
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
-        
+
         {/* Content Over Hero */}
         <div className="absolute bottom-0 left-0 right-0 p-8 md:p-16 max-w-[1440px] mx-auto">
           <motion.div
@@ -151,9 +151,9 @@ export default function AnnouncementDetail() {
 
             {ctaLink && ann.id !== 'official-launch-v1' && (
               <div className="mt-12">
-                <a 
-                  href={ctaLink} 
-                  target="_blank" 
+                <a
+                  href={ctaLink}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-3 px-10 py-5 rounded-2xl bg-accent hover:bg-accent/80 text-accent-foreground font-black transition-all shadow-gold hover:scale-105"
                 >
@@ -181,7 +181,7 @@ export default function AnnouncementDetail() {
 
               <div className="grid grid-cols-1 gap-6">
                 {ann.founders.map((founder: any, idx: number) => (
-                  <div 
+                  <div
                     key={idx}
                     className="group bg-surface/60 backdrop-blur-3xl border border-accent/10 p-6 md:p-8 rounded-[2rem] flex flex-col md:flex-row gap-6 items-center md:items-start transition-all hover:border-accent/30"
                   >
@@ -228,18 +228,18 @@ export default function AnnouncementDetail() {
               {lang === "ar" ? "معلومات المشروع" : "Project Info"}
             </h3>
             <ul className="space-y-4">
-               <li className="flex flex-col gap-1">
-                 <span className="text-[10px] text-foreground/40 uppercase font-black tracking-widest">{lang === 'ar' ? 'الحالة الأكاديمية' : 'Academic Status'}</span>
-                 <span className="text-foreground font-bold font-['Cairo']">{lang === 'ar' ? 'طالب هندسة - السنة الثانية - جامعة البلقاء التطبيقية' : 'Engineering Student - 2nd Year - BAU'}</span>
-               </li>
-               <li className="flex flex-col gap-1">
-                 <span className="text-[10px] text-foreground/40 uppercase font-black tracking-widest">{lang === 'ar' ? 'التخصص' : 'Major'}</span>
-                 <span className="text-foreground font-bold font-['Cairo']">{lang === 'ar' ? 'جميع التخصصات الهندسية' : 'All Engineering Majors'}</span>
-               </li>
-               <li className="flex flex-col gap-1">
-                 <span className="text-[10px] text-foreground/40 uppercase font-black tracking-widest">{lang === 'ar' ? 'الإصدار' : 'Version'}</span>
-                 <span className="text-accent font-black">v1.0.0 Stable</span>
-               </li>
+              <li className="flex flex-col gap-1">
+                <span className="text-[10px] text-foreground/40 uppercase font-black tracking-widest">{lang === 'ar' ? 'الحالة الأكاديمية' : 'Academic Status'}</span>
+                <span className="text-foreground font-bold font-['Cairo']">{lang === 'ar' ? 'طالب هندسة - السنة الثانية - جامعة البلقاء التطبيقية' : 'Engineering Student - 2nd Year - BAU'}</span>
+              </li>
+              <li className="flex flex-col gap-1">
+                <span className="text-[10px] text-foreground/40 uppercase font-black tracking-widest">{lang === 'ar' ? 'التخصص' : 'Major'}</span>
+                <span className="text-foreground font-bold font-['Cairo']">{lang === 'ar' ? 'جميع التخصصات الهندسية' : 'All Engineering Majors'}</span>
+              </li>
+              <li className="flex flex-col gap-1">
+                <span className="text-[10px] text-foreground/40 uppercase font-black tracking-widest">{lang === 'ar' ? 'الإصدار' : 'Version'}</span>
+                <span className="text-accent font-black">v1.0.0 Stable</span>
+              </li>
             </ul>
           </motion.div>
 
@@ -257,9 +257,9 @@ export default function AnnouncementDetail() {
             <p className="text-sm text-muted-foreground font-bold mb-6 font-['Cairo']">
               {lang === "ar" ? "للمقترحات والتعاون الأكاديمي، تواصل مع الفريق عبر حسابنا الرسمي." : "For suggestions and academic collaboration, connect with the team via our official handle."}
             </p>
-            <a 
-              href="https://wa.me/962785159906" 
-              target="_blank" 
+            <a
+              href="https://wa.me/962785159906"
+              target="_blank"
               rel="noopener noreferrer"
               className="block"
             >

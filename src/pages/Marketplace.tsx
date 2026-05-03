@@ -28,7 +28,7 @@ export default function Marketplace() {
         className="relative z-10 text-center px-6"
       >
         {/* Icon Badge */}
-        <motion.div 
+        <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.2 }}
@@ -55,8 +55,8 @@ export default function Marketplace() {
           transition={{ delay: 0.4 }}
           className="text-xs sm:text-sm md:text-xl text-muted-foreground font-medium max-w-xl mx-auto leading-relaxed mb-8 md:mb-10"
         >
-          {isAr 
-            ? "سوق مرشد للمعدات والخدمات الهندسية.. قيد التجهيز لخدمتكم بأفضل صورة." 
+          {isAr
+            ? "سوق مرشد للمعدات والخدمات الهندسية.. قيد التجهيز لخدمتكم بأفضل صورة."
             : "Murshid Marketplace for engineering gear and services.. preparing to serve you in the best way possible."}
         </motion.p>
 
@@ -67,7 +67,7 @@ export default function Marketplace() {
           transition={{ delay: 0.5 }}
           className="inline-block"
         >
-          <motion.div 
+          <motion.div
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="relative group cursor-pointer"
