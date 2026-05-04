@@ -2,7 +2,7 @@ import { supabase } from "@/lib/supabase";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const OPENROUTER_KEY = import.meta.env.VITE_OPENROUTER_API_KEY;
-const OPENROUTER_MODEL = "google/gemini-2.0-flash-001";
+const OPENROUTER_MODEL = "openai/gpt-4o-mini";
 
 // Dynamically import all markdown files from the /data directory at the root
 const markdownFiles = import.meta.glob("../../data/*.md", {
@@ -41,15 +41,18 @@ export async function fetchSupabaseContext(query: string): Promise<string[]> {
     if (searchTerms.length === 0) return [];
 
     // Fetch in parallel for performance
-    const results = await Promise.all(
-      searchTerms.map(word => 
+    const searchTasks = [
+      supabase.from("documents").select("content").ilike("content", `%${cleanQuery}%`).limit(5),
+      ...searchTerms.map(word => 
         supabase
           .from("documents")
           .select("content")
           .ilike("content", `%${word}%`)
           .limit(5)
       )
-    );
+    ];
+
+    const results = await Promise.all(searchTasks);
 
     results.forEach(({ data: wordDocs }) => {
       if (wordDocs) {
@@ -179,7 +182,10 @@ export async function performRAG(userQuestion: string): Promise<AIResponse> {
 3. كن دقيقاً جداً: إذا كانت المعلومة موجودة في المراجع، اذكرها بوضوح. إذا لم تجدها، قل "عذراً يا مهندس، لم أجد معلومة أكيدة بخصوص هذا الموضوع حالياً".
 4. لا تخمن تواريخ أو قوانين من عندك إذا لم تكن في المراجع.
 5. رتب الإجابة في نقاط قصيرة وسهلة القراءة.
-6. اترك مسافة حول الكلمات الإنجليزية والأرقام.`;
+6. اترك مسافة حول الكلمات الإنجليزية والأرقام.
+7. لا تذكر أسماء المراجع أو أرقام الصفحات أو عبارات مثل "(مرجع من...)" في إجابتك نهائياً؛ أعطِ المعلومة مباشرة.
+8. أجب **فقط** على السؤال المطروح بدقة. إذا كان السياق يحتوي على معلومات عن مواضيع أخرى (مثل الاعتراضات أو الباسورد) وهي غير مطلوبة في السؤال، **تجاهلها تماماً** ولا تذكرها.
+9. إذا كان السؤال عن "سحب المواد"، لا تذكر أي شيء عن "سحب الرقم السري" أو "سحب الكشوفات" إلا إذا طلب المستخدم ذلك.`;
 
     const userPrompt = `[REFERENCES]
 ${contextString}
