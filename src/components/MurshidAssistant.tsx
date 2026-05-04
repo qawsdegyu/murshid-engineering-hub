@@ -357,7 +357,7 @@ export default function MurshidAssistant() {
                     </div>
                     <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-bold text-accent/60 uppercase tracking-widest">
                       <Sparkles className="w-3 h-3" />
-                      <span>Powered by GPT-4o Mini</span>
+                      <span>Powered by Gemini 2.0 Flash</span>
                     </div>
                   </div>
                 )}
