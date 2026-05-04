@@ -33,6 +33,7 @@ const RecreationCategory = lazy(PAGE_IMPORTS.RecreationCategory);
 const RecreationDetail = lazy(PAGE_IMPORTS.RecreationDetail);
 const AnnouncementDetail = lazy(PAGE_IMPORTS.AnnouncementDetail);
 const BuildingsPage = lazy(PAGE_IMPORTS.BuildingsPage);
+const UniversityLaws = lazy(PAGE_IMPORTS.UniversityLaws);
 const Auth = lazy(() => import("./pages/Auth"));
 const NotFound = lazy(PAGE_IMPORTS.NotFound);
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -84,6 +85,7 @@ const AppRoutes = () => {
             <Route path="/recreation/:category" element={<PageTransition><RecreationCategory /></PageTransition>} />
             <Route path="/recreation/:category/:placeId" element={<PageTransition><RecreationDetail /></PageTransition>} />
             <Route path="/campus-map" element={<PageTransition><BuildingsPage /></PageTransition>} />
+            <Route path="/laws" element={<PageTransition><UniversityLaws /></PageTransition>} />
             <Route path="/settings" element={<PageTransition><ProtectedRoute><Settings /></ProtectedRoute></PageTransition>} />
             <Route path="/announcement/:id" element={<PageTransition><AnnouncementDetail /></PageTransition>} />
             <Route path="/announcements/founders" element={<PageTransition><AnnouncementDetail /></PageTransition>} />

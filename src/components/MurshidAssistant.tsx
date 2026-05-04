@@ -1,8 +1,16 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, X, Minus, Bot, Lock } from "lucide-react";
+import { Sparkles, X, Minus, Bot, Lock, Send, User as UserIcon, Trash2, RefreshCw } from "lucide-react";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { performRAG, detectOllama } from "@/services/ai-integration";
+import { cn } from "@/lib/utils";
+
+// Dynamically import all markdown files for local search fallback
+const markdownFiles = import.meta.glob("/data/*.md", {
+  query: "?raw",
+  eager: true,
+}) as Record<string, { default: string }>;
 
 const STRINGS = {
   ar: {
@@ -10,14 +18,44 @@ const STRINGS = {
     open: "افتح مساعد مُرشد",
     close: "إغلاق",
     minimize: "تصغير",
+    placeholder: "اسألني عن أي شيء تريده...",
+    welcome: "أهلاً بك يا مهندس! أنا مساعد مرشد الذكي، جاهز للإجابة على استفساراتك حول القوانين والمواد وكل ما يخص الجامعة.",
+    thinking: "جاري تحليل القوانين عبر الذكاء الاصطناعي...",
+    noAnswer: "عذراً، لم أجد إجابة دقيقة في قاعدة البيانات الحالية. هل يمكنك صياغة السؤال بشكل مختلف؟",
+    prefix: "بناءً على الأنظمة والقوانين الجامعية، إليك ما وجدته: ",
+    ollamaOffline: "النظام يعمل حالياً بالبحث المحلي.",
+    suggestions: [
+      "متى موعد براءة الذمة؟",
+      "كيف عملية إسقاط المواد؟",
+      "اسألني عن أي شيء آخر"
+    ]
   },
   en: {
     title: "Murshid AI Assistant",
     open: "Open Murshid Assistant",
     close: "Close",
     minimize: "Minimize",
+    placeholder: "Ask me anything you want...",
+    welcome: "Welcome, Engineer! I am Murshid AI, ready to answer your questions about laws, courses, and everything related to the university.",
+    thinking: "Analyzing laws via AI...",
+    noAnswer: "Sorry, I couldn't find a precise answer in my database. Could you try rephrasing your question?",
+    prefix: "Based on university laws and regulations, here is what I found: ",
+    ollamaOffline: "System is currently running on local search.",
+    suggestions: [
+      "When is the clearance deadline?",
+      "How to drop courses?",
+      "What is the health insurance coverage?"
+    ]
   },
 };
+
+interface Message {
+  id: string;
+  text: string;
+  sender: "bot" | "user";
+  isLocal?: boolean;
+  refCount?: number;
+}
 
 export default function MurshidAssistant() {
   const { lang, dir } = usePreferences();
@@ -25,195 +63,298 @@ export default function MurshidAssistant() {
   const s = STRINGS[lang];
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isTyping, setIsTyping] = useState(false);
+  const [ollamaOnline, setOllamaOnline] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
-  
-  // Persistence logic for FAB position
+
+  const markdownContent = useMemo(() => {
+    return Object.entries(markdownFiles).map(([path, content]) => ({
+      name: path.split('/').pop()?.replace('.md', '') || 'Info',
+      text: content.default
+    }));
+  }, []);
+
+  useEffect(() => {
+    checkOllama();
+  }, [open]);
+
+  async function checkOllama() {
+    const status = await detectOllama();
+    setOllamaOnline(status.status === "online");
+  }
+
+  useEffect(() => {
+    if (messages.length === 0 && open) {
+      setMessages([{ id: "welcome", text: s.welcome, sender: "bot" }]);
+    }
+  }, [open, s.welcome]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages, isTyping, minimized]);
+
+  const localSearch = (query: string) => {
+    const q = query.toLowerCase();
+    const words = q.split(/\s+/).filter(w => w.length > 3);
+    const results: { text: string, count: number }[] = [];
+
+    markdownContent.forEach(file => {
+      // Split into sections by headers
+      const sections = file.text.split(/\n#{1,3}\s+/);
+      sections.forEach(section => {
+        const lowerSection = section.toLowerCase();
+        const directMatch = lowerSection.includes(q);
+        const keywordCount = words.filter(w => lowerSection.includes(w)).length;
+
+        if (directMatch || keywordCount >= 1) {
+          results.push({
+            text: `${s.prefix}\n\n${section.trim()}`,
+            count: keywordCount + (directMatch ? 5 : 0)
+          });
+        }
+      });
+    });
+
+    if (results.length > 0) {
+      // Sort by best match
+      const best = results.sort((a, b) => b.count - a.count)[0];
+      return { text: best.text, count: results.length };
+    }
+    return null;
+  };
+
+  const handleSend = async () => {
+    if (!input.trim() || isTyping) return;
+    const userMsg: Message = { id: Date.now().toString(), text: input, sender: "user" };
+    setMessages(prev => [...prev, userMsg]);
+    setInput("");
+    setIsTyping(true);
+
+    try {
+      const aiResponse = await performRAG(input);
+
+      if (aiResponse.success && aiResponse.answer) {
+        setMessages(prev => [...prev, {
+          id: Date.now().toString(),
+          text: aiResponse.answer!,
+          sender: "bot",
+          refCount: aiResponse.context?.length || 0
+        }]);
+      } else {
+        const local = localSearch(input);
+        setMessages(prev => [...prev, {
+          id: Date.now().toString(),
+          text: (local?.text || s.noAnswer) + (!ollamaOnline ? `\n\n(${s.ollamaOffline})` : ""),
+          sender: "bot",
+          isLocal: true,
+          refCount: local?.count
+        }]);
+      }
+    } catch (err) {
+      const local = localSearch(input);
+      setMessages(prev => [...prev, {
+        id: Date.now().toString(),
+        text: (local?.text || s.noAnswer) + `\n\n(${s.ollamaOffline})`,
+        sender: "bot",
+        isLocal: true,
+        refCount: local?.count
+      }]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  const clearChat = () => {
+    setMessages([{ id: "welcome", text: s.welcome, sender: "bot" }]);
+  };
+
+  // FAB Position logic
   const [position, setPosition] = useState(() => {
     const saved = localStorage.getItem("murshid_ai_pos");
     return saved ? JSON.parse(saved) : { x: 0, y: 0 };
   });
 
-  const handleDragStart = () => {
-    isDragging.current = true;
-  };
-
   const handleDragEnd = (_: any, info: any) => {
     const screenWidth = window.innerWidth;
-    const fabWidth = 56; // 14 * 4
-    const margin = 24;
-    
-    // Calculate final X position relative to viewport
-    const currentX = position.x + info.offset.x;
-    const currentY = position.y + info.offset.y;
-
-    // Snap to nearest vertical edge
-    // Since it's fixed bottom-24 left-8 initially
-    // The initial left is 32px (8 * 4)
-    // We want to snap to left (32px) or right (screenWidth - fabWidth - 32px)
-    
-    const snapLeft = 0;
-    const snapRight = screenWidth - fabWidth - (margin * 2); // adjusted for container padding or offset
-    
-    // Simplified: snap to left/right 5% margin
+    const snapRight = screenWidth - 56 - 48;
     const targetX = info.point.x < screenWidth / 2 ? 0 : snapRight;
-    
-    const newPos = { x: targetX, y: currentY };
+    const newPos = { x: targetX, y: position.y + info.offset.y };
     setPosition(newPos);
     localStorage.setItem("murshid_ai_pos", JSON.stringify(newPos));
-
-    setTimeout(() => {
-      isDragging.current = false;
-    }, 150);
+    setTimeout(() => { isDragging.current = false; }, 150);
   };
 
   return (
     <>
-      {/* Floating Action Button — breathing gold orb */}
       <AnimatePresence>
         {!open && (
           <motion.button
             key="fab"
             drag
             dragMomentum={false}
-            dragElastic={0.1}
-            onDragStart={handleDragStart}
+            onDragStart={() => { isDragging.current = true; }}
             onDragEnd={handleDragEnd}
-            animate={{ 
-              x: position.x, 
-              y: position.y,
-              opacity: 1, 
-              scale: 1 
-            }}
+            animate={{ x: position.x, y: position.y, opacity: 1, scale: 1 }}
             initial={{ opacity: 0, scale: 0.8 }}
             exit={{ opacity: 0, scale: 0.8 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            style={{ 
-              willChange: "transform, opacity",
-              touchAction: "none" // Essential for dragging on mobile
-            }}
-            onClick={(e) => { 
-              if (isDragging.current) {
-                e.preventDefault();
-                return;
-              }
-              setOpen(true); 
-              setMinimized(false); 
-            }}
-            aria-label={s.open}
-            className="fixed bottom-24 left-6 z-[100] h-14 w-14 rounded-full flex items-center justify-center bg-gradient-to-br from-accent via-accent to-amber-500 shadow-[0_0_20px_hsl(var(--accent)/0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background group cursor-grab active:cursor-grabbing"
+            whileHover={{ scale: 1.1 }}
+            onClick={() => { if (!isDragging.current) { setOpen(true); setMinimized(false); } }}
+            className="fixed bottom-24 left-6 z-[100] h-14 w-14 rounded-full flex items-center justify-center bg-gradient-to-br from-accent via-accent to-amber-500 shadow-[0_0_30px_hsl(var(--accent)/0.4)] cursor-grab active:cursor-grabbing"
           >
-            {/* Breathing rings - Optimized */}
-            <span className="absolute inset-0 rounded-full bg-accent/30 animate-pulse scale-125 blur-md pointer-events-none hidden md:block" />
-            <motion.span
-              className="absolute inset-0 rounded-full bg-accent/40"
-              animate={{ scale: [1, 1.5, 1], opacity: [0.4, 0, 0.4] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-            />
-            <motion.span
-              className="absolute inset-0 rounded-full bg-accent/40"
-              animate={{ scale: [1, 2.2, 1], opacity: [0.4, 0, 0.4] }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeOut", delay: 0.5 }}
-            />
-            <motion.span
-              animate={{ rotate: [0, 8, -8, 0], scale: [1, 1.1, 1] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="relative z-10 flex"
-            >
-              <Sparkles className="h-6 w-6 text-accent-foreground stroke-[2.5]" />
-            </motion.span>
+            <Sparkles className="h-6 w-6 text-accent-foreground stroke-[2.5]" />
+            <motion.span className="absolute inset-0 rounded-full bg-accent/40" animate={{ scale: [1, 1.8, 1], opacity: [0.3, 0, 0.3] }} transition={{ duration: 2.5, repeat: Infinity }} />
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* Chat Window */}
       <AnimatePresence>
         {open && (
           <motion.div
             key="chat"
             dir={dir}
-            initial={{ opacity: 0, scale: 0.85, y: 20 }}
+            initial={{ opacity: 0, scale: 0.9, y: 40 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.85, y: 20 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            style={{ width: 350 }}
-            className="fixed bottom-8 left-8 z-[100] rounded-2xl overflow-hidden border border-accent/40 bg-card/80 backdrop-blur-xl shadow-[0_10px_40px_-10px_hsl(var(--accent)/0.4)]"
+            exit={{ opacity: 0, scale: 0.9, y: 40 }}
+            className={cn(
+              "fixed bottom-8 left-8 z-[100] rounded-[2rem] overflow-hidden border border-accent/20 bg-card/95 backdrop-blur-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] transition-all duration-500",
+              minimized ? "w-64 h-14" : "w-[420px] h-[650px] max-w-[calc(100vw-4rem)]"
+            )}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 bg-primary/95 border-b border-accent/30">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-full bg-accent/20 flex items-center justify-center ring-1 ring-accent/50">
+            <div className="flex items-center justify-between px-6 py-4 bg-slate-900/90 border-b border-white/5 text-white">
+              <div className="flex items-center gap-3">
+                <div className="h-8 w-8 rounded-full bg-accent/20 flex items-center justify-center ring-1 ring-accent/40">
                   <Bot className="h-4 w-4 text-accent" />
                 </div>
-                <h3 className="text-sm font-semibold text-primary-foreground drop-shadow-[0_0_6px_hsl(var(--accent)/0.6)]">
-                  {s.title}
-                </h3>
+                <div className="flex flex-col">
+                  <h3 className="text-xs font-black tracking-widest uppercase text-accent leading-none mb-1">{s.title}</h3>
+                  <div className="flex items-center gap-1.5">
+                    <div className={cn("w-1.5 h-1.5 rounded-full", ollamaOnline ? "bg-emerald-500 animate-pulse" : "bg-red-500")} />
+                    <span className="text-[9px] font-bold text-white/40 uppercase tracking-tighter">
+                      Ollama {ollamaOnline ? "Online" : "Offline"}
+                    </span>
+                  </div>
+                </div>
               </div>
               <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setMinimized(m => !m)}
-                  aria-label={s.minimize}
-                  className="h-7 w-7 rounded-md flex items-center justify-center text-primary-foreground/80 hover:bg-accent/20 hover:text-accent transition-colors"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={() => setOpen(false)}
-                  aria-label={s.close}
-                  className="h-7 w-7 rounded-md flex items-center justify-center text-primary-foreground/80 hover:bg-destructive/30 hover:text-destructive-foreground transition-colors"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <button onClick={clearChat} className="h-8 w-8 rounded-xl flex items-center justify-center hover:bg-white/5 transition-colors text-white/60 hover:text-white"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => setMinimized(!minimized)} className="h-8 w-8 rounded-xl flex items-center justify-center hover:bg-white/5 transition-colors text-white/60 hover:text-white"><Minus className="h-4 w-4" /></button>
+                <button onClick={() => setOpen(false)} className="h-8 w-8 rounded-xl flex items-center justify-center hover:bg-red-500/20 transition-colors text-white/60 hover:text-red-400"><X className="h-4 w-4" /></button>
               </div>
             </div>
 
-            <AnimatePresence initial={false}>
-              {!minimized && (
-                <motion.div
-                  key="body"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex flex-col h-[350px] bg-background/40"
-                >
+            {!minimized && (
+              <div className="flex flex-col h-[calc(100%-64px)]">
+                <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-hide">
                   {user ? (
-                     <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-                       <motion.div 
-                         animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
-                         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                       >
-                         <Bot className="h-20 w-20 text-accent mb-6 opacity-80 drop-shadow-[0_0_15px_hsl(var(--accent)/0.3)]" />
-                       </motion.div>
-                       <h4 className="text-2xl font-black text-foreground mb-3">{lang === 'ar' ? "قريباً جداً!" : "Coming Soon!"}</h4>
-                       <p className="text-sm text-muted-foreground font-bold leading-relaxed">
-                         {lang === 'ar' 
-                           ? "نعمل حالياً على تدريب مُرشد ليكون المساعد الذكي الأفضل لطلاب الهندسة. ترقبوا الإطلاق قريباً!" 
-                           : "We are currently training Murshid to be the best AI assistant for engineering students. Stay tuned!"}
-                       </p>
-                     </div>
+                    <>
+                      {messages.map((msg) => (
+                        <motion.div key={msg.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={cn("flex gap-3", msg.sender === 'user' ? "flex-row-reverse" : "flex-row")}>
+                          <div className={cn("h-8 w-8 rounded-full flex items-center justify-center shrink-0 shadow-sm", msg.sender === 'user' ? "bg-accent" : "bg-slate-800")}>
+                            {msg.sender === 'user' ? <UserIcon className="h-4 w-4 text-white" /> : <Bot className="h-4 w-4 text-accent" />}
+                          </div>
+                          <div
+                            dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                            className={cn(
+                              "max-w-[85%] px-5 py-3.5 rounded-2xl text-[13px] font-bold leading-relaxed shadow-lg transition-all",
+                              msg.sender === 'user' ? "bg-accent text-white rounded-tr-none" : "bg-white dark:bg-white/5 border border-border/50 text-foreground rounded-tl-none",
+                              lang === 'ar' ? "text-right" : "text-left"
+                            )}
+                            style={{ unicodeBidi: "plaintext" }}
+                          >
+                            {msg.text.split('\n').map((line, i) => <p key={i} className={i > 0 ? "mt-2" : ""}>{line}</p>)}
+
+                            {/* Suggestions for Welcome Message */}
+                            {msg.id === 'welcome' && s.suggestions && (
+                              <div className="mt-4 flex flex-wrap gap-2">
+                                {s.suggestions.map((suggest: string) => (
+                                  <button
+                                    key={suggest}
+                                    onClick={() => {
+                                      setInput(suggest);
+                                      setTimeout(() => document.getElementById('murshid-send-btn')?.click(), 50);
+                                    }}
+                                    className="px-3 py-1.5 bg-accent/10 border border-accent/20 rounded-xl text-[11px] font-black text-accent hover:bg-accent/20 transition-all"
+                                  >
+                                    {suggest}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+
+                            {/* Message Footer / Metadata */}
+                            <div className="mt-3 pt-2 border-t border-black/5 dark:border-white/5 flex items-center justify-between gap-4">
+                              {msg.sender === 'bot' && msg.refCount !== undefined && msg.refCount > 0 && (
+                                <div className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-tighter text-accent/70 bg-accent/5 px-2 py-0.5 rounded-md">
+                                  <Sparkles className="w-2.5 h-2.5" />
+                                  <span>{lang === 'ar' ? `${msg.refCount} مراجع تم تحليلها` : `${msg.refCount} References Analyzed`}</span>
+                                </div>
+                              )}
+                              {msg.isLocal && (
+                                <span className="text-[9px] opacity-40 font-bold italic uppercase tracking-widest">{lang === 'ar' ? "محرك محلي" : "Local Engine"}</span>
+                              )}
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+                      {isTyping && (
+                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3 items-center">
+                          <div className="h-8 w-8 rounded-full bg-slate-800 flex items-center justify-center"><Bot className="h-4 w-4 text-accent animate-pulse" /></div>
+                          <div className="flex flex-col gap-1.5">
+                            <span className="text-[10px] font-bold text-accent/60 animate-pulse uppercase tracking-widest">{s.thinking}</span>
+                            <div className="flex gap-1">
+                              {[0, 1, 2].map(i => <motion.span key={i} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }} className="w-1.5 h-1.5 rounded-full bg-accent" />)}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </>
                   ) : (
-                     <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-                       <Lock className="h-16 w-16 text-muted-foreground mb-5 opacity-40" />
-                       <h4 className="text-xl font-black text-foreground mb-3">{lang === 'ar' ? "وصول مقيد" : "Access Restricted"}</h4>
-                       <p className="text-sm text-muted-foreground font-bold mb-8 leading-relaxed">
-                         {lang === 'ar' 
-                           ? "يرجى تسجيل الدخول للوصول إلى المساعد الذكي ورؤية التحديثات القادمة." 
-                           : "Please log in to access the AI assistant and see upcoming updates."}
-                       </p>
-                       <a 
-                         href="/auth" 
-                         onClick={() => setOpen(false)}
-                         className="bg-primary text-primary-foreground px-8 py-3 rounded-2xl font-black shadow-[0_0_20px_hsl(var(--primary)/0.3)] hover:scale-105 active:scale-95 transition-all text-sm w-full"
-                       >
-                         {lang === 'ar' ? "تسجيل الدخول" : "Sign In"}
-                       </a>
-                     </div>
+                    <div className="h-full flex flex-col items-center justify-center text-center">
+                      <Lock className="h-14 w-14 text-accent mb-6 opacity-20" />
+                      <h4 className="font-black text-xl mb-2">{lang === 'ar' ? "وصول خاص" : "Private Access"}</h4>
+                      <p className="text-sm text-muted-foreground font-bold px-8 leading-relaxed mb-8">{lang === 'ar' ? "يرجى تسجيل الدخول لتفعيل قدرات مُرشد الذكية." : "Sign in to activate Murshid AI capabilities."}</p>
+                      <a href="/auth" className="px-10 py-3.5 bg-accent text-white rounded-2xl font-black text-sm shadow-xl hover:scale-105 transition-all">Login Now</a>
+                    </div>
                   )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+
+                {user && (
+                  <div className="p-6 border-t border-border/40 bg-white/30 dark:bg-black/20 backdrop-blur-md">
+                    <div className="relative flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                        placeholder={s.placeholder}
+                        disabled={isTyping}
+                        className="flex-1 bg-background border border-border/60 rounded-2xl py-4 px-6 text-sm font-black focus:outline-none focus:ring-2 focus:ring-accent/40 transition-all shadow-inner disabled:opacity-50"
+                      />
+                      <button 
+                        id="murshid-send-btn"
+                        onClick={handleSend} 
+                        disabled={!input.trim() || isTyping} 
+                        className="h-12 w-12 rounded-2xl bg-slate-900 text-accent flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50 border border-accent/20"
+                      >
+                        <Send className="h-5 w-5" />
+                      </button>
+                    </div>
+                    {ollamaOnline && (
+                      <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-bold text-emerald-500/60 uppercase tracking-widest">
+                        <Sparkles className="w-3 h-3" />
+                        <span>Ollama Llama3 Powered</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

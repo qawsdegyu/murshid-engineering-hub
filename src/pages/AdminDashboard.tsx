@@ -7,8 +7,10 @@ import PageHeader from "@/components/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ShieldAlert, Users, Building2, Utensils, Edit, Trash2, Plus, X, Save,
-  GraduationCap, BookOpen, Megaphone, Settings as SettingsIcon, LayoutTemplate, FileText
+  GraduationCap, BookOpen, Megaphone, Settings as SettingsIcon, LayoutTemplate, FileText,
+  Sparkles, Cpu, Terminal, RefreshCw, AlertCircle
 } from "lucide-react";
+import { performRAG, detectOllama, type AIResponse } from "@/services/ai-integration";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
@@ -64,13 +66,43 @@ export default function AdminDashboard() {
     resources: []
   });
   const [isLoading, setIsLoading] = useState(false);
+  
+  // AI State
+  const [aiQuery, setAiQuery] = useState("");
+  const [aiResult, setAiResult] = useState<AIResponse | null>(null);
+  const [isAiLoading, setIsAiLoading] = useState(false);
+  const [ollamaStatus, setOllamaStatus] = useState<{ status: string, models: string[] }>({ status: "checking", models: [] });
 
   // Fetch Data
   useEffect(() => {
-    if (activeTab && activeTab !== "settings") {
+    if (activeTab && activeTab !== "settings" && activeTab !== "ai") {
       fetchData(activeTab);
     }
+    if (activeTab === "ai") {
+      checkOllama();
+    }
   }, [activeTab]);
+
+  async function checkOllama() {
+    const status = await detectOllama();
+    setOllamaStatus(status);
+  }
+
+  const handleAiSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aiQuery.trim()) return;
+    
+    setIsAiLoading(true);
+    setAiResult(null);
+    try {
+      const result = await performRAG(aiQuery);
+      setAiResult(result);
+    } catch (err) {
+      setAiResult({ success: false, error: "Unexpected error occurred" });
+    } finally {
+      setIsAiLoading(false);
+    }
+  };
 
   async function fetchData(tab: string) {
     setIsLoading(true);
@@ -260,6 +292,7 @@ export default function AdminDashboard() {
     { id: "courses", icon: BookOpen, label: ar ? "المواد الدراسية" : "Courses" },
     { id: "resources", icon: FileText, label: ar ? "الملفات والمصادر" : "Files & Resources" },
     { id: "announcements", icon: Megaphone, label: ar ? "الإعلانات" : "Announcements" },
+    { id: "ai", icon: Sparkles, label: ar ? "مساعد الذكاء الاصطناعي" : "AI Assistant" },
     { id: "settings", icon: SettingsIcon, label: ar ? "إعدادات النظام" : "Global Settings" },
   ];
 
@@ -304,7 +337,7 @@ export default function AdminDashboard() {
               <h3 className="text-2xl font-black">
                 {tabs.find(t => t.id === activeTab)?.label}
               </h3>
-              {activeTab !== "settings" && (
+              {activeTab !== "settings" && activeTab !== "ai" && (
                 <button onClick={() => openModal(activeTab)} className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl font-bold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20">
                   <Plus className="w-5 h-5" />
                   {ar ? "إضافة جديد" : "Add New"}
@@ -454,6 +487,161 @@ export default function AdminDashboard() {
                 ar={ar}
                 isLoading={isLoading}
               />
+            </TabsContent>
+
+            <TabsContent value="ai" className="mt-0 animate-in fade-in duration-500">
+              <div className="space-y-8">
+                {/* Status Bar */}
+                <div className={cn(
+                  "p-4 rounded-2xl border flex items-center justify-between transition-colors",
+                  ollamaStatus.status === "online" ? "bg-emerald-500/5 border-emerald-500/20" : "bg-red-500/5 border-red-500/20"
+                )}>
+                  <div className="flex items-center gap-3">
+                    <div className={cn("w-3 h-3 rounded-full animate-pulse", ollamaStatus.status === "online" ? "bg-emerald-500" : "bg-red-500")} />
+                    <div>
+                      <p className="font-black text-sm uppercase tracking-wider">
+                        Ollama Status: {ollamaStatus.status}
+                      </p>
+                      <p className="text-xs text-muted-foreground font-bold">
+                        {ollamaStatus.status === "online" 
+                          ? (ar ? `الموديل llama3.1 جاهز للاستخدام` : `Model llama3.1 is ready`) 
+                          : (ar ? "تأكد من تشغيل Ollama محلياً" : "Ensure Ollama is running locally")}
+                      </p>
+                    </div>
+                  </div>
+                  <button onClick={checkOllama} className="p-2 hover:bg-surface rounded-lg transition-colors">
+                    <RefreshCw className={cn("w-4 h-4", isAiLoading && "animate-spin")} />
+                  </button>
+                </div>
+
+                {/* AI Interaction Area */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div className="space-y-6">
+                    <div className="space-y-2">
+                      <h4 className="text-lg font-black flex items-center gap-2">
+                        <Terminal className="w-5 h-5 text-primary" />
+                        {ar ? "اسأل النظام" : "Query the Hub"}
+                      </h4>
+                      <p className="text-sm text-muted-foreground font-medium">
+                        {ar ? "سيقوم النظام بالبحث في بيانات الطلاب، المواد، والمباني لتقديم إجابة دقيقة." : "The system will search students, courses, and buildings data to provide accurate answers."}
+                      </p>
+                    </div>
+
+                    <form onSubmit={handleAiSearch} className="relative">
+                      <textarea
+                        value={aiQuery}
+                        onChange={(e) => setAiQuery(e.target.value)}
+                        placeholder={ar ? "مثلاً: ما هي ساعات مكتب الدكتور وليد؟ أو ما هي متطلبات مادة الميكاترونكس؟" : "e.g., What are Dr. Walid's office hours? or What are the prerequisites for Mechatronics?"}
+                        rows={4}
+                        className="w-full px-5 py-4 rounded-3xl bg-surface border-2 border-border/50 focus:border-primary/50 outline-none transition-all font-bold resize-none shadow-inner"
+                      />
+                      <button
+                        type="submit"
+                        disabled={isAiLoading || !aiQuery.trim()}
+                        className="absolute bottom-4 ltr:right-4 rtl:left-4 px-6 py-2.5 bg-primary text-white rounded-xl font-black shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:scale-100"
+                      >
+                        {isAiLoading ? (ar ? "جاري المعالجة..." : "Processing...") : (ar ? "إرسال" : "Send Query")}
+                      </button>
+                    </form>
+
+                    {ollamaStatus.status === "offline" && (
+                      <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl space-y-2">
+                        <div className="flex items-center gap-2 text-amber-600 font-black">
+                          <AlertCircle className="w-5 h-5" />
+                          <span>{ar ? "تحتاج لتفعيل Ollama" : "Ollama Required"}</span>
+                        </div>
+                        <code className="block text-xs bg-black/5 p-2 rounded-lg font-mono">
+                          ollama run llama3.1:8b
+                        </code>
+                        <p className="text-xs text-muted-foreground font-bold">
+                          {ar ? "تأكد من أن الموديل llama3.1:8b محمل في جهازك." : "Make sure the model llama3.1:8b is pulled in your system."}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="bg-surface/30 rounded-3xl border border-border/50 p-6 flex flex-col min-h-[400px]">
+                    <h4 className="text-lg font-black mb-6 flex items-center gap-2">
+                      <Cpu className="w-5 h-5 text-primary" />
+                      {ar ? "مخرجات النظام" : "System Output"}
+                    </h4>
+
+                    {isAiLoading ? (
+                      <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
+                        <div className="relative">
+                           <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+                           <Sparkles className="absolute inset-0 m-auto w-6 h-6 text-primary animate-pulse" />
+                        </div>
+                        <p className="text-muted-foreground font-black animate-pulse">
+                          {ar ? "جاري البحث في قاعدة البيانات وصياغة الرد..." : "Searching database and crafting response..."}
+                        </p>
+                      </div>
+                    ) : aiResult ? (
+                      <div className="space-y-6 overflow-y-auto max-h-[500px] pr-2 custom-scrollbar">
+                        {aiResult.success ? (
+                          <>
+                            <div className="space-y-3">
+                              <span className="text-[10px] font-black uppercase tracking-widest text-primary/60 px-2 py-1 bg-primary/5 rounded-md">
+                                {ar ? "الرد الذكي" : "AI Response"}
+                              </span>
+                              <div 
+                                dir={ar ? "rtl" : "ltr"}
+                                className={cn(
+                                  "text-foreground leading-relaxed font-bold bg-white/50 dark:bg-black/20 p-4 rounded-2xl border border-border/30 whitespace-pre-wrap",
+                                  ar ? "text-right" : "text-left"
+                                )}
+                                style={{ unicodeBidi: "plaintext" }}
+                              >
+                                {aiResult.answer?.split(/(\s+)/).map((part, i) => {
+                                  if (part.match(/^https?:\/\/[^\s/$.?#].[^\s]*$/i)) {
+                                    return <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">{part}</a>;
+                                  }
+                                  return part;
+                                })}
+                              </div>
+                            </div>
+                            
+                            {aiResult.context && aiResult.context.length > 0 && (
+                              <div className="space-y-3">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-1 bg-muted/10 rounded-md">
+                                  {ar ? "سياق البحث (Supabase)" : "Search Context (Supabase)"}
+                                </span>
+                                <div className="space-y-2">
+                                  {aiResult.context.map((ctx, idx) => (
+                                    <div key={idx} className="text-xs font-medium p-3 bg-surface border border-border/40 rounded-xl">
+                                      {ctx}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div className="p-6 text-center space-y-4">
+                            <div className="w-16 h-16 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto">
+                              <AlertCircle className="w-8 h-8" />
+                            </div>
+                            <h5 className="font-black text-red-500">{ar ? "فشل في العملية" : "Process Failed"}</h5>
+                            <p className="text-sm font-bold text-muted-foreground">{aiResult.error}</p>
+                            {aiResult.suggestion && (
+                              <p className="text-xs bg-red-500/5 p-3 rounded-xl border border-red-500/10 italic">
+                                {aiResult.suggestion}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex-1 flex flex-col items-center justify-center text-center opacity-40">
+                        <Sparkles className="w-12 h-12 mb-4" />
+                        <p className="font-black">
+                          {ar ? "بانتظار سؤالك..." : "Awaiting your query..."}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
             </TabsContent>
 
             <TabsContent value="settings" className="mt-0 animate-in fade-in duration-300">

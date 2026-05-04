@@ -14,6 +14,7 @@ const en = {
       campusMap: "Campus Map",
       marketplace: "Marketplace",
       recreation: "Student Life",
+      laws: "University Laws",
 
       settings: "Settings",
       logout: "Logout",
@@ -141,6 +142,7 @@ const en = {
       campusMap: "مواقع المباني",
       marketplace: "السوق",
       recreation: "الترفيه والخدمات",
+      laws: "قوانين الجامعة",
 
       settings: "الإعدادات",
       logout: "تسجيل الخروج",

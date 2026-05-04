@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { m, type Variants } from "framer-motion";
-import { Calculator, Users, BookOpen, GraduationCap, ShoppingBag, ArrowRight, MapPin, ExternalLink, FileText, BookOpenText, BrainCircuit, Plus } from "lucide-react";
+import { Calculator, Users, BookOpen, GraduationCap, ShoppingBag, ArrowRight, MapPin, ExternalLink, FileText, BookOpenText, BrainCircuit, Plus, Scale } from "lucide-react";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -167,18 +167,18 @@ export default function Dashboard() {
       prefetch: PAGE_IMPORTS.GPACalculator
     },
     {
+      to: "/laws",
+      icon: Scale,
+      label: lang === "ar" ? "قوانين الجامعة" : "University Laws",
+      desc: lang === "ar" ? "بنك أسئلة وأجوبة لقانون الجامعات" : "Q&A bank for university laws",
+      prefetch: PAGE_IMPORTS.UniversityLaws
+    },
+    {
       to: "/marketplace",
       icon: ShoppingBag,
       label: lang === "ar" ? "السوق" : "Marketplace",
       desc: lang === "ar" ? "بيع وشراء الأدوات الهندسية" : "Buy & sell engineering tools",
       prefetch: PAGE_IMPORTS.Marketplace
-    },
-    {
-      to: "/roadmap",
-      icon: BrainCircuit,
-      label: lang === "ar" ? "الخطة الدراسية" : "Study Plan",
-      desc: lang === "ar" ? "تتبع مسارك الأكاديمي" : "Track your academic journey",
-      prefetch: PAGE_IMPORTS.MajorPage
     },
   ];
 
@@ -255,7 +255,7 @@ export default function Dashboard() {
             })()}
 
             <Link to="/announcement/official-launch-v1" className="pointer-events-auto mt-8 inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary/10 hover:bg-primary/20 backdrop-blur-xl border border-primary/20 text-foreground font-black transition-all group/cta">
-              {lang === "ar" ? "اعرف أكثر عن الفريق" : "Learn More About the Team"}
+              {lang === 'ar' ? "اعرف أكثر عن الفريق" : "Learn More About the Team"}
               <ArrowRight className={`w-5 h-5 transition-transform group-hover/cta:translate-x-1 ${lang === 'ar' ? 'rotate-180 group-hover/cta:-translate-x-1' : ''}`} />
             </Link>
           </div>

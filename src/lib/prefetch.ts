@@ -11,7 +11,7 @@ export const prefetchPage = (importFn: () => Promise<any>) => {
 export const PAGE_IMPORTS = {
   Dashboard: () => import("../pages/Dashboard"),
   Majors: () => import("../pages/Majors"),
-  MajorPage: () => import("../pages/MajorPage_NEW"),
+  MajorPage: () => import("../pages/MajorPage"),
   Vault: () => import("../pages/Vault"),
   VaultDetail: () => import("../pages/VaultDetail"),
   CoursePage: () => import("../pages/CoursePage"),
@@ -24,5 +24,6 @@ export const PAGE_IMPORTS = {
   RecreationDetail: () => import("../pages/RecreationDetail"),
   AnnouncementDetail: () => import("../pages/AnnouncementDetail"),
   BuildingsPage: () => import("../pages/BuildingsPage_Final"),
+  UniversityLaws: () => import("../pages/UniversityLaws"),
   NotFound: () => import("../pages/NotFound"),
 };
