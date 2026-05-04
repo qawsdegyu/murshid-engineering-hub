@@ -7,7 +7,7 @@ import { performRAG } from "@/services/ai-integration";
 import { cn } from "@/lib/utils";
 
 // Dynamically import all markdown files for local search fallback
-const markdownFiles = import.meta.glob("/data/*.md", {
+const markdownFiles = import.meta.glob("../../data/*.md", {
   query: "?raw",
   eager: true,
 }) as Record<string, { default: string }>;

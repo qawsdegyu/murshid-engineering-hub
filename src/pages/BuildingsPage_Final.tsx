@@ -140,7 +140,7 @@ export default function BuildingsPage() {
             <>
               <div className="max-w-3xl mx-auto mb-10 px-4">
                 <div className="relative group">
-                  <div className="absolute inset-y-0 ltr:left-4 rtl:right-4 flex items-center pointer-events-none">
+                  <div className="absolute inset-y-0 left-4 rtl:left-auto rtl:right-4 flex items-center pointer-events-none">
                     <Search className="h-5 w-5 text-muted-foreground" />
                   </div>
                   <input
@@ -148,7 +148,7 @@ export default function BuildingsPage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={ar ? "ابحث عن قاعة، دكتور، قسم..." : "Search for a room, doctor, dept..."}
-                    className="w-full ltr:pl-12 rtl:pr-12 py-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-neutral-200 dark:border-white/10 outline-none transition-all font-bold text-sm shadow-sm focus:ring-2 focus:ring-primary/20"
+                    className="w-full pl-12 rtl:pl-0 rtl:pr-12 py-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-neutral-200 dark:border-white/10 outline-none transition-all font-bold text-sm shadow-sm focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
               </div>
@@ -238,7 +238,7 @@ const BuildingCard = forwardRef<HTMLDivElement, { building: Building, idx: numbe
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
           
           {/* Floating ID Badge */}
-          <div className="absolute top-4 ltr:right-4 rtl:left-4 h-10 w-10 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white font-black shadow-lg">
+          <div className="absolute top-4 right-4 rtl:right-auto rtl:left-4 h-10 w-10 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white font-black shadow-lg">
             {building.id}
           </div>
         </div>
@@ -250,8 +250,8 @@ const BuildingCard = forwardRef<HTMLDivElement, { building: Building, idx: numbe
                 {ar ? building.tag : building.tagEn}
               </Badge>
             </div>
-            <h3 className="text-neutral-900 dark:text-white font-black text-2xl md:text-3xl leading-tight font-['Cairo'] tracking-tight group-hover:text-primary transition-colors">
-              {ar ? building.nameAr : building.nameEn}
+            <h3 className="text-[#003366] dark:text-white font-black text-2xl md:text-3xl leading-tight font-['Cairo'] tracking-tight group-hover:text-primary transition-colors navy-pop">
+              {ar ? (building.nameAr || "") : (building.nameEn || "")}
             </h3>
             <p className="text-xs md:text-sm text-muted-foreground font-bold line-clamp-2 leading-relaxed opacity-80">
               {ar ? building.descAr : building.descEn}
@@ -460,7 +460,7 @@ const BuildingDetailModal = forwardRef<HTMLDivElement, {
                       onValueChange={setOpenWing}
                       className="space-y-4"
                     >
-                      {((building.floors[parseInt(activeFloor)] as any).wings || (building.floors[parseInt(activeFloor)] as any).sections || []).map((wing: any, wIdx: number) => (
+                      {( (building.floors?.[parseInt(activeFloor)] as any)?.wings || (building.floors?.[parseInt(activeFloor)] as any)?.sections || []).map((wing: any, wIdx: number) => (
                         <AccordionItem
                           key={wIdx}
                           value={`wing-${wIdx}`}

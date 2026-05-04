@@ -5,7 +5,7 @@ const OPENROUTER_KEY = import.meta.env.VITE_OPENROUTER_API_KEY;
 const OPENROUTER_MODEL = "openai/gpt-4o-mini";
 
 // Dynamically import all markdown files from the /data directory at the root
-const markdownFiles = import.meta.glob("/data/*.md", {
+const markdownFiles = import.meta.glob("../../data/*.md", {
   query: "?raw",
   eager: true,
 }) as Record<string, { default: string }>;
@@ -225,5 +225,31 @@ ${userQuestion}`;
   } catch (err: any) {
     console.error("RAG Error:", err);
     return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Detects if Ollama is running locally and returns available models.
+ * Used primarily in the Admin Dashboard for AI diagnostics.
+ */
+export async function detectOllama(): Promise<{ status: string; models: string[] }> {
+  try {
+    const response = await fetch("http://localhost:11434/api/tags", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" }
+    });
+    
+    if (!response.ok) throw new Error("Ollama not responding");
+    
+    const data = await response.json();
+    return {
+      status: "online",
+      models: data.models?.map((m: any) => m.name) || []
+    };
+  } catch (err) {
+    return {
+      status: "offline",
+      models: []
+    };
   }
 }
