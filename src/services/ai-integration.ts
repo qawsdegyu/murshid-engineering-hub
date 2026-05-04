@@ -18,11 +18,7 @@ export interface AIResponse {
   suggestion?: string;
 }
 
-// Semantic search is disabled as it requires local Ollama for embeddings.
-// To re-enable, connect an external embedding API.
-async function getQueryEmbedding(_query: string) {
-  return null;
-}
+
 
 export async function fetchSupabaseContext(query: string): Promise<string[]> {
   const cleanQuery = query.replace(/[؟?.,!]/g, "").trim();

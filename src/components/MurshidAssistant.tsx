@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, X, Minus, Bot, Lock, Send, User as UserIcon, Trash2, RefreshCw } from "lucide-react";
+import { Sparkles, X, Minus, Bot, Lock, Send, User as UserIcon, Trash2 } from "lucide-react";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { performRAG } from "@/services/ai-integration";
