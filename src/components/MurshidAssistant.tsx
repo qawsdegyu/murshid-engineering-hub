@@ -91,21 +91,39 @@ export default function MurshidAssistant() {
 
   const localSearch = (query: string) => {
     const q = query.toLowerCase();
-    const words = q.split(/\s+/).filter(w => w.length > 3);
-    const results: { text: string, count: number }[] = [];
+    const normalizedQuery = q.replace(/[؟?.,!]/g, "").trim();
+    const words = normalizedQuery.split(/\s+/).filter(w => w.length > 2);
+    const stems = words.map(w => w.replace(/^ال/, ""));
+    const results: { text: string, score: number }[] = [];
 
     markdownContent.forEach(file => {
-      // Split into sections by headers
-      const sections = file.text.split(/\n#{1,3}\s+/);
+      // Split into sections by headers or questions
+      const sections = file.text.split(/\n(?=#{1,3}\s+|س\d*:|\*\*س\d*:)/);
       sections.forEach(section => {
         const lowerSection = section.toLowerCase();
-        const directMatch = lowerSection.includes(q);
-        const keywordCount = words.filter(w => lowerSection.includes(w)).length;
+        const sectionWords = lowerSection.split(/\s+/);
+        const sectionStems = sectionWords.map(w => w.replace(/^ال/, ""));
+        
+        let score = 0;
 
-        if (directMatch || keywordCount >= 1) {
+        // 1. Phrase match
+        if (lowerSection.includes(normalizedQuery)) score += 100;
+
+        // 2. Word matches
+        words.forEach(word => {
+          if (lowerSection.includes(word)) score += 10;
+          if (sectionWords.includes(word)) score += 15;
+        });
+
+        // 3. Stem matches
+        stems.forEach(stem => {
+          if (sectionStems.some(s => s === stem || s.includes(stem))) score += 12;
+        });
+
+        if (score > 5) {
           results.push({
             text: `${s.prefix}\n\n${section.trim()}`,
-            count: keywordCount + (directMatch ? 5 : 0)
+            score: score
           });
         }
       });
@@ -113,8 +131,9 @@ export default function MurshidAssistant() {
 
     if (results.length > 0) {
       // Sort by best match
-      const best = results.sort((a, b) => b.count - a.count)[0];
-      return { text: best.text, count: results.length };
+      const sorted = results.sort((a, b) => b.score - a.score);
+      const best = sorted[0];
+      return { text: best.text, count: Math.min(results.length, 5) };
     }
     return null;
   };

@@ -26,77 +26,71 @@ async function getQueryEmbedding(_query: string) {
 
 export async function fetchSupabaseContext(query: string): Promise<string[]> {
   const cleanQuery = query.replace(/[؟?.,!]/g, "").trim();
-  const words = cleanQuery.split(/\s+/).filter(w => w.length > 3);
+  const words = cleanQuery.split(/\s+/).filter(w => w.length > 2);
   const rawContexts: { content: string, score: number, type: string }[] = [];
 
   try {
-    // 1. Semantic Search (Priority)
-    const embedding = await getQueryEmbedding(query);
-    if (embedding) {
-      const { data: vectorDocs } = await supabase.rpc("match_documents", {
-        query_embedding: embedding,
-        match_threshold: 0.01,
-        match_count: 10,
-      });
-      if (vectorDocs) {
-        vectorDocs.forEach((doc: any) => {
-          let score = 5; // Base semantic score
-          words.forEach(w => { if (doc.content.includes(w)) score += 5; });
-          rawContexts.push({ content: doc.content, score, type: "Semantic Match" });
-        });
-      }
-    }
-
     // Improved Keyword Search with Ranking and Synonyms
-    const cleanQueryLower = cleanQuery.toLowerCase();
+    const cleanQueryLower = normalizeArabic(cleanQuery);
     
     // Add specific synonyms for common student terms
     const searchTerms = [...words];
-    if (cleanQueryLower.includes("الميد") || cleanQueryLower.includes("نصفي")) {
+    if (cleanQueryLower.includes("ميد") || cleanQueryLower.includes("نصفي")) {
       searchTerms.push("نصفي", "Term", "Mid");
     }
     if (cleanQueryLower.includes("فاينل") || cleanQueryLower.includes("نهائي")) {
       searchTerms.push("نهائي", "النهائية");
     }
 
-    for (const word of searchTerms) {
-      const { data: wordDocs } = await supabase
-        .from("documents")
-        .select("content")
-        .ilike("content", `%${word}%`)
-        .limit(10);
+    if (searchTerms.length === 0) return [];
 
-      if (wordDocs) {
-        wordDocs.forEach((doc: any) => {
-          let score = 0;
-          searchTerms.forEach(w => { if (doc.content.includes(w)) score += 15; });
-          
-          if (doc.content.includes("بداية امتحانات")) score += 40;
-          if (doc.content.includes("امتحان نصفي") || doc.content.includes("Mid Term")) score += 40;
-          
-          if (cleanQuery.includes("الثاني")) {
-            if (doc.content.includes("الفصل الثاني")) score += 100;
-            if (doc.content.includes("الفصل الأول") && !doc.content.includes("الفصل الثاني")) score -= 150;
-          }
-          if (cleanQuery.includes("الأول")) {
-            if (doc.content.includes("الفصل الأول")) score += 100;
-            if (doc.content.includes("الفصل الثاني") && !doc.content.includes("الفصل الأول")) score -= 150;
-          }
+    // Use a single query for performance
+    const { data: matchedDocs } = await supabase
+      .from("documents")
+      .select("content")
+      .or(searchTerms.map(w => `content.ilike.%${w}%`).join(","));
 
-          if (!rawContexts.some(c => c.content.substring(0, 50) === doc.content.substring(0, 50))) {
-            rawContexts.push({ content: doc.content, score, type: `Match Score: ${score}` });
+    if (matchedDocs) {
+      matchedDocs.forEach((doc: any) => {
+        let score = 0;
+        const docNormalized = normalizeArabic(doc.content);
+        
+        searchTerms.forEach(w => {
+          if (docNormalized.includes(normalizeArabic(w))) {
+            score += 20;
+            // Exact word match bonus
+            if (docNormalized.split(/\s+/).includes(normalizeArabic(w))) score += 30;
           }
         });
-      }
+        
+        if (docNormalized.includes(cleanQueryLower)) score += 100;
+        
+        if (doc.content.includes("بداية امتحانات")) score += 40;
+        if (doc.content.includes("امتحان نصفي") || doc.content.includes("Mid Term")) score += 40;
+        
+        if (cleanQuery.includes("الثاني")) {
+          if (doc.content.includes("الفصل الثاني")) score += 100;
+          if (doc.content.includes("الفصل الأول") && !doc.content.includes("الفصل الثاني")) score -= 50;
+        }
+        if (cleanQuery.includes("الأول")) {
+          if (doc.content.includes("الفصل الأول")) score += 100;
+          if (doc.content.includes("الفصل الثاني") && !doc.content.includes("الفصل الأول")) score -= 50;
+        }
+
+        if (score > 0) {
+          rawContexts.push({ content: doc.content, score, type: `DB Match (Score: ${score})` });
+        }
+      });
     }
 
     const sorted = rawContexts
       .sort((a, b) => b.score - a.score)
-      .slice(0, 2);
+      .filter((v, i, a) => a.findIndex(t => t.content.substring(0, 50) === v.content.substring(0, 50)) === i)
+      .slice(0, 3);
 
     return sorted.map(c => `[${c.type}] ${c.content}`);
   } catch (error) {
-    console.error(error);
+    console.error("Supabase Context Error:", error);
     return [];
   }
 }
@@ -116,42 +110,51 @@ function normalizeArabic(text: string): string {
 function findRelevantLaws(query: string): string[] {
   const normalizedQuery = normalizeArabic(query);
   const words = normalizedQuery.split(/\s+/).filter(w => w.length > 2);
-  const relevantChunks: string[] = [];
+  const stems = words.map(w => w.replace(/^ال/, ""));
+  const relevantChunks: { text: string; score: number }[] = [];
 
-  // Iterate through all imported markdown files
   Object.entries(markdownFiles).forEach(([path, content]) => {
     const fileName = path.split('/').pop()?.replace('.md', '') || 'Document';
     const text = (content as any).default || content;
     
-    // Split by headers OR by question markers (س: or س1:) for better granularity
+    // Better splitting: prioritize splitting by question/answer or sections
     const sections = text.split(/\n(?=#{1,3}\s+|س\d*:|\*\*س\d*:)/);
     
     sections.forEach(section => {
       const normalizedSection = normalizeArabic(section);
-      const directMatch = normalizedSection.includes(normalizedQuery);
+      const sectionWords = normalizedSection.split(/\s+/);
+      const sectionStems = sectionWords.map(w => w.replace(/^ال/, ""));
       
-      // Calculate keyword score
-      let keywordScore = 0;
+      let score = 0;
+
+      // 1. Exact Phrase Match (Strongest)
+      if (normalizedSection.includes(normalizedQuery)) score += 200;
+
+      // 2. Word matches
       words.forEach(word => {
-        if (normalizedSection.includes(word)) keywordScore++;
+        if (normalizedSection.includes(word)) score += 15;
+        if (sectionWords.includes(word)) score += 25; // Bonus for whole word
       });
 
-      if (directMatch || keywordScore >= 1) {
-        // Boost score if it's a direct match or contains many keywords
-        const weight = directMatch ? 10 : keywordScore;
-        relevantChunks.push(JSON.stringify({
+      // 3. Stem matches (handles "the" prefix)
+      stems.forEach(stem => {
+        if (sectionStems.some(s => s === stem || s.includes(stem))) score += 20;
+      });
+
+      if (score > 10) {
+        relevantChunks.push({
           text: `[مرجع من ${fileName}]: ${section.trim()}`,
-          score: weight
-        }));
+          score: score
+        });
       }
     });
   });
 
-  // Sort by score and take top 5
+  // Sort by score and take top 4
   return relevantChunks
-    .map(c => JSON.parse(c))
     .sort((a, b) => b.score - a.score)
-    .slice(0, 5)
+    .filter((v, i, a) => a.findIndex(t => t.text.substring(0, 100) === v.text.substring(0, 100)) === i)
+    .slice(0, 4)
     .map(c => c.text);
 }
 
@@ -170,9 +173,14 @@ export async function performRAG(userQuestion: string): Promise<AIResponse> {
     const contextString = combinedContext || "لا يوجد سياق مباشر. أجب بناءً على معرفتك العامة بسياسات الجامعات الأردنية ولكن بحذر.";
 
     const systemPrompt = `أنت "مُساعد مُرشد الذكي". 
-أجب بلهجة أردنية بيضاء ودودة. ابدأ بعبارة ترحيبية.
-استخدم المراجع الموفرة فقط. اترك مسافة حول الكلمات الإنجليزية والأرقام.
-رتب الإجابة بنقاط واضحة.`;
+وظيفتك الإجابة على استفسارات طلاب جامعة البلقاء التطبيقية (BAU) بناءً على المراجع المقدمة فقط.
+قواعد الإجابة:
+1. أجب بلهجة أردنية بيضاء (عمانية/بلقاوية) ودودة جداً.
+2. ابدأ بعبارة ترحيبية قصيرة.
+3. كن دقيقاً جداً: إذا كانت المعلومة موجودة في المراجع، اذكرها بوضوح. إذا لم تجدها، قل "عذراً يا مهندس، لم أجد معلومة أكيدة بخصوص هذا الموضوع حالياً".
+4. لا تخمن تواريخ أو قوانين من عندك إذا لم تكن في المراجع.
+5. رتب الإجابة في نقاط قصيرة وسهلة القراءة.
+6. اترك مسافة حول الكلمات الإنجليزية والأرقام.`;
 
     const userPrompt = `[REFERENCES]
 ${contextString}
@@ -212,7 +220,7 @@ ${userQuestion}`;
     return { 
       success: true, 
       answer: orData.choices[0].message.content, 
-      context: combinedContext.split("\n\n---\n\n") 
+      context: combinedContext ? combinedContext.split("\n\n---\n\n") : []
     };
 
   } catch (err: any) {
