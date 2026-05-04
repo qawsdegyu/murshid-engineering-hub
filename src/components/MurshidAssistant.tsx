@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, X, Minus, Bot, Lock, Send, User as UserIcon, Trash2, RefreshCw } from "lucide-react";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { performRAG, detectOllama } from "@/services/ai-integration";
+import { performRAG } from "@/services/ai-integration";
 import { cn } from "@/lib/utils";
 
 // Dynamically import all markdown files for local search fallback
@@ -66,7 +66,6 @@ export default function MurshidAssistant() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
-  const [ollamaOnline, setOllamaOnline] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
 
@@ -77,14 +76,6 @@ export default function MurshidAssistant() {
     }));
   }, []);
 
-  useEffect(() => {
-    checkOllama();
-  }, [open]);
-
-  async function checkOllama() {
-    const status = await detectOllama();
-    setOllamaOnline(status.status === "online");
-  }
 
   useEffect(() => {
     if (messages.length === 0 && open) {
@@ -149,7 +140,7 @@ export default function MurshidAssistant() {
         const local = localSearch(input);
         setMessages(prev => [...prev, {
           id: Date.now().toString(),
-          text: (local?.text || s.noAnswer) + (!ollamaOnline ? `\n\n(${s.ollamaOffline})` : ""),
+          text: (local?.text || s.noAnswer),
           sender: "bot",
           isLocal: true,
           refCount: local?.count
@@ -159,7 +150,7 @@ export default function MurshidAssistant() {
       const local = localSearch(input);
       setMessages(prev => [...prev, {
         id: Date.now().toString(),
-        text: (local?.text || s.noAnswer) + `\n\n(${s.ollamaOffline})`,
+        text: (local?.text || s.noAnswer),
         sender: "bot",
         isLocal: true,
         refCount: local?.count
@@ -234,9 +225,9 @@ export default function MurshidAssistant() {
                 <div className="flex flex-col">
                   <h3 className="text-xs font-black tracking-widest uppercase text-accent leading-none mb-1">{s.title}</h3>
                   <div className="flex items-center gap-1.5">
-                    <div className={cn("w-1.5 h-1.5 rounded-full", ollamaOnline ? "bg-emerald-500 animate-pulse" : "bg-red-500")} />
+                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     <span className="text-[9px] font-bold text-white/40 uppercase tracking-tighter">
-                      Ollama {ollamaOnline ? "Online" : "Offline"}
+                      Cloud Powered
                     </span>
                   </div>
                 </div>
@@ -345,12 +336,10 @@ export default function MurshidAssistant() {
                         <Send className="h-5 w-5" />
                       </button>
                     </div>
-                    {ollamaOnline && (
-                      <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-bold text-emerald-500/60 uppercase tracking-widest">
-                        <Sparkles className="w-3 h-3" />
-                        <span>Ollama Llama3 Powered</span>
-                      </div>
-                    )}
+                    <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-bold text-accent/60 uppercase tracking-widest">
+                      <Sparkles className="w-3 h-3" />
+                      <span>Powered by GPT-4o Mini</span>
+                    </div>
                   </div>
                 )}
               </div>

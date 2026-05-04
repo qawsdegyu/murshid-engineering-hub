@@ -1,9 +1,5 @@
 import { supabase } from "@/lib/supabase";
 
-const OLLAMA_BASE_URL = "http://localhost:11434";
-const CHAT_MODEL = "llama3.2:3b";
-const EMBED_MODEL = "nomic-embed-text";
-
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const OPENROUTER_KEY = import.meta.env.VITE_OPENROUTER_API_KEY;
 const OPENROUTER_MODEL = "openai/gpt-4o-mini";
@@ -22,26 +18,10 @@ export interface AIResponse {
   suggestion?: string;
 }
 
-export async function detectOllama() {
-  try {
-    const response = await fetch(`${OLLAMA_BASE_URL}/api/tags`);
-    if (!response.ok) throw new Error();
-    const data = await response.json();
-    return { status: "online", models: data.models?.map((m: any) => m.name) || [] };
-  } catch {
-    return { status: "offline", models: [] };
-  }
-}
-
-async function getQueryEmbedding(query: string) {
-  try {
-    const response = await fetch(`${OLLAMA_BASE_URL}/api/embeddings`, {
-      method: "POST",
-      body: JSON.stringify({ model: EMBED_MODEL, prompt: query }),
-    });
-    const data = await response.json();
-    return data.embedding || null;
-  } catch { return null; }
+// Semantic search is disabled as it requires local Ollama for embeddings.
+// To re-enable, connect an external embedding API.
+async function getQueryEmbedding(_query: string) {
+  return null;
 }
 
 export async function fetchSupabaseContext(query: string): Promise<string[]> {
@@ -200,57 +180,41 @@ ${contextString}
 [USER QUESTION]
 ${userQuestion}`;
 
-    // 1. Try OpenRouter (Cloud)
-    if (OPENROUTER_KEY) {
-      try {
-        const orResponse = await fetch(OPENROUTER_URL, {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${OPENROUTER_KEY}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://murshid-bau.com",
-            "X-Title": "Murshid AI Assistant"
-          },
-          body: JSON.stringify({
-            model: OPENROUTER_MODEL,
-            messages: [
-              { role: "system", content: systemPrompt },
-              { role: "user", content: userPrompt }
-            ],
-            temperature: 0.3
-          }),
-        });
-
-        if (orResponse.ok) {
-          const orData = await orResponse.json();
-          return { 
-            success: true, 
-            answer: orData.choices[0].message.content, 
-            context: combinedContext.split("\n\n---\n\n") 
-          };
-        }
-      } catch (err) {
-        console.warn("OpenRouter failed, falling back to Ollama...");
-      }
+    // Use OpenRouter (Cloud)
+    if (!OPENROUTER_KEY) {
+      throw new Error("OpenRouter API Key is missing");
     }
 
-    // 2. Fallback to Ollama (Local)
-    const ollamaPrompt = `${systemPrompt}\n\n[REFERENCES]\n${contextString}\n\n[USER QUESTION]\n${userQuestion}\n\n[SMART ANSWER]`;
-    
-    const response = await fetch(`${OLLAMA_BASE_URL}/api/generate`, {
+    const orResponse = await fetch(OPENROUTER_URL, {
       method: "POST",
+      headers: {
+        "Authorization": `Bearer ${OPENROUTER_KEY}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://murshid-bau.com",
+        "X-Title": "Murshid AI Assistant"
+      },
       body: JSON.stringify({
-        model: CHAT_MODEL,
-        prompt: ollamaPrompt,
-        stream: false,
-        options: { temperature: 0.2, num_predict: 500 }
+        model: OPENROUTER_MODEL,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
+        ],
+        temperature: 0.3
       }),
     });
 
-    if (!response.ok) throw new Error("Ollama is offline");
+    if (!orResponse.ok) {
+      const errorData = await orResponse.json();
+      throw new Error(errorData.error?.message || "OpenRouter failed");
+    }
 
-    const data = await response.json();
-    return { success: true, answer: data.response, context: combinedContext.split("\n\n---\n\n") };
+    const orData = await orResponse.json();
+    return { 
+      success: true, 
+      answer: orData.choices[0].message.content, 
+      context: combinedContext.split("\n\n---\n\n") 
+    };
+
   } catch (err: any) {
     console.error("RAG Error:", err);
     return { success: false, error: err.message };
