@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const OPENROUTER_KEY = import.meta.env.VITE_OPENROUTER_API_KEY;
+const OPENROUTER_KEY = (import.meta.env.VITE_OPENROUTER_API_KEY || (typeof process !== 'undefined' ? process.env.OPENROUTER_API_KEY : '')) as string;
 const OPENROUTER_MODEL = "openai/gpt-4o-mini";
 
 // Dynamically import all markdown files from the /data directory at the root
