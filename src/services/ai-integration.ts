@@ -40,44 +40,47 @@ export async function fetchSupabaseContext(query: string): Promise<string[]> {
 
     if (searchTerms.length === 0) return [];
 
-    // Use a single query for performance
-    const { data: matchedDocs } = await supabase
-      .from("documents")
-      .select("content")
-      .or(searchTerms.map(w => `content.ilike.%${w}%`).join(","));
+    // Fetch in parallel for performance
+    const results = await Promise.all(
+      searchTerms.map(word => 
+        supabase
+          .from("documents")
+          .select("content")
+          .ilike("content", `%${word}%`)
+          .limit(5)
+      )
+    );
 
-    if (matchedDocs) {
-      matchedDocs.forEach((doc: any) => {
-        let score = 0;
-        const docNormalized = normalizeArabic(doc.content);
-        
-        searchTerms.forEach(w => {
-          if (docNormalized.includes(normalizeArabic(w))) {
-            score += 20;
-            // Exact word match bonus
-            if (docNormalized.split(/\s+/).includes(normalizeArabic(w))) score += 30;
+    results.forEach(({ data: wordDocs }) => {
+      if (wordDocs) {
+        wordDocs.forEach((doc: any) => {
+          let score = 0;
+          const docNormalized = normalizeArabic(doc.content);
+          
+          searchTerms.forEach(w => {
+            if (docNormalized.includes(normalizeArabic(w))) {
+              score += 20;
+              if (docNormalized.split(/\s+/).includes(normalizeArabic(w))) score += 30;
+            }
+          });
+          
+          if (docNormalized.includes(cleanQueryLower)) score += 100;
+          if (doc.content.includes("بداية امتحانات")) score += 40;
+          if (doc.content.includes("امتحان نصفي") || doc.content.includes("Mid Term")) score += 40;
+          
+          if (cleanQuery.includes("الثاني")) {
+            if (doc.content.includes("الفصل الثاني")) score += 100;
+          }
+          if (cleanQuery.includes("الأول")) {
+            if (doc.content.includes("الفصل الأول")) score += 100;
+          }
+
+          if (score > 0) {
+            rawContexts.push({ content: doc.content, score, type: `DB Match (Score: ${score})` });
           }
         });
-        
-        if (docNormalized.includes(cleanQueryLower)) score += 100;
-        
-        if (doc.content.includes("بداية امتحانات")) score += 40;
-        if (doc.content.includes("امتحان نصفي") || doc.content.includes("Mid Term")) score += 40;
-        
-        if (cleanQuery.includes("الثاني")) {
-          if (doc.content.includes("الفصل الثاني")) score += 100;
-          if (doc.content.includes("الفصل الأول") && !doc.content.includes("الفصل الثاني")) score -= 50;
-        }
-        if (cleanQuery.includes("الأول")) {
-          if (doc.content.includes("الفصل الأول")) score += 100;
-          if (doc.content.includes("الفصل الثاني") && !doc.content.includes("الفصل الأول")) score -= 50;
-        }
-
-        if (score > 0) {
-          rawContexts.push({ content: doc.content, score, type: `DB Match (Score: ${score})` });
-        }
-      });
-    }
+      }
+    });
 
     const sorted = rawContexts
       .sort((a, b) => b.score - a.score)

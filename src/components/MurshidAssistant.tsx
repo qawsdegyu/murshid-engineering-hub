@@ -72,7 +72,7 @@ export default function MurshidAssistant() {
   const markdownContent = useMemo(() => {
     return Object.entries(markdownFiles).map(([path, content]) => ({
       name: path.split('/').pop()?.replace('.md', '') || 'Info',
-      text: content.default
+      text: (content as any).default || content
     }));
   }, []);
 
