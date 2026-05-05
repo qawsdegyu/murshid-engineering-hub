@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  MapPin, Navigation, Building2, ExternalLink, Search, X, 
+import {
+  MapPin, Navigation, Building2, ExternalLink, Search, X,
   CheckCircle2, ChevronDown, ChevronUp, Layers, User2, FlaskConical, DoorOpen,
   Map as MapIcon, Info, Users, GraduationCap
 } from "lucide-react";
@@ -624,21 +624,21 @@ export default function BuildingsPage() {
   const filteredBuildings = useMemo(() => {
     // Sort buildings list in ascending order based on their numbers/IDs
     const sortedBuildings = [...buildings].sort((a, b) => a.id - b.id);
-    
+
     if (!searchQuery.trim()) return sortedBuildings;
     const query = searchQuery.toLowerCase();
-    
-    return sortedBuildings.filter(b => 
+
+    return sortedBuildings.filter(b =>
       b.nameAr.toLowerCase().includes(query) ||
       b.nameEn.toLowerCase().includes(query) ||
       b.descAr.toLowerCase().includes(query) ||
       b.descEn.toLowerCase().includes(query) ||
       b.tags.some(t => t.toLowerCase().includes(query)) ||
       b.id.toString() === query ||
-      b.floors.some(f => 
-        f.wings.some(w => 
-          w.items.some(item => 
-            item.nameAr.toLowerCase().includes(query) || 
+      b.floors.some(f =>
+        f.wings.some(w =>
+          w.items.some(item =>
+            item.nameAr.toLowerCase().includes(query) ||
             item.nameEn.toLowerCase().includes(query)
           )
         )
@@ -681,12 +681,12 @@ export default function BuildingsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           <AnimatePresence mode="popLayout">
             {filteredBuildings.map((b, i) => (
-              <BuildingCard 
-                key={b.id} 
-                b={b} 
-                i={i} 
-                ar={ar} 
-                onClick={() => setSelectedBuilding(b)} 
+              <BuildingCard
+                key={b.id}
+                b={b}
+                i={i}
+                ar={ar}
+                onClick={() => setSelectedBuilding(b)}
               />
             ))}
           </AnimatePresence>
@@ -706,10 +706,10 @@ export default function BuildingsPage() {
       {/* Building Detail Modal */}
       <AnimatePresence>
         {selectedBuilding && (
-          <BuildingDetailModal 
-            building={selectedBuilding} 
-            isOpen={!!selectedBuilding} 
-            onClose={() => setSelectedBuilding(null)} 
+          <BuildingDetailModal
+            building={selectedBuilding}
+            isOpen={!!selectedBuilding}
+            onClose={() => setSelectedBuilding(null)}
             ar={ar}
             searchQuery={searchQuery}
           />
@@ -731,14 +731,14 @@ function BuildingCard({ b, i, ar, onClick }: { b: Building, i: number, ar: boole
       className="group relative flex flex-col rounded-[2.5rem] overflow-hidden border border-neutral-100 dark:border-white/5 bg-white dark:bg-white/[0.03] shadow-sm hover:shadow-xl transition-all cursor-pointer h-full"
     >
       <div className="relative h-44 overflow-hidden">
-        <img 
-          src={b.imageUrl} 
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+        <img
+          src={b.imageUrl}
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
           alt={b.nameEn}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
       </div>
-      
+
       <div className="p-6 flex flex-col justify-between flex-1 gap-4 bg-white dark:bg-neutral-900/50">
         <div>
           <div className="flex items-center gap-2 mb-3">
@@ -754,7 +754,7 @@ function BuildingCard({ b, i, ar, onClick }: { b: Building, i: number, ar: boole
             {ar ? b.descAr : b.descEn}
           </p>
         </div>
-        
+
         <div className="flex justify-between items-center pt-4 border-t border-neutral-100 dark:border-white/5">
           <span className="text-[10px] font-black text-primary uppercase tracking-wider navy-pop">
             {ar ? "عرض التفاصيل" : "Explore Building"}
@@ -769,18 +769,18 @@ function BuildingCard({ b, i, ar, onClick }: { b: Building, i: number, ar: boole
 }
 
 
-function BuildingDetailModal({ 
-  building, 
-  isOpen, 
-  onClose, 
+function BuildingDetailModal({
+  building,
+  isOpen,
+  onClose,
   ar,
-  searchQuery 
-}: { 
-  building: Building, 
-  isOpen: boolean, 
-  onClose: () => void, 
+  searchQuery
+}: {
+  building: Building,
+  isOpen: boolean,
+  onClose: () => void,
   ar: boolean,
-  searchQuery: string 
+  searchQuery: string
 }) {
   const [activeFloor, setActiveFloor] = useState("0");
   const [openWing, setOpenWing] = useState<string | undefined>("wing-0");
@@ -830,15 +830,15 @@ function BuildingDetailModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-4 touch-none">
-      <motion.div 
-        initial={{ opacity: 0 }} 
-        animate={{ opacity: 1 }} 
-        exit={{ opacity: 0 }} 
-        onClick={onClose} 
-        className="absolute inset-0 bg-black/80 backdrop-blur-md cursor-pointer" 
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/80 backdrop-blur-md cursor-pointer"
         style={{ touchAction: 'none' }}
       />
-      
+
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -849,9 +849,9 @@ function BuildingDetailModal({
         <div className="relative h-48 sm:h-60 shrink-0 sticky top-0 z-20">
           <img src={building.imageUrl} className="w-full h-full object-cover" alt={building.nameEn} />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-          
-          <button 
-            onClick={onClose} 
+
+          <button
+            onClick={onClose}
             className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-xl text-white flex items-center justify-center transition-all border border-white/20 z-10 navy-pop"
           >
             <X className="w-5 h-5" />
@@ -876,8 +876,8 @@ function BuildingDetailModal({
             <div className="px-6 pt-6 shrink-0 overflow-x-auto no-scrollbar">
               <TabsList className="bg-neutral-200/50 dark:bg-white/5 p-1 rounded-2xl w-full sm:w-auto h-auto">
                 {building.floors.map((floor, idx) => (
-                  <TabsTrigger 
-                    key={idx} 
+                  <TabsTrigger
+                    key={idx}
                     value={idx.toString()}
                     className="rounded-xl px-4 py-2 font-black text-[11px] transition-all data-[state=active]:bg-white dark:data-[state=active]:bg-neutral-800 data-[state=active]:shadow-sm"
                   >
@@ -889,21 +889,21 @@ function BuildingDetailModal({
 
             <ScrollArea className="flex-1 px-6 py-4 scroll-smooth">
               <TabsContent value={activeFloor} className="mt-0 focus-visible:outline-none">
-                <motion.div 
-                  initial={{ opacity: 0, y: 10 }} 
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="pb-8"
                 >
-                  <Accordion 
-                    type="single" 
-                    collapsible 
-                    value={openWing} 
+                  <Accordion
+                    type="single"
+                    collapsible
+                    value={openWing}
                     onValueChange={setOpenWing}
                     className="space-y-4"
                   >
                     {building.floors[parseInt(activeFloor)].wings.map((wing, wIdx) => (
-                      <AccordionItem 
-                        key={wIdx} 
+                      <AccordionItem
+                        key={wIdx}
                         value={`wing-${wIdx}`}
                         className="border-none bg-white dark:bg-white/[0.03] rounded-2xl overflow-hidden shadow-sm"
                       >
@@ -919,15 +919,15 @@ function BuildingDetailModal({
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
                             {wing.items.map((item, iIdx) => {
                               // Lookup faculty info for offices
-                              const facultyInfo = item.type === 'office' 
+                              const facultyInfo = item.type === 'office'
                                 ? facultyList.find(f => {
-                                    const cleanName = item.nameAr.replace(/^(د\.|أ\.د\.|م\.)\s*/, '').trim();
-                                    return f.name.includes(cleanName);
-                                  })
+                                  const cleanName = item.nameAr.replace(/^(د\.|أ\.د\.|م\.)\s*/, '').trim();
+                                  return f.name.includes(cleanName);
+                                })
                                 : null;
 
                               return (
-                                <div 
+                                <div
                                   key={iIdx}
                                   className="flex flex-col gap-2 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-white/5 transition-all group hover:border-primary/30"
                                 >
@@ -940,10 +940,10 @@ function BuildingDetailModal({
                                         {ar ? item.nameAr : item.nameEn}
                                       </span>
                                       <span className="text-[9px] text-neutral-500 font-black uppercase tracking-wider">
-                                        {item.type === 'lab' ? (ar ? 'مختبر' : 'Laboratory') : 
-                                         item.type === 'office' ? (ar ? 'مكتب' : 'Office') : 
-                                         item.type === 'room' ? (ar ? 'قاعة' : 'Classroom') : 
-                                         item.type === 'dept' ? (ar ? 'قسم' : 'Department') : ''}
+                                        {item.type === 'lab' ? (ar ? 'مختبر' : 'Laboratory') :
+                                          item.type === 'office' ? (ar ? 'مكتب' : 'Office') :
+                                            item.type === 'room' ? (ar ? 'قاعة' : 'Classroom') :
+                                              item.type === 'dept' ? (ar ? 'قسم' : 'Department') : ''}
                                       </span>
                                     </div>
                                   </div>
@@ -994,13 +994,13 @@ function BuildingDetailModal({
                 </div>
               </div>
 
-              <a 
-                href={building.mapUrl} 
-                target="_blank" 
+              <a
+                href={building.mapUrl}
+                target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-xl bg-primary text-white font-black text-xs shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all order-1 sm:order-2"
               >
-                <Navigation className="w-4 h-4" /> 
+                <Navigation className="w-4 h-4" />
                 {ar ? "فتح في الخريطة" : "Open in Maps"}
               </a>
             </div>

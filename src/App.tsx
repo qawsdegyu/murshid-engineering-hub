@@ -85,7 +85,7 @@ const AppRoutes = () => {
             <Route path="/recreation/:category" element={<PageTransition><RecreationCategory /></PageTransition>} />
             <Route path="/recreation/:category/:placeId" element={<PageTransition><RecreationDetail /></PageTransition>} />
             <Route path="/campus-map" element={<PageTransition><BuildingsPage /></PageTransition>} />
-            <Route path="/laws" element={<PageTransition><UniversityLaws /></PageTransition>} />
+            {/* <Route path="/laws" element={<PageTransition><UniversityLaws /></PageTransition>} /> */}
             <Route path="/settings" element={<PageTransition><ProtectedRoute><Settings /></ProtectedRoute></PageTransition>} />
             <Route path="/announcement/:id" element={<PageTransition><AnnouncementDetail /></PageTransition>} />
             <Route path="/announcements/founders" element={<PageTransition><AnnouncementDetail /></PageTransition>} />

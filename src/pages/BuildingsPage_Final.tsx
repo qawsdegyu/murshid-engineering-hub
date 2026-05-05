@@ -236,7 +236,7 @@ const BuildingCard = forwardRef<HTMLDivElement, { building: Building, idx: numbe
             alt={building.nameEn}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-          
+
           {/* Floating ID Badge */}
           <div className="absolute top-4 right-4 rtl:right-auto rtl:left-4 h-10 w-10 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white font-black shadow-lg">
             {building.id}
@@ -293,13 +293,13 @@ const BuildingDetailModal = forwardRef<HTMLDivElement, {
     if (isOpen) {
       const scrollY = window.scrollY;
       const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-      
+
       document.body.style.position = 'fixed';
       document.body.style.top = `-${scrollY}px`;
       document.body.style.width = '100%';
       document.body.style.paddingRight = `${scrollbarWidth}px`;
       document.body.style.overflow = 'hidden';
-      
+
       return () => {
         const scrollY = document.body.style.top;
         document.body.style.position = '';
@@ -324,8 +324,8 @@ const BuildingDetailModal = forwardRef<HTMLDivElement, {
       building.floors.forEach((f, fIdx) => {
         const wings = (f as any).wings || (f as any).sections || [];
         wings.forEach((w: any, wIdx: number) => {
-          if ((w.items || []).some((item: any) => 
-            (item.nameAr || "").toLowerCase().includes(q) || 
+          if ((w.items || []).some((item: any) =>
+            (item.nameAr || "").toLowerCase().includes(q) ||
             (item.nameEn || "").toLowerCase().includes(q)
           )) {
             foundFloor = fIdx;
@@ -352,9 +352,9 @@ const BuildingDetailModal = forwardRef<HTMLDivElement, {
   };
 
   return createPortal(
-    <div 
-      ref={ref} 
-      className="fixed inset-0 z-[100] flex items-center justify-center sm:p-6" 
+    <div
+      ref={ref}
+      className="fixed inset-0 z-[100] flex items-center justify-center sm:p-6"
       style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
       onWheel={(e) => e.stopPropagation()}
       onTouchMove={(e) => e.stopPropagation()}
@@ -460,7 +460,7 @@ const BuildingDetailModal = forwardRef<HTMLDivElement, {
                       onValueChange={setOpenWing}
                       className="space-y-4"
                     >
-                      {( (building.floors?.[parseInt(activeFloor)] as any)?.wings || (building.floors?.[parseInt(activeFloor)] as any)?.sections || []).map((wing: any, wIdx: number) => (
+                      {((building.floors?.[parseInt(activeFloor)] as any)?.wings || (building.floors?.[parseInt(activeFloor)] as any)?.sections || []).map((wing: any, wIdx: number) => (
                         <AccordionItem
                           key={wIdx}
                           value={`wing-${wIdx}`}
@@ -487,8 +487,8 @@ const BuildingDetailModal = forwardRef<HTMLDivElement, {
                                     key={iIdx}
                                     className={cn(
                                       "flex items-center gap-3 p-3 rounded-xl transition-all group border",
-                                      isMatch 
-                                        ? "bg-primary/10 border-primary/40 shadow-[0_0_15px_rgba(var(--primary),0.1)] scale-[1.02] z-10" 
+                                      isMatch
+                                        ? "bg-primary/10 border-primary/40 shadow-[0_0_15px_rgba(var(--primary),0.1)] scale-[1.02] z-10"
                                         : "bg-neutral-50 dark:bg-neutral-800/50 border-neutral-100 dark:border-white/5 hover:border-primary/30"
                                     )}
                                   >

@@ -244,6 +244,9 @@ export default function AdminDashboard() {
       payload.name_en = payload.name_en || payload.name;
       payload.name_ar = payload.name_ar || payload.nameAr;
       payload.credit_hours = parseInt(payload.credit_hours || "3");
+      if (typeof payload.instructors === "string") {
+        payload.instructors = payload.instructors.split(/[•,]/).map(s => s.trim()).filter(Boolean);
+      }
       delete payload.name;
       delete payload.nameAr;
     }
@@ -825,6 +828,9 @@ export default function AdminDashboard() {
                         <option value="skills">{ar ? "مهارات" : "Skills"}</option>
                         <option value="english">{ar ? "إنجليزي" : "English"}</option>
                       </select>
+                    </div>
+                    <div className="md:col-span-2">
+                      <Input name="instructors" label={ar ? "المدرسين (افصل بينهم بـ • أو فاصة)" : "Instructors (Separate with • or comma)"} defaultValue={editingItem?.instructors} />
                     </div>
                   </div>
                 )}

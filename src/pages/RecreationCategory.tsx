@@ -232,19 +232,6 @@ export default function RecreationCategory() {
       <div className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-20">
         <div className="flex items-center justify-between gap-4 mb-10">
           <div className="h-[2px] flex-1 bg-gradient-to-r from-accent/50 to-transparent rounded-full" />
-          {isAdmin && (
-            <button
-              onClick={() => {
-                setEditingItem(null);
-                setUploadedUrls({});
-                setIsFormOpen(true);
-              }}
-              className="flex items-center gap-3 px-6 py-3 bg-primary text-white rounded-2xl font-black hover:scale-105 active:scale-95 transition-all shadow-xl shadow-primary/20 shrink-0"
-            >
-              <Plus className="w-5 h-5" />
-              {lang === "ar" ? "إضافة مكان جديد" : "Add New Place"}
-            </button>
-          )}
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -294,105 +281,11 @@ export default function RecreationCategory() {
                 </div>
               </Link>
 
-              {isAdmin && (
-                <div className="absolute top-3 ltr:right-3 rtl:left-3 flex flex-col gap-2 opacity-0 group-hover/admin:opacity-100 transition-opacity z-10">
-                  <button
-                    onClick={(e) => handleEdit(e, p)}
-                    className="w-8 h-8 rounded-lg bg-blue-500/90 hover:bg-blue-600 text-white flex items-center justify-center shadow-md backdrop-blur-sm transition-all hover:scale-110"
-                  >
-                    <Edit className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={(e) => handleDelete(e, p.id)}
-                    className="w-8 h-8 rounded-lg bg-red-500/90 hover:bg-red-600 text-white flex items-center justify-center shadow-md backdrop-blur-sm transition-all hover:scale-110"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
             </motion.div>
           ))}
         </div>
       </div>
 
-      {/* Admin Inline Form Modal */}
-      {isFormOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => setIsFormOpen(false)}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            className="relative w-full max-w-lg bg-card border border-border/50 rounded-3xl shadow-2xl z-10"
-          >
-            <div className="flex items-center justify-between p-6 border-b border-border/50 bg-surface/90 rounded-t-3xl">
-              <h3 className="text-xl font-black">
-                {editingItem ? (lang === "ar" ? "تعديل المكان" : "Edit Place") : (lang === "ar" ? "إضافة مكان جديد" : "Add New Place")}
-              </h3>
-              <button onClick={() => setIsFormOpen(false)} className="w-8 h-8 rounded-full bg-surface hover:bg-surface-hover flex items-center justify-center">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <form onSubmit={handleSave} className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold">{lang === "ar" ? "الاسم (AR)" : "Name (AR)"}</label>
-                  <input name="name_ar" required type="text" defaultValue={editingItem?.nameAr} className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-bold">{lang === "ar" ? "الاسم (EN)" : "Name (EN)"}</label>
-                  <input name="name_en" required type="text" defaultValue={editingItem?.name} className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-bold">{lang === "ar" ? "الوصف (AR)" : "Description (AR)"}</label>
-                <textarea name="description_ar" required rows={2} defaultValue={editingItem?.descriptionAr} className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-bold">{lang === "ar" ? "الوصف (EN)" : "Description (EN)"}</label>
-                <textarea name="description_en" required rows={2} defaultValue={editingItem?.description} className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold">{lang === "ar" ? "المسافة (AR)" : "Distance (AR)"}</label>
-                  <input name="distance_ar" required type="text" defaultValue={editingItem?.distanceAr} placeholder="مثلا: 5 دقائق مشي" className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-bold">{lang === "ar" ? "المسافة (EN)" : "Distance (EN)"}</label>
-                  <input name="distance_en" required type="text" defaultValue={editingItem?.distance} placeholder="e.g. 5 min walk" className="w-full px-4 py-3 rounded-xl bg-surface border border-border" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <FileUpload
-                  name="image_url"
-                  label={lang === "ar" ? "صورة المكان" : "Place Image"}
-                  folder="recreation"
-                  value={uploadedUrls.image_url}
-                  onChange={(url) => setUploadedUrls(prev => ({ ...prev, image_url: url }))}
-                  ar={lang === "ar"}
-                />
-                <input type="hidden" name="image_url" value={uploadedUrls.image_url || ""} />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-bold">{lang === "ar" ? "مستوى السعر" : "Price Level"}</label>
-                <select name="price_level" defaultValue={editingItem?.priceLevel || 1} className="w-full px-4 py-3 rounded-xl bg-surface border border-border">
-                  <option value={1}>$ (رخيص)</option>
-                  <option value={2}>$$ (متوسط)</option>
-                  <option value={3}>$$$ (غالي)</option>
-                </select>
-              </div>
-              <div className="pt-4">
-                <button type="submit" className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-white rounded-xl font-bold shadow-lg shadow-primary/20">
-                  <Save className="w-5 h-5" />
-                  {lang === "ar" ? "حفظ" : "Save"}
-                </button>
-              </div>
-            </form>
-          </motion.div>
-        </div>
-      )}
 
     </motion.div>
   );

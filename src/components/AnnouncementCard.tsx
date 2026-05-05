@@ -1,11 +1,8 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Megaphone, Sparkles, ArrowRight } from "lucide-react";
+import { Megaphone, ArrowRight } from "lucide-react";
 import { usePreferences } from "@/contexts/PreferencesContext";
-import { useAuth } from "@/contexts/AuthContext";
 import { memo } from "react";
-import { toast } from "sonner";
-import { Edit, Trash2 } from "lucide-react";
 import { announcements } from "../data/mockData";
 import type { Announcement } from "../data/mockData";
 
@@ -16,12 +13,6 @@ interface AnnouncementCardProps {
 
 const AnnouncementCard = memo(({ id, data }: AnnouncementCardProps) => {
   const { dir, lang } = usePreferences();
-  const { user } = useAuth();
-  const ALLOWED_EMAILS = [
-    "mocvskhfssr@gmail.com",
-    "mohammedsaqer151@gmail.com"
-  ];
-  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
 
   const ann = data || (id && announcements.find(a => a.id === id)) || announcements[0];
   if (!ann) return null;
@@ -92,25 +83,6 @@ const AnnouncementCard = memo(({ id, data }: AnnouncementCardProps) => {
         {/* Decorative Internal Glow */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-accent/5 blur-[80px] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
       </Link>
-      {isAdmin && (
-        <div className="absolute top-4 ltr:right-4 rtl:left-4 flex gap-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
-          <Link
-            to="/admin?tab=announcements&openModal=true"
-            className="w-10 h-10 rounded-full bg-blue-500/80 text-white flex items-center justify-center hover:bg-blue-600 transition-colors shadow-lg backdrop-blur-md"
-            title={lang === "ar" ? "تعديل" : "Edit"}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Edit className="w-5 h-5" />
-          </Link>
-          <button
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); toast.success(lang === "ar" ? "تم حذف الإعلان" : "Announcement deleted"); }}
-            className="w-10 h-10 rounded-full bg-red-500/80 text-white flex items-center justify-center hover:bg-red-600 transition-colors shadow-lg backdrop-blur-md"
-            title={lang === "ar" ? "حذف" : "Delete"}
-          >
-            <Trash2 className="w-5 h-5" />
-          </button>
-        </div>
-      )}
     </motion.div>
   );
 });

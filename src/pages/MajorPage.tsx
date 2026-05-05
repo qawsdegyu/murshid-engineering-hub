@@ -124,7 +124,7 @@ export default function MajorPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4 }}
           onClick={() => navigate(-1)}
-          className="absolute top-6 ltr:left-6 rtl:right-6 z-20 flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-xl text-white font-bold hover:bg-white/20 transition-all active:scale-95 shadow-xl"
+          className="absolute top-20 ltr:left-6 rtl:right-6 z-20 flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-xl text-white font-bold hover:bg-white/20 transition-all active:scale-95 shadow-xl"
         >
           <ArrowLeft className={cn("h-4 w-4", dir === "rtl" ? "rotate-180" : "")} />
           {isAr ? "العودة" : "Back"}

@@ -184,15 +184,21 @@ export default function VaultDetail() {
           nameAr:name_ar,
           hours:credit_hours,
           department,
-          category
+          category,
+          instructors
         `)
         .eq('id', id)
         .single();
 
       if (courseError) {
         console.error('Error fetching course:', courseError);
-      } else {
-        setCourse(courseData);
+      } else if (courseData) {
+        const { courses: mockCourses } = await import("@/data/mockData");
+        const mock = mockCourses.find(mc => mc.id === courseData.id || mc.code === courseData.code);
+        setCourse({
+          ...courseData,
+          instructors: courseData.instructors || mock?.instructors || []
+        });
       }
 
       // 2. Fetch Resources
@@ -265,7 +271,7 @@ export default function VaultDetail() {
       className="max-w-[1400px] mx-auto px-4 md:px-8"
     >
       {/* Top Action Bar - Back Button */}
-      <div className="flex justify-end mb-8 pt-6">
+      <div className="flex justify-end mb-8 pt-20">
         <button
           onClick={() => nav(-1)}
           className="group inline-flex items-center gap-3 text-lg md:text-2xl font-black text-muted-foreground hover:text-foreground transition-all"
@@ -285,6 +291,15 @@ export default function VaultDetail() {
           <span className="text-xs md:text-sm font-black uppercase text-muted-foreground/60 tracking-widest">
             {course.department} • {course.hours} {isAr ? "ساعات" : "hrs"}
           </span>
+          {course.instructors && course.instructors.length > 0 && (
+            <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/5 border border-amber-500/10">
+              <GraduationCap className="w-3.5 h-3.5 text-amber-500" />
+              <span className="text-[10px] md:text-xs font-black text-amber-600/80 uppercase tracking-wider">
+                {isAr ? "المدرسين: " : "Instructors: "}
+                {Array.isArray(course.instructors) ? course.instructors.join(" • ") : course.instructors}
+              </span>
+            </div>
+          )}
         </div>
         <h1 className="text-3xl md:text-7xl font-black text-foreground tracking-tighter leading-tight break-words font-['Cairo']">
           {isAr ? course.nameAr : course.nameEn}
@@ -365,36 +380,7 @@ export default function VaultDetail() {
         </AnimatePresence>
       </div>
 
-      {/* Optional Instructors Section */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-16 flex flex-col items-center gap-8 mb-24">
-        <button
-          onClick={() => setShowInstructors(!showInstructors)}
-          className="group flex items-center gap-4 px-10 py-5 rounded-3xl bg-surface/50 border border-border/40 hover:border-amber-500/30 transition-all shadow-elegant active:scale-95"
-        >
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
-            <GraduationCap className="w-6 h-6" />
-          </div>
-          <span className="font-black text-base md:text-lg text-foreground/80">
-            {isAr ? "عرض مدرسي المادة" : "View Instructors"}
-          </span>
-        </button>
-
-        <AnimatePresence>
-          {showInstructors && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full overflow-hidden"
-            >
-              <div className="py-12 border-t border-border/20">
-                <InstructorCards department={course.department} courseName={course.nameEn} />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+      {/* Tabs */}
 
       {/* Contribute Section */}
       <motion.section

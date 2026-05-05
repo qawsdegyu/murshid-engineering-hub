@@ -12,7 +12,6 @@ import CourseCard from "@/components/CourseCard";
 import { Input } from "@/components/ui/input";
 import { courses, resourcesByCourse } from "@/data/mockData";
 import { usePreferences } from "@/contexts/PreferencesContext";
-import { useAuth } from "@/contexts/AuthContext";
 import AdSpace from "@/components/AdSpace";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
@@ -32,18 +31,10 @@ const categories = [
 
 export default function Vault() {
   const { t, lang, dir } = usePreferences();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [q, setQ] = useState("");
   const activeTab = searchParams.get("category") || "all";
-
-  // Allowed admin emails
-  const ALLOWED_EMAILS = [
-    "mocvskhfssr@gmail.com",
-    "mohammedsaqer151@gmail.com"
-  ];
-  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
 
   const setActiveTab = (id: string) => {
     if (id === "all") {
@@ -70,7 +61,8 @@ export default function Vault() {
           nameAr:name_ar,
           hours:credit_hours,
           department,
-          category
+          category,
+          instructors
         `)
         .order('name_ar', { ascending: true });
 
@@ -78,7 +70,14 @@ export default function Vault() {
         console.error('Error fetching courses:', error);
         toast.error(lang === 'ar' ? 'حدث خطأ أثناء جلب المواد' : 'Error fetching courses');
       } else {
-        setCoursesList(data || []);
+        const merged = (data || []).map(c => {
+          const mock = courses.find(mc => mc.id === c.id || mc.code === c.code);
+          return {
+            ...c,
+            instructors: c.instructors || mock?.instructors || []
+          };
+        });
+        setCoursesList(merged);
       }
       setIsLoading(false);
     }
@@ -132,17 +131,6 @@ export default function Vault() {
         {/* Vault Banner Ad */}
         <AdSpace placement="vault_banner" className="mb-8" />
 
-        {isAdmin && (
-          <div className="flex justify-start md:justify-end mb-6">
-            <button
-              onClick={() => navigate("/admin?tab=courses&openModal=true")}
-              className="px-6 py-3 bg-primary text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 shrink-0"
-            >
-              <Plus className="w-5 h-5" />
-              {lang === "ar" ? "إضافة مادة / ملف" : "Add Course / File"}
-            </button>
-          </div>
-        )}
 
         <div className="space-y-12">
           {/* ── Contribute Card ── */}

@@ -134,15 +134,6 @@ export default function CampusMap() {
                   className="w-full ltr:pl-12 rtl:pr-12 py-4 rounded-[1.5rem] bg-white dark:bg-white/[0.03] border border-neutral-200 dark:border-white/10 outline-none transition-all font-bold text-sm"
                 />
               </div>
-              {isAdmin && (
-                <button
-                  onClick={() => navigate("/admin?tab=buildings&openModal=true")}
-                  className="px-6 py-4 bg-primary text-white rounded-[1.5rem] font-black flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 shrink-0"
-                >
-                  <Plus className="w-5 h-5" />
-                  {ar ? "إضافة مبنى" : "Add Building"}
-                </button>
-              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
@@ -300,17 +291,6 @@ const BuildingCard = ({ b, i, ar, searchQuery, dir, isAdmin }: { b: Building; i:
                     <a href={b.mapUrl} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-primary text-white font-black hover:bg-primary/90 transition-all shadow-xl shadow-primary/20">
                       <Navigation className="w-5 h-5" /> {ar ? "فتح في الخريطة" : "Open in Maps"}
                     </a>
-                    {isAdmin && (
-                      <button
-                        onClick={() => {
-                          setIsOpen(false);
-                          navigate(`/admin?tab=buildings&editId=${b.id}&openModal=true`);
-                        }}
-                        className="flex-1 flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-secondary text-white font-black hover:bg-secondary/90 transition-all"
-                      >
-                        {ar ? "تعديل البيانات" : "Edit Building"}
-                      </button>
-                    )}
                   </div>
                 </div>
               </div>

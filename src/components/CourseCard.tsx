@@ -81,6 +81,17 @@ const CourseCard = memo(forwardRef<HTMLButtonElement, CourseCardProps>(
             </span>
           </div>
           
+          {course?.instructors && course.instructors.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-2">
+              <span className="text-[9px] font-bold text-muted-foreground/40">
+                {isAr ? "المدرسين:" : "Instructors:"}
+              </span>
+              <span className="text-[9px] font-black text-accent/70">
+                {course.instructors.join(" • ")}
+              </span>
+            </div>
+          )}
+
           <div className="w-8 h-8 rounded-full bg-foreground/5 flex items-center justify-center group-hover:bg-accent group-hover:text-accent-foreground transition-all duration-500">
             <ChevronRight
               className={cn(

@@ -63,17 +63,6 @@ export default function Majors() {
           icon={<GraduationCap className="h-6 w-6 text-accent" />}
         />
 
-        {isAdmin && (
-          <div className="flex justify-start md:justify-end mb-4 px-4 md:px-0">
-            <button
-              onClick={() => navigate("/admin?tab=majors&openModal=true")}
-              className="px-6 py-3 bg-primary text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 shrink-0"
-            >
-              <Plus className="w-5 h-5" />
-              {isAr ? "إضافة تخصص" : "Add Major"}
-            </button>
-          </div>
-        )}
 
         <m.div
           variants={containerVariants}
@@ -156,24 +145,6 @@ export default function Majors() {
                   <div className="absolute bottom-0 right-0 w-10 h-10 border-b-2 border-r-2 border-border/20 rounded-br-[2.5rem] group-hover:border-accent/25 transition-colors duration-500 pointer-events-none" />
                 </m.button>
 
-                {isAdmin && (
-                  <div className="absolute top-4 ltr:right-4 rtl:left-4 flex gap-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button
-                      onClick={(e) => { e.stopPropagation(); navigate("/admin?tab=majors&openModal=true"); }}
-                      className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-blue-500/80 text-white flex items-center justify-center hover:bg-blue-600 transition-colors shadow-lg backdrop-blur-md"
-                      title={isAr ? "تعديل" : "Edit"}
-                    >
-                      <Edit className="w-4 h-4 md:w-5 md:h-5" />
-                    </button>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); toast.success(isAr ? "تم حذف التخصص" : "Major deleted"); }}
-                      className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-red-500/80 text-white flex items-center justify-center hover:bg-red-600 transition-colors shadow-lg backdrop-blur-md"
-                      title={isAr ? "حذف" : "Delete"}
-                    >
-                      <Trash2 className="w-4 h-4 md:w-5 md:h-5" />
-                    </button>
-                  </div>
-                )}
               </m.div>
             );
           })}

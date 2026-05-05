@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Scale, Search, BookOpen, GraduationCap, 
+  Gavel, Search, BookOpen, GraduationCap, 
   FileText, Copy, Check, Download, 
   ChevronRight, Library, Info
 } from "lucide-react";
@@ -67,7 +67,7 @@ export default function UniversityLaws() {
         subtitle={lang === 'ar' 
           ? 'بنك أسئلة وأجوبة شامل لقانون الجامعات الأردنية رقم (18) لسنة 2018 وتعديلاته، مصمم لمساعدة الطلاب وفهم الأنظمة الأكاديمية.' 
           : 'A comprehensive Q&A bank for the Jordanian Universities Law No. (18) of 2018 and its amendments.'}
-        icon={<Scale className="h-10 w-10 text-accent" />}
+        icon={<Gavel className="h-10 w-10 text-accent" />}
         actions={
           <motion.button
             whileHover={{ scale: 1.05 }}

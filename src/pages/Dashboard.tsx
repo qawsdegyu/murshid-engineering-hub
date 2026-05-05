@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { m, type Variants } from "framer-motion";
-import { Calculator, Users, BookOpen, GraduationCap, ShoppingBag, ArrowRight, MapPin, ExternalLink, FileText, BookOpenText, BrainCircuit, Plus, Scale } from "lucide-react";
+import { Calculator, Users, BookOpen, GraduationCap, ShoppingBag, ArrowRight, MapPin, ExternalLink, FileText, BookOpenText, BrainCircuit, Plus, Gavel } from "lucide-react";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -167,13 +167,6 @@ export default function Dashboard() {
       prefetch: PAGE_IMPORTS.GPACalculator
     },
     {
-      to: "/laws",
-      icon: Scale,
-      label: lang === "ar" ? "قوانين الجامعة" : "University Laws",
-      desc: lang === "ar" ? "بنك أسئلة وأجوبة لقانون الجامعات" : "Q&A bank for university laws",
-      prefetch: PAGE_IMPORTS.UniversityLaws
-    },
-    {
       to: "/marketplace",
       icon: ShoppingBag,
       label: lang === "ar" ? "السوق" : "Marketplace",
@@ -290,12 +283,6 @@ export default function Dashboard() {
                 {lang === "ar" ? "الإعلانات والمستجدات" : "Announcements & Updates"}
               </h2>
               <div className="h-[2px] flex-1 bg-gradient-to-r from-accent/50 to-transparent rounded-full" />
-              {profile.isAdmin && (
-                <Link to="/admin?tab=announcements&openModal=true" className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl font-bold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20 shrink-0">
-                  <Plus className="w-5 h-5" />
-                  <span className="hidden sm:inline">{lang === "ar" ? "إضافة إعلان" : "Add Announcement"}</span>
-                </Link>
-              )}
             </div>
 
             {/* Top Banner Ad Slot */}
@@ -303,8 +290,8 @@ export default function Dashboard() {
 
             <div className="grid grid-cols-1 gap-4 md:gap-6">
               {announcementsList.map((ann, idx) => (
-                <AnnouncementCard 
-                  key={ann.id || idx} 
+                <AnnouncementCard
+                  key={ann.id || idx}
                   data={{
                     ...ann,
                     titleAr: ann.title_ar,
@@ -314,7 +301,7 @@ export default function Dashboard() {
                     fullDescriptionAr: ann.full_description_ar,
                     badgeAr: ann.badge_ar,
                     imageUrl: ann.image_url
-                  }} 
+                  }}
                 />
               ))}
             </div>
