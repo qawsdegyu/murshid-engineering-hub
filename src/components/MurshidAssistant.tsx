@@ -25,9 +25,10 @@ const STRINGS = {
     prefix: "بناءً على الأنظمة والقوانين الجامعية، إليك ما وجدته: ",
     ollamaOffline: "النظام يعمل حالياً بالبحث المحلي.",
     suggestions: [
-      "متى موعد براءة الذمة؟",
-      "كيف عملية إسقاط المواد؟",
-      "اسألني عن أي شيء آخر"
+      "أنا المهندس...",
+      "موعد براءة الذمة؟",
+      "إسقاط المواد؟",
+      "الخطة الدراسية"
     ]
   },
   en: {
@@ -66,6 +67,10 @@ export default function MurshidAssistant() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
+  const [studentName, setStudentName] = useState<string>(() => {
+    return localStorage.getItem("murshid_student_name") || "";
+  });
+  const [hasGreeted, setHasGreeted] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
 
@@ -78,10 +83,21 @@ export default function MurshidAssistant() {
 
 
   useEffect(() => {
-    if (messages.length === 0 && open) {
-      setMessages([{ id: "welcome", text: s.welcome, sender: "bot" }]);
+    if (user?.user_metadata?.full_name && !studentName) {
+      const firstName = user.user_metadata.full_name.split(" ")[0];
+      setStudentName(firstName);
+      localStorage.setItem("murshid_student_name", firstName);
     }
-  }, [open, s.welcome]);
+  }, [user, studentName]);
+
+  useEffect(() => {
+    if (messages.length === 0 && open) {
+      const greeting = studentName 
+        ? (lang === 'ar' ? `أهلاً بك يا مهندس ${studentName}! أنا مساعد مرشد الذكي، كيف بقدر أساعدك اليوم؟` : `Welcome, Engineer ${studentName}! I am Murshid AI, how can I help you today?`)
+        : s.welcome;
+      setMessages([{ id: "welcome", text: greeting, sender: "bot" }]);
+    }
+  }, [open, s.welcome, studentName, lang]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -146,9 +162,32 @@ export default function MurshidAssistant() {
     setIsTyping(true);
 
     try {
-      const aiResponse = await performRAG(input);
+      const isFirst = messages.length <= 1 && !hasGreeted;
+      const aiResponse = await performRAG(input, studentName, isFirst);
+
+      if (isFirst) setHasGreeted(true);
 
       if (aiResponse.success && aiResponse.answer) {
+        // Try to detect if the user introduced themselves
+        const introPatterns = [
+          /(?:اسمي|ناديلي|أنا|انا|بتقدر تحكيلي)\s+([آ-يa-zA-Z]+)/,
+          /أنا\s+المهندس\s+([آ-يa-zA-Z]+)/
+        ];
+        
+        let detectedName = "";
+        for (const pattern of introPatterns) {
+          const match = input.match(pattern);
+          if (match && match[1]) {
+            detectedName = match[1];
+            break;
+          }
+        }
+
+        if (detectedName && detectedName !== studentName) {
+          setStudentName(detectedName);
+          localStorage.setItem("murshid_student_name", detectedName);
+        }
+
         setMessages(prev => [...prev, {
           id: Date.now().toString(),
           text: aiResponse.answer!,
@@ -180,7 +219,8 @@ export default function MurshidAssistant() {
   };
 
   const clearChat = () => {
-    setMessages([{ id: "welcome", text: s.welcome, sender: "bot" }]);
+    setMessages([{ id: "welcome", text: studentName ? (lang === 'ar' ? `أهلاً بك يا مهندس ${studentName}! كيف بقدر أساعدك اليوم؟` : `Welcome, Engineer ${studentName}! How can I help you today?`) : s.welcome, sender: "bot" }]);
+    setHasGreeted(false);
   };
 
   // FAB Position logic
