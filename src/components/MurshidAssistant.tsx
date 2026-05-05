@@ -84,9 +84,11 @@ export default function MurshidAssistant() {
 
   useEffect(() => {
     if (user?.user_metadata?.full_name && !studentName) {
-      const firstName = user.user_metadata.full_name.split(" ")[0];
-      setStudentName(firstName);
-      localStorage.setItem("murshid_student_name", firstName);
+      let name = user.user_metadata.full_name.split(" ")[0];
+      // Clean name from common titles to avoid "Engineer Engineer"
+      name = name.replace(/^(المهندس|مهندس|دكتور|الاستاذ|الأستاذ)\s*/, "").trim();
+      setStudentName(name);
+      localStorage.setItem("murshid_student_name", name);
     }
   }, [user, studentName]);
 
@@ -149,7 +151,7 @@ export default function MurshidAssistant() {
       // Sort by best match
       const sorted = results.sort((a, b) => b.score - a.score);
       const best = sorted[0];
-      return { text: best.text, count: Math.min(results.length, 5) };
+      return { text: best.text, count: Math.min(results.length, 8) };
     }
     return null;
   };
@@ -184,8 +186,11 @@ export default function MurshidAssistant() {
         }
 
         if (detectedName && detectedName !== studentName) {
-          setStudentName(detectedName);
-          localStorage.setItem("murshid_student_name", detectedName);
+          const cleanName = detectedName.replace(/^(المهندس|مهندس|دكتور|الاستاذ|الأستاذ)\s*/, "").trim();
+          if (cleanName) {
+            setStudentName(cleanName);
+            localStorage.setItem("murshid_student_name", cleanName);
+          }
         }
 
         setMessages(prev => [...prev, {

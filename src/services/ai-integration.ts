@@ -37,6 +37,9 @@ export async function fetchSupabaseContext(query: string): Promise<string[]> {
     if (cleanQueryLower.includes("فاينل") || cleanQueryLower.includes("نهائي")) {
       searchTerms.push("نهائي", "النهائية");
     }
+    if (cleanQueryLower.includes("عميد") || cleanQueryLower.includes("رئيس")) {
+      searchTerms.push("شروط", "تعيين", "مواصفات", "صلاحيات");
+    }
 
     if (searchTerms.length === 0) return [];
 
@@ -88,7 +91,7 @@ export async function fetchSupabaseContext(query: string): Promise<string[]> {
     const sorted = rawContexts
       .sort((a, b) => b.score - a.score)
       .filter((v, i, a) => a.findIndex(t => t.content.substring(0, 50) === v.content.substring(0, 50)) === i)
-      .slice(0, 3);
+      .slice(0, 6); // Increased from 3 to 6
 
     return sorted.map(c => `[${c.type}] ${c.content}`);
   } catch (error) {
@@ -152,11 +155,11 @@ function findRelevantLaws(query: string): string[] {
     });
   });
 
-  // Sort by score and take top 4
+  // Sort by score and take top 8
   return relevantChunks
     .sort((a, b) => b.score - a.score)
     .filter((v, i, a) => a.findIndex(t => t.text.substring(0, 100) === v.text.substring(0, 100)) === i)
-    .slice(0, 4)
+    .slice(0, 8) // Increased from 4 to 8
     .map(c => c.text);
 }
 
@@ -184,13 +187,18 @@ ${userName ? `اسم الطالب الذي يتحدث معك هو: ${userName}. 
 2. الترحيب:
    - في أول رسالة (${isFirstMessage ? "نعم" : "لا"}): ابدأ بـ "أهلاً بك يا مهندس ${userName || "[الاسم]"}!" ثم سطر جديد، ثم الإجابة.
    - في الرسائل التالية: لا تكرر "أهلاً" أو "مرحباً". ابدأ الإجابة مباشرة، ويمكنك مناداة الطالب باسمه (يا مهندس ${userName || ""}) في سياق الحديث بشكل طبيعي.
-3. كن دقيقاً جداً: إذا كانت المعلومة موجودة في المراجع، اذكرها بوضوح. إذا لم تجدها، قل "عذراً يا مهندس${userName ? ` ${userName}` : ""}، لم أجد معلومة أكيدة بخصوص هذا الموضوع حالياً".
-4. لا تخمن تواريخ أو قوانين من عندك إذا لم تكن في المراجع.
-5. رتب الإجابة في نقاط قصيرة وسهلة القراءة.
-6. اترك مسافة حول الكلمات الإنجليزية والأرقام.
-7. لا تذكر أسماء المراجع أو أرقام الصفحات نهائياً.
-8. أجب **فقط** على السؤال المطروح بدقة.
-9. إذا طلب المستخدم تغيير اسمه، فافعل ذلك فوراً.`;
+3. كن دقيقاً جداً وحلل المراجع بعمق:
+   - اقرأ كل المراجع المقدمة بتركيز عالٍ.
+   - إذا كانت المعلومة موجودة في المراجع، اذكرها بوضوح وقم بربط التفاصيل ببعضها إذا لزم الأمر.
+   - إذا لم تجدها، قل "عذراً يا مهندس${userName ? ` ${userName}` : ""}، لم أجد معلومة أكيدة بخصوص هذا الموضوع حالياً".
+4. فكر قبل الإجابة: قم بتحليل السؤال ومقارنته بالمراجع المتاحة بدقة، ولا تتسرع في النفي إذا كان هناك جزء من المعلومة متاحاً.
+5. لا تخمن تواريخ أو قوانين من عندك إذا لم تكن في المراجع.
+6. رتب الإجابة في نقاط قصيرة وسهلة القراءة.
+7. اترك مسافة حول الكلمات الإنجليزية والأرقام.
+8. لا تذكر أسماء المراجع أو أرقام الصفحات نهائياً.
+9. أجب **فقط** على السؤال المطروح بدقة.
+10. إذا طلب المستخدم تغيير اسمه، فافعل ذلك فوراً.
+11. إذا شعرت أن المراجع غير كافية ولكنها قريبة من الموضوع، حاول استنتاج الإجابة المنطقية مع التنويه أنها "بناءً على المعلومات المتاحة".`;
 
     const userPrompt = `[USER NAME]: ${userName || "Unknown"}
 [IS FIRST MESSAGE]: ${isFirstMessage ? "Yes" : "No"}
