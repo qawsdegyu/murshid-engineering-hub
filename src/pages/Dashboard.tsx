@@ -192,7 +192,6 @@ export default function Dashboard() {
             src="https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format,compress&q=75&w=1200&fit=crop"
             alt="Engineering Tech"
             className="w-full h-full object-cover transition-transform duration-1000 group-hover/hero:scale-110"
-            fetchPriority="high"
             decoding="async"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent z-10" />
