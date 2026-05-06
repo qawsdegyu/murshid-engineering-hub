@@ -62,7 +62,7 @@ export default function AdminDashboard() {
     resources: []
   });
   const [isLoading, setIsLoading] = useState(false);
-  
+
   // AI State
   const [aiQuery, setAiQuery] = useState("");
   const [aiResult, setAiResult] = useState<AIResponse | null>(null);
@@ -87,7 +87,7 @@ export default function AdminDashboard() {
   const handleAiSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!aiQuery.trim()) return;
-    
+
     setIsAiLoading(true);
     setAiResult(null);
     try {
@@ -168,7 +168,7 @@ export default function AdminDashboard() {
 
     setIsLoading(true);
     const tableName = modalType === "restaurants" ? "recreation_places" : modalType as string;
-    
+
     // 1. Prepare and sanitize payload from form data
     const payload: any = {};
     Object.entries(formValues).forEach(([key, value]) => {
@@ -225,6 +225,10 @@ export default function AdminDashboard() {
     if (modalType === "buildings") {
       // Handle featured checkbox (FormData only includes it if checked)
       payload.is_featured = formData.get("is_featured") === "on";
+
+      // Clean up deprecated tags
+      delete payload.tag_en;
+      delete payload.tag_ar;
 
       // Tags is expected as a comma-separated string from the UI, convert to array for Postgres
       if (typeof payload.tags === "string") {
@@ -364,12 +368,12 @@ export default function AdminDashboard() {
 
             <TabsContent value="buildings" className="mt-0 animate-in fade-in duration-300">
               <TableLayout
-                headers={[ar ? "المبنى" : "Building", ar ? "الرمز" : "Code", ar ? "التصنيف" : "Tag"]}
+                headers={[ar ? "المبنى" : "Building", ar ? "الصورة" : "Image", ar ? "الإجراءات" : "Actions"]}
                 items={(data.buildings || []).map((b: any) => ({
                   id: b.id,
                   col1: ar ? (b.name_ar || b.nameAr || "-") : (b.name_en || b.name || "-"),
-                  col2: b.tag_en || b.tag || "-",
-                  col3: ar ? (b.tag_ar || b.tagAr || "-") : (b.tag_en || b.tag || "-"),
+                  col2: b.image_url ? (ar ? "موجودة" : "Available") : (ar ? "لا يوجد" : "None"),
+                  col3: "",
                   raw: b
                 }))}
                 onEdit={(item: any) => openModal("buildings", item.raw)}
@@ -503,8 +507,8 @@ export default function AdminDashboard() {
                         Ollama Status: {ollamaStatus.status}
                       </p>
                       <p className="text-xs text-muted-foreground font-bold">
-                        {ollamaStatus.status === "online" 
-                          ? (ar ? `الموديل llama3.1 جاهز للاستخدام` : `Model llama3.1 is ready`) 
+                        {ollamaStatus.status === "online"
+                          ? (ar ? `الموديل llama3.1 جاهز للاستخدام` : `Model llama3.1 is ready`)
                           : (ar ? "تأكد من تشغيل Ollama محلياً" : "Ensure Ollama is running locally")}
                       </p>
                     </div>
@@ -569,8 +573,8 @@ export default function AdminDashboard() {
                     {isAiLoading ? (
                       <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
                         <div className="relative">
-                           <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-                           <Sparkles className="absolute inset-0 m-auto w-6 h-6 text-primary animate-pulse" />
+                          <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+                          <Sparkles className="absolute inset-0 m-auto w-6 h-6 text-primary animate-pulse" />
                         </div>
                         <p className="text-muted-foreground font-black animate-pulse">
                           {ar ? "جاري البحث في قاعدة البيانات وصياغة الرد..." : "Searching database and crafting response..."}
@@ -584,7 +588,7 @@ export default function AdminDashboard() {
                               <span className="text-[10px] font-black uppercase tracking-widest text-primary/60 px-2 py-1 bg-primary/5 rounded-md">
                                 {ar ? "الرد الذكي" : "AI Response"}
                               </span>
-                              <div 
+                              <div
                                 dir={ar ? "rtl" : "ltr"}
                                 className={cn(
                                   "text-foreground leading-relaxed font-bold bg-white/50 dark:bg-black/20 p-4 rounded-2xl border border-border/30 whitespace-pre-wrap",
@@ -600,7 +604,7 @@ export default function AdminDashboard() {
                                 })}
                               </div>
                             </div>
-                            
+
                             {aiResult.context && aiResult.context.length > 0 && (
                               <div className="space-y-3">
                                 <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-1 bg-muted/10 rounded-md">
@@ -719,8 +723,6 @@ export default function AdminDashboard() {
                   <>
                     <Input name="name_en" label={ar ? "اسم المبنى (إنجليزي)" : "Building Name (English)"} defaultValue={editingItem?.name_en} />
                     <Input name="name_ar" label={ar ? "اسم المبنى (عربي)" : "Building Name (Arabic)"} defaultValue={editingItem?.name_ar} />
-                    <Input name="tag_en" label={ar ? "الرمز (Tag EN)" : "Tag (English)"} defaultValue={editingItem?.tag_en} />
-                    <Input name="tag_ar" label={ar ? "التصنيف (Tag AR)" : "Tag (Arabic)"} defaultValue={editingItem?.tag_ar} />
                     <FileUpload
                       name="image_url"
                       label={ar ? "صورة المبنى" : "Building Image"}
@@ -868,7 +870,7 @@ export default function AdminDashboard() {
                       <Input name="cta_label_en" label={ar ? "نص الزر (إنجليزي)" : "Button Label (English)"} defaultValue={editingItem?.cta_label} />
                       <Input name="cta_label_ar" label={ar ? "نص الزر (عربي)" : "Button Label (Arabic)"} defaultValue={editingItem?.cta_label_ar} />
                       <div className="md:col-span-2">
-                         <Input name="cta_link" label={ar ? "رابط الزر (URL)" : "Button Link (URL)"} defaultValue={editingItem?.cta_link} />
+                        <Input name="cta_link" label={ar ? "رابط الزر (URL)" : "Button Link (URL)"} defaultValue={editingItem?.cta_link} />
                       </div>
                     </div>
                     <FileUpload

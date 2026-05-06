@@ -80,8 +80,11 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
           <img
             src="/rs.png"
             alt="Murshid Logo"
+            width="36"
+            height="36"
             className="h-8 w-8 md:h-9 md:w-9 rounded-full object-contain shadow-lg shrink-0 border border-sidebar-border/20"
-            loading="lazy"
+            loading="eager"
+            fetchPriority="high"
             decoding="async"
           />
           <div className="overflow-hidden">
