@@ -24,14 +24,7 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks: (id) => {
           if (id.includes('node_modules')) {
-            // Group core UI and framework libraries together to ensure stable initialization
-            if (id.includes('react') || id.includes('framer-motion') || id.includes('lucide-react') || id.includes('sonner')) {
-              return 'vendor-core';
-            }
-            if (id.includes('@supabase') || id.includes('@tanstack')) {
-              return 'vendor-lib';
-            }
-            return 'vendor-others';
+            return 'vendor';
           }
           if (id.includes('/src/data/')) {
             return 'app-data';
