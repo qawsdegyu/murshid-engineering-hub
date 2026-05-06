@@ -39,8 +39,12 @@ const customStorage = {
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('CRITICAL: Supabase credentials not found.');
+if (!supabaseUrl || supabaseUrl === 'your_supabase_url') {
+  console.warn('MISSING: VITE_SUPABASE_URL is not set correctly.');
+}
+
+if (!supabaseAnonKey || supabaseAnonKey === 'your_supabase_key') {
+  console.warn('MISSING: VITE_SUPABASE_ANON_KEY is not set correctly.');
 }
 
 export const supabase = createClient(

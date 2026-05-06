@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import { ThemeProvider } from "@/contexts/ThemeContext";
 
 const handleError = (message: string, error?: any) => {
   console.error("Global Error:", message, error);
@@ -20,11 +19,15 @@ const handleError = (message: string, error?: any) => {
   }
 };
 
-window.addEventListener('error', (event) => handleError(event.message, event.error));
+window.addEventListener('error', (event) => {
+  if (event.message.includes('Script error') || event.message.includes('ChunkLoadError')) {
+    handleError("Failed to load a component chunk. This might be due to a new version being deployed. Please refresh.", event.error);
+  } else {
+    handleError(event.message, event.error);
+  }
+});
 window.addEventListener('unhandledrejection', (event) => handleError(event.reason?.message || "Async operation failed", event.reason));
 
 createRoot(document.getElementById("root")!).render(
-  <ThemeProvider>
-    <App />
-  </ThemeProvider>
+  <App />
 );
