@@ -39,15 +39,19 @@ export const maskSensitiveInfo = (info: string | null | undefined): string => {
 };
 
 /**
- * Obfuscates a string by converting to Base64 with a simple shift
- * This is NOT true encryption, but prevents casual F12 viewing of plain text tokens or IDs
+ * Obfuscates a string to prevent plain-text visibility in localStorage.
+ * Uses a UTF-8 safe Base64 encoding to support Arabic characters and prevent btoa crashes.
  */
 export const obfuscate = (text: string): string => {
-  return btoa(
-    text.split('').map(char => 
-      String.fromCharCode(char.charCodeAt(0) + 1)
-    ).join('')
-  );
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const binString = String.fromCodePoint(...data);
+    return btoa(binString);
+  } catch (e) {
+    console.error("Obfuscation error:", e);
+    return text;
+  }
 };
 
 /**
@@ -55,10 +59,11 @@ export const obfuscate = (text: string): string => {
  */
 export const deobfuscate = (encoded: string): string => {
   try {
-    return atob(encoded).split('').map(char => 
-      String.fromCharCode(char.charCodeAt(0) - 1)
-    ).join('');
-  } catch {
+    const binString = atob(encoded);
+    const data = Uint8Array.from(binString, (m) => m.codePointAt(0)!);
+    return new TextDecoder().decode(data);
+  } catch (e) {
+    console.error("Deobfuscation error:", e);
     return "";
   }
 };

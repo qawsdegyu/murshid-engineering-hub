@@ -250,13 +250,16 @@
     transition-duration: var(--transition-standard);
     border-color: hsl(var(--border) / 0.2);
     box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.1);
-    /* GPU acceleration */
-    will-change: transform, box-shadow;
+    /* GPU acceleration & Compositing */
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    backface-visibility: hidden;
   }
 
   .active-press {
     @apply active:scale-95;
     transition: transform var(--transition-fast);
+    transform: translateZ(0);
   }
 }
 
@@ -280,6 +283,12 @@
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Performance: Skip rendering for off-screen elements */
+  .render-lazy {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 500px;
   }
 
   /* Theme-aware Scrollbar */

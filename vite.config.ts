@@ -20,21 +20,27 @@ export default defineConfig(({ mode }) => ({
     cssCodeSplit: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor': ['react', 'react-dom', 'react-router-dom', 'framer-motion', '@tanstack/react-query', 'lucide-react'],
-          'faculty-data': ['./src/data/facultyData.ts'],
-          'mock-data': ['./src/data/mockData.ts'],
-          'majors-data': ['./src/data/majorsData.ts'],
+        manualChunks: (id) => {
+          if (id.includes('node_modules')) {
+            if (id.includes('framer-motion')) return 'vendor-motion';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('react')) return 'vendor-core';
+            return 'vendor-others';
+          }
+          if (id.includes('/src/data/')) {
+            return 'app-data';
+          }
         },
       },
     },
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 600,
     sourcemap: false,
     minify: 'terser',
     terserOptions: {
       compress: {
         drop_console: true,
         drop_debugger: true,
+        pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.warn'],
       },
     },
   },
