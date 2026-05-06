@@ -24,11 +24,13 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks: (id) => {
           if (id.includes('node_modules')) {
-            if (id.includes('framer-motion')) return 'vendor-motion';
-            if (id.includes('lucide-react')) return 'vendor-icons';
-            if (id.includes('react')) return 'vendor-core';
-            if (id.includes('@supabase')) return 'vendor-supabase';
-            if (id.includes('@tanstack')) return 'vendor-query';
+            // Group core UI and framework libraries together to ensure stable initialization
+            if (id.includes('react') || id.includes('framer-motion') || id.includes('lucide-react') || id.includes('sonner')) {
+              return 'vendor-core';
+            }
+            if (id.includes('@supabase') || id.includes('@tanstack')) {
+              return 'vendor-lib';
+            }
             return 'vendor-others';
           }
           if (id.includes('/src/data/')) {
@@ -40,16 +42,8 @@ export default defineConfig(({ mode }) => ({
         assetFileNames: 'assets/[name]-[hash].[ext]'
       },
     },
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 1500,
     sourcemap: false,
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true,
-        drop_debugger: true,
-        pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.warn'],
-      },
-    },
   },
   resolve: {
     alias: {
