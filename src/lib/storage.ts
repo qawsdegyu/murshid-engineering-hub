@@ -1,39 +1,20 @@
-import { supabase } from "./supabase";
+import { obfuscate, deobfuscate } from './security';
 
 /**
- * Uploads a file to Supabase Storage and returns the public URL.
- * @param file The file to upload
- * @param bucket The bucket name (default: 'murshid-assets')
- * @param folder The folder inside the bucket (e.g., 'announcements')
+ * Custom storage implementation for Supabase that obfuscates data in localStorage.
+ * This prevents casual viewing of sensitive session tokens in the browser's 
+ * "Application" tab (F12).
  */
-export async function uploadFile(
-  file: File,
-  folder: string = "general",
-  bucket: string = "murshid-assets"
-): Promise<string | null> {
-  try {
-    // 1. Create a unique file name to avoid collisions
-    const fileExt = file.name.split(".").pop();
-    const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
-    const filePath = `${folder}/${fileName}`;
-
-    // 2. Upload the file
-    const { error: uploadError } = await supabase.storage
-      .from(bucket)
-      .upload(filePath, file);
-
-    if (uploadError) {
-      throw uploadError;
-    }
-
-    // 3. Get the public URL
-    const { data: { publicUrl } } = supabase.storage
-      .from(bucket)
-      .getPublicUrl(filePath);
-
-    return publicUrl;
-  } catch (error) {
-    console.error("Error uploading file:", error);
-    return null;
+export const obfuscatedStorage = {
+  getItem: (key: string): string | null => {
+    const value = localStorage.getItem(`_m_${key}`);
+    if (!value) return null;
+    return deobfuscate(value);
+  },
+  setItem: (key: string, value: string): void => {
+    localStorage.setItem(`_m_${key}`, obfuscate(value));
+  },
+  removeItem: (key: string): void => {
+    localStorage.removeItem(`_m_${key}`);
   }
-}
+};

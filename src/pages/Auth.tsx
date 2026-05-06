@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LogIn, UserPlus, Mail, Lock, Loader2, GraduationCap, Phone, User, ShieldCheck, Smartphone, Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
+import { maskEmail } from "@/lib/security";
 
 const MAJORS = [
   { id: "computer", name: "هندسة الحاسوب والبرمجيات" },
@@ -230,7 +231,7 @@ const Auth = () => {
                   <CardTitle className="text-4xl font-black text-white">رمز التحقق</CardTitle>
                   <CardDescription className="font-bold text-accent mt-4 text-xl leading-relaxed">
                     أدخل الرمز المكون من 8 أرقام المرسل إلى <br/>
-                    <span className="text-white opacity-100">{email}</span>
+                    <span className="text-white opacity-100">{maskEmail(email)}</span>
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
@@ -302,7 +303,7 @@ const Auth = () => {
                   <CardTitle className="text-4xl font-black text-card-foreground">تأكيد الحساب</CardTitle>
                   <CardDescription className="font-bold text-accent mt-4 text-xl leading-relaxed">
                     تم إرسال رابط التفعيل إلى بريدك الإلكتروني:<br/>
-                    <span className="text-card-foreground opacity-100">{email}</span>
+                    <span className="text-card-foreground opacity-100">{maskEmail(email)}</span>
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">

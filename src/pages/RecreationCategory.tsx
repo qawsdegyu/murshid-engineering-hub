@@ -18,10 +18,7 @@ import { supabase } from "@/lib/supabase";
 import { Skeleton } from "@/components/ui/skeleton";
 
 
-const ALLOWED_EMAILS = [
-  "mocvskhfssr@gmail.com",
-  "mohammedsaqer151@gmail.com"
-];
+import { isUserAdmin } from "@/lib/admin";
 
 const iconMap = { UtensilsCrossed, Coffee, Dumbbell };
 const validCats: RecCategory[] = ["restaurants", "cafes", "sports"];
@@ -32,7 +29,7 @@ export default function RecreationCategory() {
   const { lang, dir } = usePreferences();
   const { user } = useAuth();
 
-  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
+  const isAdmin = isUserAdmin(user?.email);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [uploadedUrls, setUploadedUrls] = useState<{ [key: string]: string }>({});

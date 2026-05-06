@@ -22,21 +22,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSession(session);
       setUser(session?.user ?? null);
       
-      // Daily Auto-Logout Logic
+      // 3-Hour Auto-Logout Logic
       if (session?.user) {
-        const today = new Date().toISOString().split('T')[0];
-        const lastLoginDate = localStorage.getItem('last_login_date');
+        const now = Date.now();
+        const lastLoginTime = localStorage.getItem('last_login_timestamp');
+        const THREE_HOURS = 3 * 60 * 60 * 1000;
         
-        if (lastLoginDate && lastLoginDate !== today) {
-          // It's a new day, sign out the user
-          console.log("New day detected. Auto-logging out for a fresh session.");
+        if (lastLoginTime && (now - parseInt(lastLoginTime)) > THREE_HOURS) {
+          // Session expired, sign out the user
+          console.log("Session expired (3 hours). Auto-logging out.");
           supabase.auth.signOut();
           setSession(null);
           setUser(null);
-          localStorage.removeItem('last_login_date');
-        } else {
-          // Update the last login date to today
-          localStorage.setItem('last_login_date', today);
+          localStorage.removeItem('last_login_timestamp');
+        } else if (!lastLoginTime) {
+          // Set initial timestamp if missing
+          localStorage.setItem('last_login_timestamp', now.toString());
         }
       }
 
@@ -44,15 +45,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     // Listen for changes on auth state (logged in, signed out, etc.)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
       
       if (session?.user) {
-        const today = new Date().toISOString().split('T')[0];
-        localStorage.setItem('last_login_date', today);
+        // If it's a new sign in, update the timestamp
+        if (event === 'SIGNED_IN') {
+          localStorage.setItem('last_login_timestamp', Date.now().toString());
+        }
       } else {
-        localStorage.removeItem('last_login_date');
+        localStorage.removeItem('last_login_timestamp');
       }
       
       setLoading(false);

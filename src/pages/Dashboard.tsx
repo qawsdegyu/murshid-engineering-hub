@@ -13,6 +13,7 @@ import { type Building } from "@/data/buildings";
 import { cn } from "@/lib/utils";
 import AdSpace from "@/components/AdSpace";
 import { PAGE_IMPORTS, prefetchPage } from "@/lib/prefetch";
+import { isUserAdmin } from "@/lib/admin";
 
 
 const container: Variants = {
@@ -50,8 +51,7 @@ export default function Dashboard() {
           .maybeSingle();
 
         let currentMajor = null;
-        const ALLOWED_ADMINS = ["mocvskhfssr@gmail.com", "mohammedsaqer151@gmail.com"];
-        const isEmailAdmin = user.email && ALLOWED_ADMINS.includes(user.email.toLowerCase());
+        const isEmailAdmin = isUserAdmin(user.email);
         let isAdmin = !!isEmailAdmin;
 
         if (profileData) {

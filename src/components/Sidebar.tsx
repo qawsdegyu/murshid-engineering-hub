@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { LogIn, LogOut, User, Megaphone } from "lucide-react";
 import AdSpace from "@/components/AdSpace";
 import { PAGE_IMPORTS, prefetchPage } from "@/lib/prefetch";
+import { maskEmail } from "@/lib/security";
 
 
 interface AdSpaceProps {
@@ -127,7 +128,7 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
             <div className="space-y-1">
               <div className="px-2 py-1 flex items-center gap-2 text-[10px] font-bold text-accent uppercase tracking-widest opacity-80 overflow-hidden">
                 <User className="h-3 w-3" />
-                <span className="truncate">{user.email}</span>
+                <span className="truncate">{maskEmail(user.email)}</span>
               </div>
               <button
                 onClick={async () => {

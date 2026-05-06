@@ -184,8 +184,7 @@ export default function VaultDetail() {
           nameAr:name_ar,
           hours:credit_hours,
           department,
-          category,
-          instructors
+          category
         `)
         .eq('id', id)
         .single();
@@ -197,7 +196,7 @@ export default function VaultDetail() {
         const mock = mockCourses.find(mc => mc.id === courseData.id || mc.code === courseData.code);
         setCourse({
           ...courseData,
-          instructors: courseData.instructors || mock?.instructors || []
+          instructors: mock?.instructors || []
         });
       }
 

@@ -40,6 +40,9 @@ export async function fetchSupabaseContext(query: string): Promise<string[]> {
     if (cleanQueryLower.includes("عميد") || cleanQueryLower.includes("رئيس")) {
       searchTerms.push("شروط", "تعيين", "مواصفات", "صلاحيات");
     }
+    if (cleanQueryLower.includes("اسقاط") || cleanQueryLower.includes("سحب") || cleanQueryLower.includes("انسحاب") || cleanQueryLower.includes("تأجيل")) {
+      searchTerms.push("انسحاب", "سحب", "تأجيل", "انقطاع", "إسقاط", "تأجيل الدراسة", "إسقاط المواد");
+    }
 
     if (searchTerms.length === 0) return [];
 
@@ -180,7 +183,9 @@ export async function performRAG(userQuestion: string, userName?: string, isFirs
     const systemPrompt = `أنت "مُساعد مُرشد الذكي". 
 وظيفتك الإجابة على استفسارات طلاب جامعة البلقاء التطبيقية (BAU) بناءً على المراجع المقدمة فقط.
 
-${userName ? `اسم الطالب الذي يتحدث معك هو: ${userName}. ناده دائماً بلقب "مهندس ${userName}".` : "إذا عرف الطالب عن نفسه باسمه، احفظ الاسم وناده به في الإجابات القادمة."}
+${userName && !["المهندس", "مهندس", "المهندسة", "مهندسة"].includes(userName) 
+  ? `اسم الطالب الذي يتحدث معك هو: ${userName}. ناده دائماً بلقب "مهندس ${userName}".` 
+  : "ناده دائماً بلقب 'يا مهندس' فقط دون تكرار كلمة مهندس إذا كان الاسم غير معروف أو هو نفسه كلمة مهندس."}
 
 قواعد الإجابة:
 1. أجب بلهجة أردنية بيضاء (عمانية/بلقاوية) ودودة جداً.

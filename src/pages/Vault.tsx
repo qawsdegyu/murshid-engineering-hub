@@ -61,8 +61,7 @@ export default function Vault() {
           nameAr:name_ar,
           hours:credit_hours,
           department,
-          category,
-          instructors
+          category
         `)
         .order('name_ar', { ascending: true });
 
@@ -74,7 +73,7 @@ export default function Vault() {
           const mock = courses.find(mc => mc.id === c.id || mc.code === c.code);
           return {
             ...c,
-            instructors: c.instructors || mock?.instructors || []
+            instructors: mock?.instructors || []
           };
         });
         setCoursesList(merged);

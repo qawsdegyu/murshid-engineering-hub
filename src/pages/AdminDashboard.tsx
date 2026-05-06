@@ -12,15 +12,11 @@ import {
 } from "lucide-react";
 import { performRAG, detectOllama, type AIResponse } from "@/services/ai-integration";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn, sanitize } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import FileUpload from "@/components/FileUpload";
 
-// Allowed admin emails
-const ALLOWED_EMAILS = [
-  "mocvskhfssr@gmail.com",
-  "mohammedsaqer151@gmail.com"
-];
+import { isUserAdmin } from "@/lib/admin";
 
 const MAJORS = [
   { id: "computer", name: "هندسة الحاسوب والبرمجيات" },
@@ -121,7 +117,7 @@ export default function AdminDashboard() {
   }
 
   // Security check
-  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
+  const isAdmin = isUserAdmin(user?.email);
 
   if (!isAdmin) {
     return (
@@ -173,8 +169,11 @@ export default function AdminDashboard() {
     setIsLoading(true);
     const tableName = modalType === "restaurants" ? "recreation_places" : modalType as string;
     
-    // 1. Prepare payload from form data
-    const payload: any = { ...formValues };
+    // 1. Prepare and sanitize payload from form data
+    const payload: any = {};
+    Object.entries(formValues).forEach(([key, value]) => {
+      payload[key] = typeof value === "string" ? sanitize(value) : value;
+    });
 
     // Use uploaded URLs if available
     if (uploadedUrls.image_url) payload.image_url = uploadedUrls.image_url;
@@ -244,11 +243,9 @@ export default function AdminDashboard() {
       payload.name_en = payload.name_en || payload.name;
       payload.name_ar = payload.name_ar || payload.nameAr;
       payload.credit_hours = parseInt(payload.credit_hours || "3");
-      if (typeof payload.instructors === "string") {
-        payload.instructors = payload.instructors.split(/[•,]/).map(s => s.trim()).filter(Boolean);
-      }
       delete payload.name;
       delete payload.nameAr;
+      delete payload.instructors; // Column not in DB
     }
     if (modalType === "majors") {
       // Keep snake_case keys

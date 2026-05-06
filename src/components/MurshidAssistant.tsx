@@ -86,7 +86,13 @@ export default function MurshidAssistant() {
     if (user?.user_metadata?.full_name && !studentName) {
       let name = user.user_metadata.full_name.split(" ")[0];
       // Clean name from common titles to avoid "Engineer Engineer"
-      name = name.replace(/^(المهندس|مهندس|دكتور|الاستاذ|الأستاذ)\s*/, "").trim();
+      name = name.replace(/^(المهندس|مهندس|دكتور|الاستاذ|الأستاذ|المهندسة|مهندسة)\s*/, "").trim();
+      
+      // If name is just one of these titles or empty after cleaning
+      if (!name || ["المهندس", "مهندس", "المهندسة", "مهندسة"].includes(name)) {
+        name = "";
+      }
+      
       setStudentName(name);
       localStorage.setItem("murshid_student_name", name);
     }
@@ -94,7 +100,7 @@ export default function MurshidAssistant() {
 
   useEffect(() => {
     if (messages.length === 0 && open) {
-      const greeting = studentName 
+      const greeting = studentName && !["المهندس", "مهندس"].includes(studentName)
         ? (lang === 'ar' ? `أهلاً بك يا مهندس ${studentName}! أنا مساعد مرشد الذكي، كيف بقدر أساعدك اليوم؟` : `Welcome, Engineer ${studentName}! I am Murshid AI, how can I help you today?`)
         : s.welcome;
       setMessages([{ id: "welcome", text: greeting, sender: "bot" }]);
