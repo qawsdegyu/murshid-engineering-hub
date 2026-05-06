@@ -100,27 +100,22 @@ const AppRoutes = () => {
 
 const App = () => {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <PreferencesProvider>
-          <TooltipProvider>
-            <LazyMotion features={domAnimation}>
-              <Toaster />
-              <Sonner />
-              <Analytics />
-              <SpeedInsights />
-              <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-                <ScrollRestoration />
-                <GlobalErrorBoundary>
-                  <AppRoutes />
-                </GlobalErrorBoundary>
-              </BrowserRouter>
-            </LazyMotion>
-          </TooltipProvider>
-        </PreferencesProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <TooltipProvider>
+      <LazyMotion features={domAnimation}>
+        <Toaster />
+        <Sonner />
+        <Analytics />
+        <SpeedInsights />
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <ScrollRestoration />
+          <GlobalErrorBoundary>
+            <AppRoutes />
+          </GlobalErrorBoundary>
+        </BrowserRouter>
+      </LazyMotion>
+    </TooltipProvider>
   );
 };
 
 export default App;
+

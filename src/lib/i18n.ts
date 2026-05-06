@@ -261,7 +261,10 @@ const en = {
 } as const;
 
 export type Translation = typeof en.en;
-export const translations: Record<Lang, Translation> = en as unknown as Record<Lang, Translation>;
+export function getTranslations(lang: Lang): Translation {
+  return (en[lang] || en.ar) as Translation;
+}
+
 
 
 

@@ -124,8 +124,8 @@ export default function Roadmap() {
 
   useEffect(() => {
     // Small timeout ensures container dimensions are fully calculated
-    const t = setTimeout(() => fitView(), 50);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => fitView(), 50);
+    return () => clearTimeout(timer);
   }, [activeRoadmap]);
 
   const resetView = () => {

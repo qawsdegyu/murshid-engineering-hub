@@ -1,6 +1,19 @@
+import React from "react";
 import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { PreferencesProvider } from "@/contexts/PreferencesContext";
 import App from "./App.tsx";
 import "./index.css";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 const handleError = (message: string, error?: any) => {
   console.error("Global Error:", message, error);
@@ -22,12 +35,26 @@ const handleError = (message: string, error?: any) => {
 window.addEventListener('error', (event) => {
   if (event.message.includes('Script error') || event.message.includes('ChunkLoadError')) {
     handleError("Failed to load a component chunk. This might be due to a new version being deployed. Please refresh.", event.error);
-  } else {
+  } else if (event.message.includes('ReferenceError') || event.message.includes('initialization')) {
     handleError(event.message, event.error);
   }
 });
-window.addEventListener('unhandledrejection', (event) => handleError(event.reason?.message || "Async operation failed", event.reason));
+
+window.addEventListener('unhandledrejection', (event) => {
+  const message = event.reason?.message || "Async operation failed";
+  if (message.includes('initialization')) {
+    handleError(message, event.reason);
+  }
+});
 
 createRoot(document.getElementById("root")!).render(
-  <App />
+  <React.StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <PreferencesProvider>
+          <App />
+        </PreferencesProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  </React.StrictMode>
 );

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
-import { Lang, translations, Translation } from "@/lib/i18n";
+import { Lang, getTranslations, Translation } from "@/lib/i18n";
 
 type Theme = "light" | "dark" | "pink";
 
@@ -53,12 +53,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     setLang: setLangState,
     theme,
     setTheme: setThemeState,
-    toggleTheme: () => setThemeState(t => {
-      if (t === "light") return "dark";
-      if (t === "dark") return "pink";
+    toggleTheme: () => setThemeState(prev => {
+      if (prev === "light") return "dark";
+      if (prev === "dark") return "pink";
       return "light";
     }),
-    t: translations[lang],
+    t: getTranslations(lang),
     dir,
   }), [lang, theme, dir]);
 
