@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -453,18 +453,16 @@ export default function AdminDashboard() {
 
             <TabsContent value="announcements" className="mt-0 animate-in fade-in duration-300">
               <TableLayout
-                headers={[ar ? "العنوان" : "Title", ar ? "التخصص" : "Target", ar ? "تاريخ النشر" : "Date"]}
+                headers={[ar ? "العنوان" : "Title", ar ? "الحالة" : "Status", ar ? "تاريخ النشر" : "Date"]}
                 items={(data.announcements || []).map((a: any) => {
                   let dateStr = "-";
                   try {
-                    dateStr = a.created_at ? new Date(a.created_at).toLocaleDateString(ar ? 'ar-EG' : 'en-US') : "-";
-                  } catch (e) {
-                    dateStr = "-";
-                  }
+                    dateStr = a.created_at ? new Date(a.created_at).toLocaleDateString('ar-EG') : "-";
+                  } catch (e) { dateStr = "-"; }
                   return {
                     id: a.id,
-                    col1: ar ? (a.title_ar || a.titleAr || "-") : (a.title_en || a.title || "-"),
-                    col2: a.is_global ? (ar ? "عام" : "Global") : (a.target_major || "-"),
+                    col1: ar ? (a.title_ar || "-") : (a.title || "-"),
+                    col2: a.is_global ? (ar ? "عام" : "Global") : (ar ? "خاص" : "Specific"),
                     col3: dateStr,
                     raw: a
                   };
@@ -676,7 +674,7 @@ export default function AdminDashboard() {
         </Tabs>
       </div>
 
-      {/* Dynamic Master Modal */}
+      {/* Dynamic Master Modal — Cyber-Glass Edition */}
       <AnimatePresence>
         {isModalOpen && (
           <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
@@ -685,22 +683,35 @@ export default function AdminDashboard() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeModal}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/80 backdrop-blur-md"
             />
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              initial={{ opacity: 0, scale: 0.9, y: 40 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-card border border-border/50 rounded-3xl shadow-2xl z-10"
-              dir={dir}
+              exit={{ opacity: 0, scale: 0.9, y: 40 }}
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto cyber-glass border border-primary/20 rounded-[2.5rem] shadow-[0_0_50px_rgba(0,255,255,0.1)] z-10"
+              dir="rtl"
             >
-              <div className="sticky top-0 flex items-center justify-between p-6 border-b border-border/50 bg-surface/90 backdrop-blur-md z-20">
-                <h3 className="text-xl font-black">
-                  {editingItem ? (ar ? "تعديل السجل" : "Edit Record") : (ar ? "إضافة سجل جديد" : "Add New Record")}
-                </h3>
-                <button onClick={closeModal} className="w-8 h-8 rounded-full bg-surface hover:bg-surface-hover flex items-center justify-center transition-colors">
-                  <X className="w-5 h-5 text-muted-foreground" />
+              <div className="sticky top-0 flex items-center justify-between p-8 border-b border-white/10 bg-black/40 backdrop-blur-2xl z-20">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-2xl bg-primary/10 border border-primary/20">
+                    <Edit className="w-6 h-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-black text-glow">
+                      {editingItem ? (ar ? "تعديل البيانات" : "Edit Record") : (ar ? "إضافة سجل جديد" : "Add New Record")}
+                    </h3>
+                    <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">
+                      System Module: {modalType}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={closeModal}
+                  className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 flex items-center justify-center transition-all border border-white/10 active:scale-90"
+                >
+                  <X className="w-6 h-6 text-white" />
                 </button>
               </div>
 
@@ -816,7 +827,7 @@ export default function AdminDashboard() {
                     <Input name="department" label={ar ? "القسم" : "Department"} defaultValue={editingItem?.department} />
                     <div className="space-y-2">
                       <label className="text-sm font-bold">{ar ? "الفئة" : "Category"}</label>
-                      <select name="category" defaultValue={editingItem?.category || "math"} className="w-full px-4 py-3 rounded-xl bg-surface border border-border outline-none">
+                      <select name="category" defaultValue={editingItem?.category || "math"} className="w-full px-4 py-3 md:py-4 rounded-xl md:rounded-2xl bg-surface border border-border outline-none focus:ring-2 focus:ring-primary/50 transition-all font-bold text-sm md:text-base text-foreground appearance-none cursor-pointer">
                         <option value="math">{ar ? "رياضيات" : "Math"}</option>
                         <option value="physics">{ar ? "فيزياء" : "Physics"}</option>
                         <option value="chemistry">{ar ? "كيمياء" : "Chemistry"}</option>
@@ -841,7 +852,7 @@ export default function AdminDashboard() {
                     <Input name="title" label={ar ? "عنوان الملف" : "Title"} defaultValue={editingItem?.title} />
                     <div className="space-y-2">
                       <label className="text-sm font-bold">{ar ? "النوع" : "Type"}</label>
-                      <select name="type" defaultValue={editingItem?.type || "summary"} className="w-full px-4 py-3 rounded-xl bg-surface border border-border outline-none">
+                      <select name="type" defaultValue={editingItem?.type || "summary"} className="w-full px-4 py-3 md:py-4 rounded-xl md:rounded-2xl bg-surface border border-border outline-none focus:ring-2 focus:ring-primary/50 transition-all font-bold text-sm md:text-base text-foreground appearance-none cursor-pointer">
                         <option value="summary">{ar ? "ملخص" : "Summary"}</option>
                         <option value="book">{ar ? "كتاب" : "Book"}</option>
                         <option value="exam">{ar ? "سنوات" : "Exam"}</option>
@@ -861,9 +872,9 @@ export default function AdminDashboard() {
                       <Input name="short_description_en" label={ar ? "وصف قصير (إنجليزي)" : "Short Description (English)"} defaultValue={editingItem?.short_description} />
                       <Input name="short_description_ar" label={ar ? "وصف قصير (عربي)" : "Short Description (Arabic)"} defaultValue={editingItem?.short_description_ar} />
                     </div>
-                    <div className="md:col-span-2 space-y-2">
-                      <label className="text-sm font-bold">{ar ? "الوصف الكامل (عربي)" : "Full Description (Arabic)"}</label>
-                      <textarea name="full_description_ar" defaultValue={editingItem?.full_description_ar} rows={4} className="w-full px-4 py-3 rounded-xl bg-surface border border-border outline-none font-medium" />
+                    <div className="md:col-span-2 space-y-1.5 md:space-y-2">
+                      <label className="text-xs md:text-sm font-black text-muted-foreground uppercase tracking-widest">{ar ? "الوصف الكامل (عربي)" : "Full Description (Arabic)"}</label>
+                      <textarea name="full_description_ar" defaultValue={editingItem?.full_description_ar} rows={4} className="w-full px-4 py-3 md:py-4 rounded-xl md:rounded-2xl bg-surface border border-border focus:ring-2 focus:ring-primary/50 outline-none transition-all font-bold text-sm md:text-base text-foreground" />
                     </div>
                     <Input name="badge_ar" label={ar ? "الشارة (مثلاً: إعلان، ورشة)" : "Badge (e.g. News, Workshop)"} defaultValue={editingItem?.badge_ar} />
                     <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 bg-accent/5 p-4 rounded-2xl border border-accent/10">
@@ -948,14 +959,14 @@ export default function AdminDashboard() {
 // Utility components to keep code clean
 function Input({ label, name, type = "text", defaultValue }: { label: string, name?: string, type?: string, defaultValue?: any }) {
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-bold">{label}</label>
+    <div className="space-y-1.5 md:space-y-2">
+      <label className="text-xs md:text-sm font-black text-muted-foreground uppercase tracking-widest">{label}</label>
       <input
         name={name}
         defaultValue={defaultValue}
         required
         type={type}
-        className="w-full px-4 py-3 rounded-xl bg-surface border border-border focus:ring-2 focus:ring-primary/50 outline-none transition-all font-medium"
+        className="w-full px-4 py-3 md:py-4 rounded-xl md:rounded-2xl bg-surface border border-border focus:ring-2 focus:ring-primary/50 outline-none transition-all font-bold text-sm md:text-base text-foreground"
       />
     </div>
   );

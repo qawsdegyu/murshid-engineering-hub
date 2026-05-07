@@ -12,7 +12,7 @@ interface TopHeaderProps {
 const TopHeader = memo(({ onMenuToggle, isMenuOpen }: TopHeaderProps) => {
   const { dir } = usePreferences();
   const isDragging = useRef(false);
-  
+
   // Persistence logic for Menu button position
   const [position, setPosition] = useState(() => {
     try {
@@ -28,9 +28,9 @@ const TopHeader = memo(({ onMenuToggle, isMenuOpen }: TopHeaderProps) => {
   };
 
   const handleDragEnd = (_: any, info: any) => {
-    const newPos = { 
-      x: position.x + info.offset.x, 
-      y: position.y + info.offset.y 
+    const newPos = {
+      x: position.x + info.offset.x,
+      y: position.y + info.offset.y
     };
     setPosition(newPos);
     localStorage.setItem("murshid_menu_pos", JSON.stringify(newPos));
@@ -41,31 +41,17 @@ const TopHeader = memo(({ onMenuToggle, isMenuOpen }: TopHeaderProps) => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none" dir={dir}>
+    <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none" dir="rtl">
       <div className="relative w-full h-24 px-4 md:px-8">
-        {/* Menu button Section - Floating Top Right */}
         <motion.button
-          drag
-          dragMomentum={false}
-          dragElastic={0.1}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-          animate={{ x: position.x, y: position.y }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          style={{ touchAction: "none" }}
-          onClick={(e) => {
-            if (isDragging.current) {
-              e.preventDefault();
-              return;
-            }
-            onMenuToggle();
-          }}
+          onClick={onMenuToggle}
           className={cn(
-            "fixed top-4 right-4 z-[100] pointer-events-auto cursor-grab active:cursor-grabbing",
-            "h-14 w-14 rounded-full flex items-center justify-center transition-colors duration-300 will-change-transform",
-            "bg-card/80 text-accent border-2 border-accent shadow-[0_0_20px_hsl(var(--accent)/0.3)] backdrop-blur-xl",
-            isMenuOpen && "bg-card text-secondary border-secondary shadow-[0_0_30px_hsl(var(--secondary)/0.4)]"
+            "fixed top-6 right-6 z-[100] pointer-events-auto",
+            "h-14 w-14 rounded-2xl flex items-center justify-center transition-all duration-300",
+            "bg-background/60 text-primary border border-primary/20 shadow-[0_0_20px_rgba(0,255,255,0.15)] backdrop-blur-xl",
+            isMenuOpen && "bg-background text-secondary border-secondary shadow-[0_0_30px_rgba(255,0,127,0.3)]"
           )}
           aria-label="Toggle Menu"
         >

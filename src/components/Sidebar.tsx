@@ -57,10 +57,10 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
     end ? location.pathname === to : location.pathname.startsWith(to);
 
   const sideClasses = cn(
-    "fixed top-0 z-40 h-[100dvh] bg-sidebar/95 backdrop-blur-[20px] border-sidebar-border transition-all duration-300 [transition-timing-function:cubic-bezier(0.33,1,0.68,1)] flex flex-col shadow-2xl will-change-transform",
-    dir === "rtl" ? "right-0 border-l" : "left-0 border-r",
-    "w-[70%] md:w-64", // Slightly wider for better readability in Arabic
-    isOpen ? "translate-x-0" : (dir === "rtl" ? "translate-x-full" : "-translate-x-full"),
+    "fixed top-0 right-0 z-40 h-[100dvh] transition-all duration-500 [transition-timing-function:cubic-bezier(0.33,1,0.68,1)] flex flex-col shadow-2xl will-change-transform",
+    "bg-card/90 backdrop-blur-[20px] border-l border-white/10",
+    "w-[80%] md:w-72",
+    isOpen ? "translate-x-0" : "translate-x-full",
   );
 
   return (
@@ -84,12 +84,11 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
             height="36"
             className="h-8 w-8 md:h-9 md:w-9 rounded-full object-contain shadow-lg shrink-0 border border-sidebar-border/20"
             loading="eager"
-            fetchPriority="high"
             decoding="async"
           />
           <div className="overflow-hidden">
-            <div className="font-black text-base md:text-lg tracking-tighter leading-none text-sidebar-foreground navy-pop">{t.appName}</div>
-            <div className="text-[8px] font-bold text-accent mt-0.5 tracking-widest uppercase truncate navy-pop">{t.tagline}</div>
+            <div className="font-black text-xl md:text-2xl tracking-tighter leading-none text-sidebar-foreground navy-pop">{t.appName}</div>
+            <div className="text-[10px] font-bold text-accent mt-1 tracking-widest uppercase truncate navy-pop">{t.tagline}</div>
           </div>
         </div>
 
@@ -122,7 +121,7 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
 
         {/* Sidebar Ad Slot - Only shows if an active ad exists */}
         <div className="px-2 mb-2">
-           <AdSpace placement="sidebar" className="py-0" />
+          <AdSpace placement="sidebar" className="py-0" />
         </div>
 
         {/* Bottom actions - Minimalist */}

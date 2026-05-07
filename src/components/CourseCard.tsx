@@ -24,82 +24,69 @@ const CourseCard = memo(forwardRef<HTMLButtonElement, CourseCardProps>(
     return (
       <m.button
         ref={ref}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: index * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        whileHover={{ 
-          y: -10, 
-          scale: 1.02,
-          transition: { duration: 0.3, ease: "easeOut" } 
-        }}
+        whileHover={{ y: -8 }}
         whileTap={{ scale: 0.98 }}
-        style={{ willChange: "transform, opacity" }}
         onClick={onClick}
         onMouseEnter={() => prefetchPage(PAGE_IMPORTS.VaultDetail)}
-        className="group relative text-start p-6 md:p-8 rounded-[2rem] bg-background border border-accent/30 shadow-[0_8px_32px_rgba(0,0,0,0.4)] backdrop-blur-xl hover:shadow-[0_20px_50px_hsl(var(--accent)/0.15)] hover:border-accent/60 transition-all duration-500 overflow-hidden flex flex-col h-full isolation-isolate"
+        className="cyber-card group relative text-start p-6 md:p-8 flex flex-col h-full border-primary/20 overflow-hidden"
       >
-        {/* Animated Background Gradient */}
+        {/* Animated Background Glow */}
         <div 
-          className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-accent via-transparent to-transparent"
+          className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-700 pointer-events-none"
+          style={{ background: `radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), ${accentColor}, transparent 70%)` }}
         />
 
-        {/* Accent Glow Point */}
-        <div 
-          className="absolute -top-10 -right-10 w-32 h-32 rounded-full blur-[60px] opacity-0 group-hover:opacity-30 transition-all duration-700 pointer-events-none"
-          style={{ background: accentColor }} 
-        />
-        
-        <div className="flex items-start justify-between gap-4 relative z-10 mb-6 pointer-events-none">
+        <div className="relative z-10 flex items-start justify-between gap-4 mb-6">
           <div className="flex-1 min-w-0">
-            <div className="h-[2px] w-12 bg-accent/30 rounded-full mb-3" />
-            <div className="text-[10px] md:text-[11px] font-black tracking-[0.2em] uppercase text-accent/80 mb-2 font-mono drop-shadow-sm">
+            <div className="h-[2px] w-12 rounded-full mb-3" style={{ backgroundColor: accentColor }} />
+            <div className="text-[10px] md:text-[11px] font-black tracking-[0.2em] uppercase opacity-60 mb-2 font-mono">
               {course?.code || "COURSE"}
             </div>
-            <h3 className="text-lg md:text-xl font-black text-foreground leading-tight group-hover:text-accent transition-colors break-words font-['Cairo'] tracking-tight">
+            <h3 className="text-xl md:text-2xl font-black text-white leading-tight group-hover:text-glow transition-all tracking-tight">
               {isAr ? (course?.nameAr || "مادة غير معرفة") : (course?.name || "Unknown Course")}
             </h3>
           </div>
           <div 
-            className="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 border border-border/20 shadow-inner group-hover:border-accent/50 group-hover:scale-110 transition-all duration-500"
-            style={{ background: `${accentColor}15`, color: accentColor }}
+            className="h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 border border-white/10 glass-surface group-hover:scale-110 transition-all duration-500 shadow-lg shadow-black/20"
+            style={{ color: accentColor }}
           >
-            {icon || <BookOpen className="h-5 w-5 md:h-6 md:w-6" />}
+            {icon || <BookOpen className="h-6 w-6" />}
           </div>
         </div>
 
-        <div className="mt-auto pt-5 border-t border-border/50 flex items-center justify-between relative z-10 pointer-events-none">
-          <div className="flex items-center gap-3">
-            <span
-              className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-black px-3 py-1 rounded-lg shadow-sm"
-              style={{ background: `${accentColor}20`, color: accentColor }}
-            >
-              <FileText className="h-3 w-3 md:h-3.5 md:w-3.5" />
-              {isAr ? "عرض المحتوى" : "View Content"}
-            </span>
-            <span className="text-[10px] md:text-xs text-muted-foreground/60 font-black uppercase tracking-[0.1em]">
-              {course?.hours || 0} {isAr ? "ساعات" : "hrs"}
-            </span>
+        <div className="mt-auto pt-6 border-t border-white/5 flex flex-col gap-4 relative z-10">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span
+                className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-black px-3 py-1.5 rounded-lg border"
+                style={{ backgroundColor: `${accentColor}10`, borderColor: `${accentColor}30`, color: accentColor }}
+              >
+                <FileText className="h-3.5 w-3.5" />
+                {isAr ? "المصادر التعليمية" : "Learning Resources"}
+              </span>
+              <span className="text-[10px] md:text-xs text-muted-foreground font-black uppercase tracking-wider">
+                {course?.hours || 0} {isAr ? "ساعات" : "hrs"}
+              </span>
+            </div>
+            
+            <div className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-white/40 group-hover:bg-primary group-hover:text-white transition-all duration-500">
+              <ChevronRight className={cn("h-5 w-5", dir === "rtl" && "rotate-180")} />
+            </div>
           </div>
           
           {course?.instructors && course.instructors.length > 0 && (
-            <div className="flex flex-wrap gap-1 mt-2">
-              <span className="text-[9px] font-bold text-muted-foreground/40">
+            <div className="flex flex-wrap gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
+              <span className="text-[9px] font-bold text-muted-foreground">
                 {isAr ? "المدرسين:" : "Instructors:"}
               </span>
-              <span className="text-[9px] font-black text-accent/70">
+              <span className="text-[9px] font-black text-white/80">
                 {course.instructors.join(" • ")}
               </span>
             </div>
           )}
-
-          <div className="w-8 h-8 rounded-full bg-foreground/5 flex items-center justify-center group-hover:bg-accent group-hover:text-accent-foreground transition-all duration-500">
-            <ChevronRight
-              className={cn(
-                "h-4 w-4 transition-all",
-                dir === "rtl" ? "rotate-180" : ""
-              )}
-            />
-          </div>
         </div>
       </m.button>
     );

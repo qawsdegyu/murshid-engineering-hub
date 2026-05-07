@@ -26,57 +26,63 @@ const DoctorCard = memo(function DoctorCard({ faculty: f, index: i, lang, isExpa
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-      whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      whileHover={{ y: -5 }}
       className={cn(
-        "group relative overflow-hidden bg-card/40 border border-border/60 backdrop-blur-2xl rounded-2xl transition-all duration-500 h-fit shadow-md hover:shadow-2xl cursor-pointer",
-        isExpanded ? "ring-2 ring-accent/30 shadow-2xl" : "hover:border-accent/30 hover:bg-card/60"
+        "cyber-card group cursor-pointer border-primary/20 transition-all duration-500",
+        isExpanded ? "border-primary shadow-[0_0_30px_rgba(0,255,255,0.2)]" : "hover:border-primary/50"
       )}
       onClick={() => onToggle(f.id)}
     >
-      <div className="p-6">
-        <div className="flex items-center gap-5">
-          <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 border border-accent/20 flex items-center justify-center text-accent font-black text-3xl shrink-0 shadow-lg group-hover:scale-105 transition-transform">
+      <div className="p-6 relative overflow-hidden">
+        {/* Decorative background glow */}
+        <div className="absolute -top-10 -right-10 w-24 h-24 bg-primary/10 rounded-full blur-2xl group-hover:bg-primary/20 transition-all" />
+
+        <div className="flex items-center gap-5 relative z-10">
+          <div className="h-16 w-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black text-3xl shrink-0 shadow-[inset_0_0_15px_rgba(0,255,255,0.1)] group-hover:scale-105 group-hover:shadow-[0_0_20px_rgba(0,255,255,0.3)] transition-all">
             {initials || "د"}
           </div>
+          
           <div className="min-w-0 flex-1">
-            <h3 className="font-black text-xl text-foreground group-hover:text-accent transition-colors leading-tight">
+            <h3 className="font-black text-xl text-white group-hover:text-primary transition-colors leading-tight text-glow">
               {f.name.startsWith("د.") ? f.name : `د. ${f.name}`}
             </h3>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+            
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2">
               {f.rank && (
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-accent/10 text-accent uppercase tracking-wider">
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-white/5 text-primary/80 border border-white/5 uppercase tracking-wider">
                   {f.rank}
                 </span>
               )}
+              
               {f.buildingId && (
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     navigate(`/campus-map?id=${f.buildingId}`);
                   }}
-                  className="flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all uppercase tracking-wider border border-primary/20 navy-pop"
+                  className="flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-md bg-primary text-white hover:bg-primary/80 transition-all uppercase tracking-wider shadow-lg shadow-primary/20"
                 >
                   <MapPin className="h-3 w-3" />
                   {lang === "ar" ? `مبنى ${f.buildingId}` : `Bldg ${f.buildingId}`}
                 </button>
               )}
-              <div className="flex items-center gap-1.5">
-                <GraduationCap className="h-4 w-4 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground font-bold">
-                  {f.department}
-                </p>
-              </div>
             </div>
           </div>
-          <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center text-accent transition-all group-hover:bg-accent group-hover:text-white group-hover:shadow-lg group-hover:shadow-accent/20">
-             <ExternalLink className="w-4 h-4" />
+
+          <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/40 transition-all group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(0,255,255,0.4)]">
+             <ExternalLink className="w-5 h-5" />
           </div>
         </div>
+
+        <div className="mt-4 pt-4 border-t border-white/5 flex items-center gap-3 relative z-10">
+          <GraduationCap className="h-4 w-4 text-primary/60" />
+          <p className="text-sm text-muted-foreground font-bold truncate">
+            {f.department}
+          </p>
+        </div>
       </div>
-      <div className="absolute top-0 -inset-full h-full w-1/2 z-5 block transform -skew-x-12 bg-gradient-to-r from-transparent to-white/10 opacity-0 group-hover:opacity-40 group-hover:animate-shine pointer-events-none" />
     </motion.article>
   );
 });

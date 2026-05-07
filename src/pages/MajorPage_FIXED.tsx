@@ -1,6 +1,6 @@
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { m, AnimatePresence, type Variants } from "framer-motion";
 import {
   ArrowLeft, Download, Briefcase, DollarSign, BookOpen,
   GraduationCap, Sparkles, ChevronRight,
@@ -86,198 +86,175 @@ export default function MajorPage() {
   }
 
   return (
-    <motion.div
+    <m.div
       dir={dir}
       initial="hidden"
       animate="visible"
       variants={pageVariants}
       className="min-h-screen bg-background text-foreground overflow-x-hidden pb-28"
-      style={{ willChange: "transform, opacity", fontFamily: "'Cairo', 'Tajawal', 'Inter', sans-serif" }}
+      style={{ 
+        willChange: "transform, opacity", 
+        fontFamily: "'Cairo', 'Tajawal', 'Inter', sans-serif",
+        // Custom scrollbar based on major accent
+        "--major-accent": major.accentColor 
+      } as any}
     >
-      {/* ── Global ambient glows ── */}
+      {/* ── Immersive Ambient Background ── */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div 
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-[160px] opacity-[0.12] hidden md:block"
-          style={{ background: major.accentColor }}
+          className="absolute -top-[10%] left-1/2 -translate-x-1/2 w-[120%] h-[60%] rounded-full blur-[180px] opacity-[0.15] transition-all duration-1000"
+          style={{ background: `radial-gradient(circle, ${major.accentColor} 0%, transparent 70%)` }}
         />
-        <div className="absolute bottom-0 right-0 w-[600px] h-[600px] rounded-full blur-[180px] opacity-[0.06] bg-blue-500 hidden md:block" />
-        <div className="absolute top-1/2 left-0 w-[400px] h-[400px] rounded-full blur-[160px] opacity-[0.05] bg-emerald-400 hidden md:block" />
+        <div className="absolute bottom-0 right-0 w-[600px] h-[600px] rounded-full blur-[200px] opacity-[0.08] bg-blue-500/20" />
       </div>
 
-      {/* ── Hero ── */}
-      <div className="relative z-10 h-[320px] md:h-[560px] overflow-hidden">
-        <img
+      {/* ── Cinematic Hero ── */}
+      <div className="relative z-10 h-[400px] md:h-[650px] overflow-hidden">
+        <m.img
+          initial={{ scale: 1.1 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1.5, ease: "easeOut" }}
           src={major?.imageUrl}
           alt={isAr ? major?.nameAr : major?.name}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/20 dark:from-black dark:via-black/80 dark:to-transparent" />
+        
+        {/* Layered Overlays for Depth */}
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+        <div className="absolute inset-0 bg-black/20 backdrop-brightness-75" />
         <div
-          className={cn("absolute inset-0 bg-gradient-to-br opacity-25 mix-blend-overlay", major.color)}
+          className={cn("absolute inset-0 bg-gradient-to-br opacity-30 mix-blend-overlay", major.color)}
         />
         
-        {/* Back button */}
-        <motion.button
-          initial={{ opacity: 0, x: dir === "rtl" ? 16 : -16 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4 }}
-          onClick={() => navigate(-1)}
-          className="absolute top-6 ltr:left-6 rtl:right-6 z-20 flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-xl text-white font-bold hover:bg-white/20 transition-all active:scale-95 shadow-xl"
-        >
-          <ArrowLeft className={cn("h-4 w-4", dir === "rtl" ? "rotate-180" : "")} />
-          {isAr ? "العودة" : "Back"}
-        </motion.button>
+        {/* Navigation & Branding */}
+        <div className="absolute top-0 left-0 right-0 p-6 md:p-10 flex items-center justify-between z-20">
+          <m.button
+            whileHover={{ x: dir === "rtl" ? 5 : -5 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-2xl text-white font-black hover:bg-white/10 transition-all shadow-2xl"
+          >
+            <ArrowLeft className={cn("h-5 w-5", dir === "rtl" ? "rotate-180" : "")} />
+            <span className="hidden sm:inline">{isAr ? "العودة للتخصصات" : "Back to Majors"}</span>
+          </m.button>
 
-        {/* Hero content */}
-        <div className="absolute bottom-0 left-0 right-0 px-5 md:px-12 pb-6 md:pb-10">
-          <div className="max-w-5xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-xl mb-3 md:mb-5">
-              <Sparkles className="h-3 w-3 md:h-3.5 md:w-3.5" style={{ color: major.accentColor }} />
-              <span className="text-[9px] md:text-[11px] font-black tracking-[0.2em] uppercase text-white/70">
-                {isAr ? "جامعة البلقاء التطبيقية" : "Al-Balqa' Applied University"}
-              </span>
-            </div>
-            <h1 className="text-3xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-2 md:mb-4 text-white">
-              {isAr ? major.nameAr : major.name}
-            </h1>
-            <p className="text-white/80 text-sm md:text-xl font-medium max-w-2xl leading-relaxed">
-              {isAr ? major.descriptionAr : major.description}
-            </p>
+          <div className="flex items-center gap-4 px-5 py-2.5 rounded-2xl bg-black/40 backdrop-blur-2xl border border-white/10">
+            <div className="h-2 w-2 rounded-full animate-pulse" style={{ backgroundColor: major.accentColor }} />
+            <span className="text-[10px] md:text-xs font-black tracking-[0.3em] uppercase text-white/80">
+              {isAr ? "جامعة البلقاء التطبيقية" : "AL-BALQA' APPLIED UNIVERSITY"}
+            </span>
+          </div>
+        </div>
+
+        {/* Hero Text */}
+        <div className="absolute bottom-0 left-0 right-0 px-6 md:px-16 pb-12 md:pb-20">
+          <div className="max-w-6xl mx-auto">
+            <m.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <div className="flex items-center gap-4 mb-6">
+                <div className="h-[3px] w-16 rounded-full" style={{ backgroundColor: major.accentColor }} />
+                <span className="text-xs md:text-sm font-black uppercase tracking-[0.4em] text-white/60">
+                  {isAr ? "كلية الهندسة التكنولوجية" : "Faculty of Engineering Tech"}
+                </span>
+              </div>
+              
+              <h1 className="text-4xl md:text-6xl lg:text-8xl font-black tracking-tighter leading-[0.9] mb-6 text-white drop-shadow-2xl">
+                {isAr ? major.nameAr : major.name}
+              </h1>
+              
+              <p className="text-white/80 text-base md:text-2xl font-medium max-w-3xl leading-relaxed text-balance">
+                {isAr ? major.descriptionAr : major.description}
+              </p>
+            </m.div>
           </div>
         </div>
       </div>
 
-      {/* ── Content ── */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 md:px-8 mt-12 space-y-12">
+      {/* ── Themed Content Area ── */}
+      <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-12 mt-16 space-y-20">
         
-        {/* ── About ── */}
-        <motion.section variants={fadeUp}>
+        {/* ── Detailed Overview ── */}
+        <m.section variants={fadeUp} className="relative">
           <SectionLabel
-            icon={<BookOpen className="h-4 w-4" />}
-            label={isAr ? "عن التخصص" : "About the Major"}
+            icon={<BookOpen className="h-5 w-5" />}
+            label={isAr ? "نظرة عامة على التخصص" : "Specialization Overview"}
             color={major.accentColor}
           />
-          <div className="mt-3 md:mt-4 p-5 md:p-9 rounded-2xl md:rounded-3xl bg-card border border-border backdrop-blur-2xl shadow-sm">
-            <p className="text-muted-foreground text-sm md:text-lg leading-[1.8] md:leading-[2.1] font-medium">
+          <div className="mt-6 p-8 md:p-12 rounded-[2.5rem] bg-white/5 border border-white/10 backdrop-blur-3xl shadow-2xl relative overflow-hidden group">
+            <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full blur-[100px] opacity-10 group-hover:opacity-20 transition-opacity" style={{ background: major.accentColor }} />
+            <p className="text-white/70 text-base md:text-xl leading-[1.8] md:leading-[2.2] font-medium text-balance relative z-10">
               {isAr ? major.longDescriptionAr : major.longDescription}
             </p>
           </div>
-        </motion.section>
+        </m.section>
 
-        {/* ── Market & Salary ── */}
-        <motion.section variants={fadeUp}>
-          <SectionLabel
-            icon={<DollarSign className="h-4 w-4" />}
-            label={isAr ? "السوق والرواتب" : "Market & Salary"}
-            color={major.accentColor}
-          />
-          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Price card */}
-            <div className="relative overflow-hidden p-7 rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] backdrop-blur-2xl shadow-sm dark:shadow-none isolation-isolate">
-              <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full blur-2xl opacity-30 pointer-events-none" style={{ background: major.accentColor }} />
-              <div className="relative">
-                <div className="inline-flex items-center justify-center w-11 h-11 rounded-2xl mb-4" style={{ background: `${major.accentColor}20`, color: major.accentColor }}>
-                  <DollarSign className="h-5 w-5" />
-                </div>
-                <div className="text-[10px] font-black uppercase tracking-[0.22em] text-muted-foreground mb-4">
-                  {isAr ? "سعر الساعة المعتمدة" : "Credit Hour Price"}
-                </div>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      <span className="text-xs font-bold text-slate-400">{isAr ? "التنافسي" : "Competitive"}</span>
-                    </div>
-                    <div className="px-3 py-1 rounded-lg bg-emerald-400/10 border border-emerald-400/20">
-                      <span className="text-lg font-black text-emerald-400 tabular-nums">{major.hourPriceCompetitive}</span>
-                      <span className="text-[10px] font-bold text-emerald-400/70 ltr:ml-1 rtl:mr-1">{isAr ? "د.أ" : "JOD"}</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                      <span className="text-xs font-bold text-slate-400">{isAr ? "الموازي" : "Parallel"}</span>
-                    </div>
-                    <div className="px-3 py-1 rounded-lg bg-amber-400/10 border border-amber-400/20">
-                      <span className="text-lg font-black text-amber-400 tabular-nums">{major.hourPriceParallel}</span>
-                      <span className="text-[10px] font-bold text-amber-400/70 ltr:ml-1 rtl:mr-1">{isAr ? "د.أ" : "JOD"}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Salary card */}
-            <div className="relative overflow-hidden p-7 rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] backdrop-blur-2xl shadow-sm dark:shadow-none isolation-isolate">
-              <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full blur-2xl opacity-20 bg-emerald-400 pointer-events-none" />
-              <div className="relative">
-                <div className="inline-flex items-center justify-center w-11 h-11 rounded-2xl mb-4 bg-emerald-400/15 text-emerald-400">
-                  <Briefcase className="h-5 w-5" />
-                </div>
-                <div className="text-[10px] font-black uppercase tracking-[0.22em] text-muted-foreground mb-2">
-                  {isAr ? "الراتب المتوقع" : "Expected Salary"}
-                </div>
-                <div className="text-xl font-black text-foreground leading-snug">{isAr ? major.expectedSalaryAr : major.expectedSalary}</div>
-              </div>
+        {/* ── Dynamic Year & Semester Curriculum ── */}
+        <m.section variants={fadeUp} className="relative">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-10">
+            <SectionLabel
+              icon={<BookMarked className="h-5 w-5" />}
+              label={isAr ? "الخطة الدراسية والمواد" : "Curriculum & Courses"}
+              color={major.accentColor}
+            />
+            
+            <div className="flex flex-wrap gap-2 p-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl">
+              {curriculum.map((yr) => (
+                <button
+                  key={yr.year}
+                  onClick={() => handleYearChange(yr.year)}
+                  className={cn(
+                    "px-6 py-3 rounded-xl text-xs md:text-sm font-black transition-all relative overflow-hidden group",
+                    activeYear === yr.year
+                      ? "text-white shadow-xl"
+                      : "text-white/40 hover:text-white/80"
+                  )}
+                  style={activeYear === yr.year ? { backgroundColor: major.accentColor } : {}}
+                >
+                  {isAr ? `السنة ${yr.year}` : `Year ${yr.year}`}
+                  {activeYear === yr.year && (
+                    <m.div layoutId="activeYear" className="absolute inset-0 bg-white/20 mix-blend-overlay" />
+                  )}
+                </button>
+              ))}
             </div>
           </div>
-        </motion.section>
 
-        {/* ── Curriculum ── */}
-        <motion.section variants={fadeUp}>
-          <SectionLabel
-            icon={<BookMarked className="h-4 w-4" />}
-            label={isAr ? "الخطة الدراسية" : "Curriculum Plan"}
-            color={major.accentColor}
-          />
-          
           {curriculum.length > 0 ? (
-            <div className="mt-6">
-              {/* Year Selector */}
-              <div className="flex flex-wrap gap-2 mb-6 p-1.5 rounded-2xl bg-slate-100/50 dark:bg-white/[0.04] border border-slate-200/50 dark:border-white/[0.08]">
-                {curriculum.map((yr) => (
-                  <button
-                    key={yr.year}
-                    onClick={() => handleYearChange(yr.year)}
-                    className={cn(
-                      "px-6 py-2.5 rounded-xl text-sm font-black transition-all",
-                      activeYear === yr.year
-                        ? "bg-white dark:bg-white/10 text-foreground shadow-lg"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {isAr ? `السنة ${yr.year}` : `Year ${yr.year}`}
-                  </button>
-                ))}
-              </div>
-
-              {/* Semester Selector */}
-              <div className="flex gap-3 mb-8">
+            <div className="space-y-10">
+              {/* Specialized Semester Selector */}
+              <div className="flex gap-4">
                 {[1, 2].map((sem) => (
                   <button
                     key={sem}
                     onClick={() => setActiveSemester(sem as 1 | 2)}
                     className={cn(
-                      "flex-1 py-4 rounded-2xl border-2 font-black transition-all",
+                      "flex-1 py-6 rounded-3xl border-2 font-black text-lg transition-all duration-500 relative overflow-hidden group shadow-lg",
                       activeSemester === sem
-                        ? "bg-foreground text-background border-foreground"
-                        : "border-border text-muted-foreground hover:border-muted-foreground/30"
+                        ? "border-transparent text-white"
+                        : "border-white/10 text-white/30 hover:border-white/30"
                     )}
+                    style={activeSemester === sem ? { backgroundColor: major.accentColor } : {}}
                   >
-                    {isAr ? `الفصل ${sem}` : `Semester ${sem}`}
+                    <span className="relative z-10">{isAr ? `الفصل الدراسي ${sem === 1 ? 'الأول' : 'الثاني'}` : `Semester ${sem}`}</span>
+                    {activeSemester === sem && (
+                      <m.div layoutId="activeSem" className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent" />
+                    )}
                   </button>
                 ))}
               </div>
 
-              {/* Courses Grid */}
+              {/* Course Grid with Themed Cards */}
               <AnimatePresence mode="wait">
-                <motion.div
+                <m.div
                   key={`${activeYear}-${activeSemester}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.5, ease: "circOut" }}
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
                 >
                   {activeCourses.map((course, idx) => (
                       <CourseCard
@@ -288,62 +265,92 @@ export default function MajorPage() {
                         onClick={() => navigate(`/materials/${course.id}`)}
                       />
                     ))}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
           ) : (
-            <div className="py-20 flex flex-col items-center justify-center text-center px-6 bg-slate-100 dark:bg-white/[0.02] rounded-3xl border border-dashed border-border">
-              <Clock className="h-12 w-12 text-muted-foreground/30 mb-4" />
-              <p className="text-muted-foreground font-medium">
-                {isAr ? "سيتم إضافة الخطة الدراسية قريباً" : "Curriculum plan will be added soon."}
+            <div className="py-24 flex flex-col items-center justify-center text-center px-8 bg-white/5 rounded-[3rem] border-2 border-dashed border-white/10 backdrop-blur-2xl">
+              <Clock className="h-16 w-16 text-white/20 mb-6 animate-pulse" />
+              <p className="text-white/40 text-xl font-black">
+                {isAr ? "قيد التجهيز: سيتم إضافة الخطة الدراسية قريباً" : "Under Construction: Curriculum coming soon."}
               </p>
             </div>
           )}
-        </motion.section>
+        </m.section>
 
-        {/* ── Download CTA ── */}
-        <motion.section variants={fadeUp}>
-          <SectionLabel
-            icon={<Download className="h-4 w-4" />}
-            label={isAr ? "الخطة الرسمية" : "Official PDF"}
-            color={major.accentColor}
-          />
-          <div className="mt-4">
-            {major.studyPlanUrl ? (
-              <a
-                href={major.studyPlanUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative flex items-center justify-between p-6 md:p-10 rounded-[2.5rem] bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-900 border border-white/10 shadow-2xl overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99]"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out pointer-events-none" />
-                <div className="flex items-center gap-5 relative z-10">
-                  <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center shrink-0 shadow-inner">
-                    <Download className="h-6 w-6 text-white" strokeWidth={2.5} />
-                  </div>
-                  <div className="text-start">
-                    <div className="text-xs font-black text-white/70 tracking-[0.18em] uppercase mb-1">
-                      {isAr ? "تحميل مباشر — PDF رسمي" : "Direct Download — Official PDF"}
-                    </div>
-                    <div className="text-xl md:text-2xl font-black text-white">
-                      {isAr ? "تحميل الخطة الدراسية" : "Download Study Plan"}
-                    </div>
-                  </div>
+        {/* ── Career & Market Insights ── */}
+        <m.section variants={fadeUp} className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="cyber-card p-10 relative group overflow-hidden border-white/10">
+            <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full blur-[80px] opacity-20 group-hover:opacity-40 transition-opacity" style={{ background: major.accentColor }} />
+            <SectionLabel
+              icon={<Briefcase className="h-5 w-5" />}
+              label={isAr ? "مجالات العمل" : "Career Pathways"}
+              color={major.accentColor}
+            />
+            <div className="mt-6 flex flex-wrap gap-3">
+              {major.careerFieldsAr.map((field, idx) => (
+                <span key={idx} className="px-5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/80 font-bold text-sm hover:bg-white/10 transition-all">
+                  {field}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="cyber-card p-10 relative group overflow-hidden border-white/10">
+            <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full blur-[80px] opacity-20 group-hover:opacity-40 transition-opacity bg-emerald-500/30" />
+            <SectionLabel
+              icon={<DollarSign className="h-5 w-5" />}
+              label={isAr ? "الرواتب والسوق" : "Market & Salary"}
+              color="#10b981"
+            />
+            <div className="mt-8 space-y-6">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-white/40 block mb-2">{isAr ? "الراتب المتوقع" : "EXPECTED SALARY"}</span>
+                <div className="text-2xl md:text-3xl font-black text-white text-glow">{isAr ? major.expectedSalaryAr : major.expectedSalary}</div>
+              </div>
+              <div className="pt-6 border-t border-white/5 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-white/40 block mb-1">{isAr ? "سعر الساعة (تنافسي)" : "CREDIT HOUR (COMP.)"}</span>
+                  <div className="text-xl font-black text-primary">{major.hourPriceCompetitive} JOD</div>
                 </div>
-                <ChevronRight className="h-6 w-6 text-white/40 group-hover:text-white/80 group-hover:translate-x-1 transition-all" />
-              </a>
-            ) : (
-              <div className="flex items-center gap-5 px-8 py-6 rounded-full bg-white dark:bg-white/[0.03] border border-dashed border-slate-200 dark:border-white/[0.10] shadow-sm dark:shadow-none">
-                <Download className="h-8 w-8 text-slate-400 dark:text-slate-600 shrink-0" />
-                <div className="text-muted-foreground font-medium text-sm md:text-base">
-                  {isAr ? "الخطة الدراسية غير متاحة حالياً" : "Official study plan is currently unavailable for this major."}
+                <div className="text-right">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-white/40 block mb-1">{isAr ? "سعر الساعة (موازي)" : "CREDIT HOUR (PARAL.)"}</span>
+                  <div className="text-xl font-black text-secondary">{major.hourPriceParallel} JOD</div>
                 </div>
               </div>
-            )}
+            </div>
           </div>
-        </motion.section>
+        </m.section>
+
+        {/* ── Official Study Plan Download ── */}
+        <m.section variants={fadeUp}>
+           <m.a
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              href={major.studyPlanUrl || "#"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                "group relative flex flex-col md:flex-row items-center justify-between p-10 md:p-14 rounded-[3rem] border border-white/10 overflow-hidden shadow-2xl transition-all",
+                !major.studyPlanUrl && "opacity-50 cursor-not-allowed grayscale"
+              )}
+              style={{ background: `linear-gradient(135deg, ${major.accentColor}20 0%, transparent 100%)` }}
+            >
+              <div className="absolute inset-0 bg-white/5 backdrop-blur-3xl" />
+              <div className="flex items-center gap-8 relative z-10">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center shrink-0 shadow-2xl transition-transform group-hover:scale-110" style={{ backgroundColor: major.accentColor }}>
+                  <Download className="h-8 w-8 text-white" strokeWidth={3} />
+                </div>
+                <div className="text-center md:text-start">
+                  <h3 className="text-2xl md:text-4xl font-black text-white mb-2">{isAr ? "تحميل الخطة الدراسية الرسمية" : "Download Official Study Plan"}</h3>
+                  <p className="text-white/60 font-bold">{isAr ? "تحميل نسخة PDF المعتمدة من الجامعة" : "Get the official University-approved PDF curriculum"}</p>
+                </div>
+              </div>
+              <ChevronRight className="h-10 w-10 text-white/20 group-hover:text-white/80 group-hover:translate-x-3 transition-all hidden md:block" />
+            </m.a>
+        </m.section>
 
       </div>
-    </motion.div>
+    </m.div>
   );
 }

@@ -10,7 +10,7 @@ import {
 } from "@/data/recreation";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Edit, Trash2, Plus, X, Save, ImagePlus } from "lucide-react";
 import FileUpload from "@/components/FileUpload";
 import { toast } from "sonner";

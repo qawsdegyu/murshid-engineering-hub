@@ -23,7 +23,7 @@ export const PAGE_IMPORTS = {
   RecreationCategory: () => import("../pages/RecreationCategory"),
   RecreationDetail: () => import("../pages/RecreationDetail"),
   AnnouncementDetail: () => import("../pages/AnnouncementDetail"),
-  BuildingsPage: () => import("../pages/BuildingsPage_Final"),
+  BuildingsPage: () => import("../pages/BuildingsPage"),
   UniversityLaws: () => import("../pages/UniversityLaws"),
   NotFound: () => import("../pages/NotFound"),
 };

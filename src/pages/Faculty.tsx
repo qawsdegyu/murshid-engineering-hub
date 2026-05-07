@@ -1,4 +1,4 @@
-import { useMemo, useState, memo, useCallback, useDeferredValue, useEffect } from "react";
+import React, { useMemo, useState, memo, useCallback, useDeferredValue, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Users, Search, GraduationCap, X } from "lucide-react";
 import { toast } from "sonner";

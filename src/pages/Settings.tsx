@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Settings as SettingsIcon, Palette, Languages, Sun, Moon, Check } from "lucide-react";
 import { Label } from "@/components/ui/label";

@@ -28,22 +28,25 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return (localStorage.getItem(THEME_KEY) as Theme) || "dark";
   });
 
-  const dir = lang === "ar" ? "rtl" : "ltr";
+  // Global RTL Enforcement
+  const dir = "rtl";
 
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute("dir", dir);
+    root.setAttribute("dir", "rtl");
     root.setAttribute("lang", lang);
-    root.style.colorScheme = theme === "dark" ? "dark" : "light";
     localStorage.setItem(LANG_KEY, lang);
-  }, [lang, dir, theme]);
+  }, [lang]);
 
   useEffect(() => {
     const root = document.documentElement;
-    // Remove all possible theme classes
-    root.classList.remove("light", "dark", "pink");
-    // Add the current theme class and attribute
-    root.classList.add(theme);
+    // Always keep 'dark' class for tailwind dark: variants if desired, 
+    // but the actual colors come from [data-theme]
+    if (theme === "light") {
+      root.classList.remove("dark");
+    } else {
+      root.classList.add("dark");
+    }
     root.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);

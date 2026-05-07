@@ -215,7 +215,7 @@ export default function Vault() {
                 {activeTab === "all" && (
                   <div className="flex items-center gap-4">
                     <div className="h-10 w-2 rounded-full bg-primary shadow-elegant" />
-                    <h2 className="text-2xl md:text-3xl font-black text-foreground font-['Cairo']">
+                    <h2 className="text-section-title font-black text-foreground font-['Tajawal'] break-words">
                       {group.categoryName}
                     </h2>
                   </div>

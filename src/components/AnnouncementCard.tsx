@@ -21,45 +21,45 @@ const AnnouncementCard = memo(({ id, data }: AnnouncementCardProps) => {
   const desc = lang === "ar" ? (ann.short_description_ar || ann.shortDescriptionAr) : (ann.short_description || ann.shortDescription);
   const badge = lang === "ar" ? (ann.badge_ar || ann.badgeAr) : ann.badge;
   const ctaLabel = lang === "ar" ? "اعرف المزيد" : "Learn More";
-    const imageUrl = ann.image_url || ann.imageUrl;
-    const targetId = ann.id;
+  const imageUrl = ann.image_url || ann.imageUrl;
+  const targetId = ann.id;
 
-    const getOptimizedUrl = (url: string) => {
-      if (!url) return url;
-      // If it's an Unsplash image, optimize it
-      if (url.includes("unsplash.com")) {
-        // Remove existing width/format params if any and add our own
-        const baseUrl = url.split('?')[0];
-        return `${baseUrl}?auto=format,compress&q=75&w=800&fit=crop`;
-      }
-      return url;
-    };
+  const getOptimizedUrl = (url: string) => {
+    if (!url) return url;
+    // If it's an Unsplash image, optimize it
+    if (url.includes("unsplash.com")) {
+      // Remove existing width/format params if any and add our own
+      const baseUrl = url.split('?')[0];
+      return `${baseUrl}?auto=format,compress&q=75&w=800&fit=crop`;
+    }
+    return url;
+  };
 
-    const optimizedImageUrl = getOptimizedUrl(imageUrl);
+  const optimizedImageUrl = getOptimizedUrl(imageUrl);
 
-    return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        whileHover={{ y: -8, transition: { duration: 0.2 } }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="h-full group"
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      whileHover={{ y: -8, transition: { duration: 0.2 } }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      className="h-full group"
+    >
+      <Link
+        to={`/announcement/${targetId}`}
+        aria-label={title}
+        className="relative flex flex-col md:flex-row h-full overflow-hidden rounded-3xl bg-card border border-border backdrop-blur-2xl hover:border-accent shadow-[0_8px_32px_rgba(0,0,0,0.1)] hover:shadow-[0_0_40px_hsl(var(--accent)/0.15)] transition-all duration-500 min-h-[160px] will-change-transform"
       >
-        <Link
-          to={`/announcement/${targetId}`}
-          aria-label={title}
-          className="relative flex flex-col md:flex-row h-full overflow-hidden rounded-3xl bg-card border border-border backdrop-blur-2xl hover:border-accent shadow-[0_8px_32px_rgba(0,0,0,0.1)] hover:shadow-[0_0_40px_hsl(var(--accent)/0.15)] transition-all duration-500 min-h-[160px] will-change-transform"
-        >
-          {/* Featured Image */}
-          <div className="relative w-full md:w-[280px] lg:w-[320px] h-48 md:h-auto overflow-hidden shrink-0">
-            {optimizedImageUrl ? (
-              <img
-                src={optimizedImageUrl}
-                alt={title}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
-              />
+        {/* Featured Image */}
+        <div className="relative w-full md:w-[280px] lg:w-[320px] h-48 md:h-auto overflow-hidden shrink-0">
+          {optimizedImageUrl ? (
+            <img
+              src={optimizedImageUrl}
+              alt={title}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+            />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-surface to-background grid place-items-center">
               <Megaphone className="h-12 w-12 text-accent/10" />

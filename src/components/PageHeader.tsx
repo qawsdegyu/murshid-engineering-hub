@@ -8,6 +8,7 @@ interface PageHeaderProps {
   icon?: ReactNode;
   actions?: ReactNode;
   className?: string;
+  compact?: boolean;
 }
 
 const PageHeader = memo(({ title, subtitle, icon, actions, className }: PageHeaderProps) => {
@@ -17,12 +18,18 @@ const PageHeader = memo(({ title, subtitle, icon, actions, className }: PageHead
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
       style={{ willChange: "transform, opacity" }}
-      className={cn("relative flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-4 mb-3 md:mb-4 pb-2 md:pb-3 border-b border-border/60", className)}
+      className={cn(
+        "relative flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-4 mb-10 md:mb-16 pb-6 md:pb-8 border-b border-border/60",
+        className
+      )}
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between w-full gap-4">
         <div className="flex items-start gap-4 md:gap-6">
           {icon && (
-            <div className="h-10 w-10 md:h-14 md:w-14 rounded-2xl bg-surface border border-border/50 grid place-items-center shadow-elegant shrink-0 ring-4 ring-accent/5">
+            <div className={cn(
+              "rounded-2xl bg-surface border border-border/50 grid place-items-center shadow-elegant shrink-0 ring-4 ring-accent/5",
+              "h-10 w-10 md:h-14 md:w-14"
+            )}>
               <div className="text-accent scale-[0.7] md:scale-100">{icon}</div>
             </div>
           )}

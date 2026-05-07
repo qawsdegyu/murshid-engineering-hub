@@ -69,6 +69,12 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      fontSize: {
+        'hero': ['clamp(2.2rem, 6vw, 4.5rem)', { lineHeight: '1.1', letterSpacing: '-0.02em' }],
+        'section-title': ['clamp(1.5rem, 4vw, 2.5rem)', { lineHeight: '1.2', letterSpacing: '-0.01em' }],
+        'card-title': ['clamp(1.05rem, 2.2vw, 1.45rem)', { lineHeight: '1.3' }],
+        'body-text': ['clamp(0.85rem, 1.5vw, 1rem)', { lineHeight: '1.5' }],
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 4px)",

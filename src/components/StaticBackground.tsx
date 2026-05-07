@@ -4,7 +4,7 @@ const StaticBackground = memo(() => {
   return (
     <div className="pointer-events-none fixed inset-0 overflow-hidden -z-10 bg-background gpu-accelerated" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', perspective: 1000, WebkitPerspective: 1000 }}>
       {/* ── Ultra-Performance Static Background System ── */}
-      
+
       {/* Dynamic Gradient - Theme Aware */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--accent)/0.05)_0%,transparent_70%)]" />
 
