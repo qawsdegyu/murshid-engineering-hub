@@ -88,7 +88,7 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
           
           <div className="relative h-14 w-32 md:h-16 md:w-40 rounded-2xl bg-white/5 border border-white/10 shadow-xl flex items-center justify-center p-3 backdrop-blur-md">
             <img
-              src="/rs.png"
+              src="/rs.png?v=2"
               alt="Murshid Logo"
               className="w-full h-full object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.15)]"
               loading="eager"

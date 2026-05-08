@@ -36,7 +36,7 @@ const FoundingTeamAnnouncement = () => {
             {/* Team Image Section - Vertical on mobile, Horizontal on desktop */}
             <div className="w-full md:w-[42%] h-56 sm:h-64 md:h-auto relative overflow-hidden shrink-0">
               <img 
-                src="/rs.png.png" 
+                src="/rs.png?v=2" 
                 alt="The Founding Team" 
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
               />
