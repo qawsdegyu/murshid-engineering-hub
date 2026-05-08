@@ -174,7 +174,7 @@ export default function UniversityLaws() {
                 className="space-y-6"
               >
                 <div className="flex items-center gap-4 mb-2">
-                  <div className="h-8 w-1.5 rounded-full bg-accent shadow-[0_0_15px_rgba(var(--accent),0.5)]" />
+                  <div className="h-8 w-1.5 rounded-full bg-accent shadow-[0_0_15px_hsl(var(--accent)/0.5)]" />
                   <h2 className="text-xl md:text-2xl font-black text-foreground font-['Cairo']">
                     {section.title}
                   </h2>

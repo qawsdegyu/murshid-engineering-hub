@@ -314,15 +314,16 @@ export default function AdminDashboard() {
         subtitle={ar ? "إدارة كاملة لكل تفاصيل التطبيق دون الحاجة لتعديل الكود البرمجي." : "Complete management of the app content without touching the code."}
         icon={<ShieldAlert className="w-8 h-8 md:w-12 md:h-12 text-primary" />}
         className="mb-8"
-      >
-        <button 
-          onClick={() => navigate("/")}
-          className="mt-4 flex items-center gap-2 px-4 py-2 rounded-xl bg-surface border border-border/50 text-foreground hover:bg-accent/10 transition-all font-bold text-sm"
-        >
-          <LayoutDashboard className="w-4 h-4" />
-          {ar ? "العودة للرئيسية" : "Back to Hub"}
-        </button>
-      </PageHeader>
+        actions={
+          <button 
+            onClick={() => navigate("/")}
+            className="mt-4 flex items-center gap-2 px-4 py-2 rounded-xl bg-surface border border-border/50 text-foreground hover:bg-accent/10 transition-all font-bold text-sm"
+          >
+            <LayoutDashboard className="w-4 h-4" />
+            {ar ? "العودة للرئيسية" : "Back to Hub"}
+          </button>
+        }
+      />
 
       <div className="bg-surface/50 border border-border/50 rounded-3xl p-4 md:p-8 backdrop-blur-xl shadow-sm">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex flex-col md:flex-row gap-6">

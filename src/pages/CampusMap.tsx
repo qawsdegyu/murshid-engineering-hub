@@ -135,7 +135,7 @@ export default function CampusMap() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={ar ? "ابحث عن قاعة أو مبنى..." : "Search room or building..."}
-                className="w-full ltr:pl-11 rtl:pr-11 py-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-primary/50 transition-all text-sm font-bold placeholder:text-white/20 shadow-[inset_0_0_20px_rgba(var(--primary),0.02)]"
+                className="w-full ltr:pl-11 rtl:pr-11 py-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-primary/50 transition-all text-sm font-bold placeholder:text-white/20 shadow-[inset_0_0_20px_hsl(var(--primary)/0.02)]"
               />
             </div>
           </div>
@@ -781,7 +781,7 @@ const MobileBuildingCard = forwardRef<HTMLDivElement, { building: Building; ar: 
         </Badge>
         <h3 className="text-3xl font-black text-white text-glow-primary leading-none tracking-tighter mb-4 font-['Tajawal']">{ar ? building.nameAr : building.nameEn}</h3>
         <div className="flex items-center gap-3 bg-black/40 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
-          <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(var(--primary),0.5)]" />
+          <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_10px_hsl(var(--primary)/0.5)]" />
           <p className="text-[10px] text-white/70 font-black uppercase tracking-widest">{ar ? "تصفح القاعات" : "Explore Halls"}</p>
         </div>
       </div>

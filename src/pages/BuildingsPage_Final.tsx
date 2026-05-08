@@ -488,7 +488,7 @@ const BuildingDetailModal = forwardRef<HTMLDivElement, {
                                     className={cn(
                                       "flex items-center gap-3 p-3 rounded-xl transition-all group border",
                                       isMatch
-                                        ? "bg-primary/10 border-primary/40 shadow-[0_0_15px_rgba(var(--primary),0.1)] scale-[1.02] z-10"
+                                        ? "bg-primary/10 border-primary/40 shadow-[0_0_15px_hsl(var(--primary)/0.1)] scale-[1.02] z-10"
                                         : "bg-neutral-50 dark:bg-neutral-800/50 border-neutral-100 dark:border-white/5 hover:border-primary/30"
                                     )}
                                   >
