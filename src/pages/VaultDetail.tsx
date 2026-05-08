@@ -258,7 +258,7 @@ export default function VaultDetail() {
     );
   }
 
-  const filterType = (type: string) => 
+  const filterType = (type: string) =>
     resources.filter(r => r.type?.toLowerCase() === type.toLowerCase());
 
   return (
@@ -389,7 +389,7 @@ export default function VaultDetail() {
         className="mt-16 p-10 md:p-16 rounded-[4rem] bg-surface/90 border border-border shadow-elegant backdrop-blur-2xl relative overflow-hidden group transition-all duration-700 mb-32"
       >
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500/0 via-emerald-500/40 to-emerald-500/0" />
-        
+
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
           <div className="flex items-center gap-8 text-center lg:text-start flex-col lg:flex-row">
             <div className="w-20 h-20 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0 group-hover:scale-110 transition-transform duration-500">
@@ -404,7 +404,7 @@ export default function VaultDetail() {
               </p>
             </div>
           </div>
-          
+
           <motion.a
             href={`https://api.whatsapp.com/send?phone=962785159906&text=${encodeURIComponent(isAr ? `مرحباً مرشد، أريد مشاركة ملفات لمادة: ${course.nameAr}` : `Hello Murshid, I want to share files for: ${course.nameEn}`)}`}
             target="_blank"

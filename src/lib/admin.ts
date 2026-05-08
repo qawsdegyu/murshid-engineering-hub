@@ -6,7 +6,8 @@ import { supabase } from "./supabase";
  */
 export const ALLOWED_ADMINS = [
   "mocvskhfssr@gmail.com",
-  "mohammedsaqer151@gmail.com"
+  "mohammedsaqer151@gmail.com",
+  "abdallahtahat2006@gmail.com"
 ];
 
 /**

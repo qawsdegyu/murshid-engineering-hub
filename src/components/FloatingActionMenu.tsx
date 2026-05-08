@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, BookOpen, MapPin, Calculator, Users, X } from "lucide-react";
 import { m, AnimatePresence } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { cn } from "@/lib/utils";
 import { PAGE_IMPORTS, prefetchPage } from "@/lib/prefetch";
@@ -9,6 +9,12 @@ import { PAGE_IMPORTS, prefetchPage } from "@/lib/prefetch";
 const FloatingActionMenu = () => {
   const { theme, lang, t, dir } = usePreferences();
   const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
+
+  // Auto-close menu when route changes
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
 
   // Smart Color Adaptation Logic
   // Rule A (Dark): BG: #FFFFFF, Icon: #003366

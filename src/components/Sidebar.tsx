@@ -11,6 +11,7 @@ import { LogIn, LogOut, User, Megaphone } from "lucide-react";
 import AdSpace from "@/components/AdSpace";
 import { PAGE_IMPORTS, prefetchPage } from "@/lib/prefetch";
 import { maskEmail } from "@/lib/security";
+import { isUserAdmin } from "@/lib/admin";
 
 
 interface AdSpaceProps {
@@ -41,6 +42,11 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
     }
   }, [isOpen]);
 
+  // Auto-close menu when route changes
+  useEffect(() => {
+    onOpenChange(false);
+  }, [location.pathname, onOpenChange]);
+
 
   const items = [
     { to: "/", icon: LayoutDashboard, label: t.nav.dashboard, end: true, prefetch: PAGE_IMPORTS.Dashboard },
@@ -59,7 +65,7 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
   const sideClasses = cn(
     "fixed top-0 right-0 z-40 h-[100dvh] transition-all duration-500 [transition-timing-function:cubic-bezier(0.33,1,0.68,1)] flex flex-col shadow-2xl will-change-transform",
     "bg-card/90 backdrop-blur-[20px] border-l border-white/10",
-    "w-[80%] md:w-72",
+    "w-[60%] md:w-72",
     isOpen ? "translate-x-0" : "translate-x-full",
   );
 
@@ -75,21 +81,29 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
       />
 
       <aside className={cn(sideClasses, "border-sidebar-border")}>
-        {/* Logo area - Highly compact */}
-        <div className="p-2 md:p-3 flex items-center gap-2 border-b border-sidebar-border/50">
-          <img
-            src="/rs.png"
-            alt="Murshid Logo"
-            width="36"
-            height="36"
-            className="h-8 w-8 md:h-9 md:w-9 rounded-full object-contain shadow-lg shrink-0 border border-sidebar-border/20"
-            loading="eager"
-            decoding="async"
-          />
-          <div className="overflow-hidden">
-            <div className="font-black text-xl md:text-2xl tracking-tighter leading-none text-sidebar-foreground navy-pop">{t.appName}</div>
-            <div className="text-[10px] font-bold text-accent mt-1 tracking-widest uppercase truncate navy-pop">{t.tagline}</div>
+        {/* Logo area - Compact Rectangle */}
+        <div className="relative p-6 md:p-8 flex flex-col items-center justify-center border-b border-sidebar-border/50 overflow-hidden">
+          {/* Background Decorative Glow */}
+          <div className="absolute inset-0 bg-gradient-to-b from-accent/5 to-transparent pointer-events-none" />
+          
+          <div className="relative h-14 w-32 md:h-16 md:w-40 rounded-2xl bg-white/5 border border-white/10 shadow-xl flex items-center justify-center p-3 backdrop-blur-md">
+            <img
+              src="/rs.png"
+              alt="Murshid Logo"
+              className="w-full h-full object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.15)]"
+              loading="eager"
+              decoding="async"
+            />
           </div>
+          
+          {/* Close button for mobile - moved to top corner */}
+          <button 
+            onClick={() => onOpenChange(false)}
+            className="absolute top-4 end-4 md:hidden p-2 rounded-xl hover:bg-accent/10 text-sidebar-foreground transition-colors"
+            aria-label="Close Menu"
+          >
+            <X className="h-6 w-6" />
+          </button>
         </div>
 
         {/* Navigation Content - Maximum vertical space efficiency */}
@@ -173,7 +187,7 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
             <Settings className="h-[18px] w-[18px] shrink-0 navy-pop" />
             <span className="font-bold text-sm whitespace-nowrap navy-pop">{t.nav.settings}</span>
           </Link>
-          {user && (user.email === "mocvskhfssr@gmail.com" || user.email === "mohammedsaqer151@gmail.com") && (
+          {isUserAdmin(user?.email) && (
             <Link
               to="/admin"
               onClick={() => onOpenChange(false)}

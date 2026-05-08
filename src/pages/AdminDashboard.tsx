@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePreferences } from "@/contexts/PreferencesContext";
@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ShieldAlert, Users, Building2, Utensils, Edit, Trash2, Plus, X, Save,
   GraduationCap, BookOpen, Megaphone, Settings as SettingsIcon, LayoutTemplate, FileText,
-  Sparkles, Cpu, Terminal, RefreshCw, AlertCircle
+  Sparkles, Cpu, Terminal, RefreshCw, AlertCircle, LayoutDashboard
 } from "lucide-react";
 import { performRAG, detectOllama, type AIResponse } from "@/services/ai-integration";
 import { toast } from "sonner";
@@ -36,6 +36,7 @@ const MAJORS = [
 export default function AdminDashboard() {
   const { user } = useAuth();
   const { lang, dir } = usePreferences();
+  const navigate = useNavigate();
   const ar = lang === "ar";
 
   const [searchParams] = useSearchParams();
@@ -313,7 +314,15 @@ export default function AdminDashboard() {
         subtitle={ar ? "إدارة كاملة لكل تفاصيل التطبيق دون الحاجة لتعديل الكود البرمجي." : "Complete management of the app content without touching the code."}
         icon={<ShieldAlert className="w-8 h-8 md:w-12 md:h-12 text-primary" />}
         className="mb-8"
-      />
+      >
+        <button 
+          onClick={() => navigate("/")}
+          className="mt-4 flex items-center gap-2 px-4 py-2 rounded-xl bg-surface border border-border/50 text-foreground hover:bg-accent/10 transition-all font-bold text-sm"
+        >
+          <LayoutDashboard className="w-4 h-4" />
+          {ar ? "العودة للرئيسية" : "Back to Hub"}
+        </button>
+      </PageHeader>
 
       <div className="bg-surface/50 border border-border/50 rounded-3xl p-4 md:p-8 backdrop-blur-xl shadow-sm">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex flex-col md:flex-row gap-6">

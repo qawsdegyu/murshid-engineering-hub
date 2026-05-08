@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { type Building, type BuildingFloor, type BuildingWing, type BuildingItem } from "@/data/buildings";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { isUserAdmin } from "@/lib/admin";
 
 export default function CampusMap() {
   const { lang, dir } = usePreferences();
@@ -29,12 +30,8 @@ export default function CampusMap() {
   const [selectedItem, setSelectedItem] = useState<BuildingItem | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  // Allowed admin emails
-  const ALLOWED_EMAILS = [
-    "mocvskhfssr@gmail.com",
-    "mohammedsaqer151@gmail.com"
-  ];
-  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
+  // Admin State
+  const isAdmin = isUserAdmin(user?.email);
 
   useEffect(() => {
     async function fetchBuildings() {

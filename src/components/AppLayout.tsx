@@ -5,6 +5,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import MurshidAssistant from "@/components/MurshidAssistant";
 import StaticBackground from "@/components/StaticBackground";
 import TopHeader from "@/components/TopHeader";
+import FloatingActionMenu from "@/components/FloatingActionMenu";
 import PopupAd from "@/components/PopupAd";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { useState } from "react";
@@ -28,6 +29,7 @@ const AppLayout = memo(({ children }: AppLayoutProps) => {
       <Footer />
       <ScrollToTop />
       <MurshidAssistant />
+      <FloatingActionMenu />
       <PopupAd />
     </div>
   );

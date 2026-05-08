@@ -12,15 +12,9 @@ import { cn } from "@/lib/utils";
 import DoctorDetailModal from "@/components/DoctorDetailModal";
 import { supabase } from "@/lib/supabase";
 import { Edit, Trash2, Plus, Save } from "lucide-react";
+import { isUserAdmin } from "@/lib/admin";
 
 // Allowed admin emails
-const ALLOWED_EMAILS = [
-  "mocvskhfssr@gmail.com",
-  "mohammedsaqer151@gmail.com"
-];
-
-/* ─── Faculty Page ─── */
-
 const Faculty = memo(function Faculty() {
   const { t, lang } = usePreferences();
   const { user } = useAuth();
@@ -32,7 +26,7 @@ const Faculty = memo(function Faculty() {
   const [isLoading, setIsLoading] = useState(true);
 
   // Admin State
-  const isAdmin = user && user.email && ALLOWED_EMAILS.includes(user.email.toLowerCase());
+  const isAdmin = isUserAdmin(user?.email);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingDoc, setEditingDoc] = useState<any>(null);
 

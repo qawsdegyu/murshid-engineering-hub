@@ -310,42 +310,150 @@ export const majorCurriculum: Record<string, YearCurriculum[]> = {
     },
   ],
   "network-security": [
-    { year: 1, labelAr: "السنة الأولى", labelEn: "Year 1", semesters: STANDARD_YEAR_1 },
+    {
+      year: 1, labelAr: "السنة الأولى", labelEn: "Year 1",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["applied_arabic", "english101", "c6", "p101", "chem101", "cs101", "chemlab101"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["national_studies", "english102", "c2", "p102", "programming_cpp", "entrepreneurship"] },
+      ],
+    },
     {
       year: 2, labelAr: "السنة الثانية", labelEn: "Year 2",
       semesters: [
-        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["c1", "stat101"] },
-        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["islamic_culture"] },
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["diff_eq", "math_linear_algebra", "c1", "comp_oop", "e1", "engineering_drawing"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["e2", "comp_data_structures", "e3", "comp_microprocessors", "e_circuits_lab", "comp_digital_lab", "comp_data_struct_lab"] },
+      ],
+    },
+    {
+      year: 3, labelAr: "السنة الثالثة", labelEn: "Year 3",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["comp_architecture", "technical_writing", "e_signals", "stat101", "e_machines1", "e_electronics_lab", "comp_arch_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["e_communications", "numerical", "auto_control", "comp_os", "comp_db", "comp_micro_lab", "engineering_workshop"] },
+      ],
+    },
+    {
+      year: 4, labelAr: "السنة الرابعة", labelEn: "Year 4",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["ns_elective_1", "comp_ai", "ns_networks", "ee201", "comp_cloud", "comp_db_lab", "ns_networks_lab", "e_control_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["ns_training", "ns_wireless", "ns_protocols", "ns_net_programming"] },
+      ],
+    },
+    {
+      year: 5, labelAr: "السنة الخامسة", labelEn: "Year 5",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["ns_elective_2", "univ_elective_1", "military_science", "ns_ethical_hacking", "ns_project1", "ns_protocols_lab", "ns_wireless_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["univ_elective_2", "ns_elective_3", "ns_crypto", "ns_project2", "ns_security_lab", "ns_forensics_lab"] },
       ],
     },
   ],
   "mechanical": [
-    { year: 1, labelAr: "السنة الأولى", labelEn: "Year 1", semesters: STANDARD_YEAR_1 },
+    {
+      year: 1, labelAr: "السنة الأولى", labelEn: "Year 1",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["applied_arabic", "english101", "c6", "p101", "chem101", "cs101"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["programming_cpp", "english102", "c2", "p102", "entrepreneurship", "chemlab101", "plab101"] },
+      ],
+    },
     {
       year: 2, labelAr: "السنة الثانية", labelEn: "Year 2",
       semesters: [
-        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["c4", "c5"] },
-        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["ee201"] },
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["diff_eq", "technical_writing", "auto_materials_science", "ce_statics", "c5", "engineering_drawing"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["national_studies", "stat101", "ce_strength", "ce_dynamics", "auto_mech_drawing", "auto_thermo_lab"] },
+      ],
+    },
+    {
+      year: 3, labelAr: "السنة الثالثة", labelEn: "Year 3",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["auto_machines_theory", "ce_fluids", "eng_applied_math", "auto_circuits", "auto_mech_design1", "engineering_workshop", "auto_strength_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["auto_measurements", "numerical", "auto_heat_transfer", "ee201", "auto_circuits_lab", "auto_machines_lab", "auto_fluids_lab"] },
+      ],
+    },
+    {
+      year: 4, labelAr: "السنة الرابعة", labelEn: "Year 4",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["auto_vibrations", "auto_control", "auto_ice", "mech_manufacturing", "mech_design2", "auto_heat_transfer_lab", "mech_apps_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["univ_elective_1", "mech_hvac", "mech_power_plants", "e_machines1", "mech_adv_manufacturing", "auto_control_vib_lab", "mech_manufacturing_lab", "auto_ice_lab"] },
+      ],
+    },
+    {
+      year: 5, labelAr: "السنة الخامسة", labelEn: "Year 5",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["mech_elective_1", "mech_renewable_energy", "auto_fem", "military_science", "mech_project1", "mech_power_plants_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["univ_elective_2", "mech_elective_2", "mech_hydraulic_machinery", "mech_project2", "mech_training"] },
       ],
     },
   ],
   "civil": [
-    { year: 1, labelAr: "السنة الأولى", labelEn: "Year 1", semesters: STANDARD_YEAR_1 },
+    {
+      year: 1, labelAr: "السنة الأولى", labelEn: "Year 1",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["applied_arabic", "english101", "c6", "p101", "cs101", "plab101", "chemlab101"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["chem101", "english102", "c2", "p102", "engineering_workshop", "plab102"] },
+      ],
+    },
     {
       year: 2, labelAr: "السنة الثانية", labelEn: "Year 2",
       semesters: [
-        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["c4", "ce_surveying"] },
-        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["ce_dynamics", "ce_strength"] },
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["diff_eq", "technical_writing", "programming_cpp", "c4", "ce_surveying", "ce_surveying_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["national_studies", "stat101", "ce_strength", "ce_dynamics", "ce_geology", "engineering_drawing", "ce_geology_lab"] },
+      ],
+    },
+    {
+      year: 3, labelAr: "السنة الثالثة", labelEn: "Year 3",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["ce_fluids", "ce_structural1", "ce_concrete_props", "ce_geotechnical", "univ_elective_1", "ce_geotechnical_lab", "ce_concrete_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["eng_applied_math", "ce_structural2", "ce_hydraulics", "ce_water_treatment", "numerical", "ce_hydraulics_lab"] },
+      ],
+    },
+    {
+      year: 4, labelAr: "السنة الرابعة", labelEn: "Year 4",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["ce_concrete1", "ce_roads", "ce_hydrology", "ee201", "ce_elective_1", "ce_environment", "ce_environment_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["ce_concrete2", "ce_specs", "ce_steel", "ce_pavements", "ce_traffic", "ce_civil_drawing", "ce_pavement_lab"] },
+      ],
+    },
+    {
+      year: 5, labelAr: "السنة الخامسة", labelEn: "Year 5",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["ce_construction_mgmt", "ce_project_mgmt", "ce_foundations", "ce_elective_2", "ce_project1", "ce_training"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["ce_comp_apps", "military_science", "ce_elective_3", "entrepreneurship", "ce_project2"] },
       ],
     },
   ],
   "mechatronics": [
-    { year: 1, labelAr: "السنة الأولى", labelEn: "Year 1", semesters: STANDARD_YEAR_1 },
+    {
+      year: 1, labelAr: "السنة الأولى", labelEn: "Year 1",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["applied_arabic", "english101", "c6", "p101", "chem101", "cs101"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["programming_cpp", "english102", "c2", "p102", "chemlab101", "plab101", "engineering_workshop"] },
+      ],
+    },
     {
       year: 2, labelAr: "السنة الثانية", labelEn: "Year 2",
       semesters: [
-        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["c4", "c5"] },
-        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["ee201"] },
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["diff_eq", "technical_writing", "c1", "e1", "math_linear_algebra", "engineering_drawing"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["e3", "stat101", "c4", "e2", "comp_microprocessors", "e_circuits_lab"] },
+      ],
+    },
+    {
+      year: 3, labelAr: "السنة الثالثة", labelEn: "Year 3",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["e_signals", "e_machines1", "mecha_sensors", "mecha_power_elec", "mecha_machine_comp", "e_electronics_lab", "comp_micro_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["e_communications", "auto_control", "numerical", "ce_dynamics", "auto_machines_lab", "mecha_power_elec_lab", "mecha_sensors_lab"] },
+      ],
+    },
+    {
+      year: 4, labelAr: "السنة الرابعة", labelEn: "Year 4",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["mecha_drives", "mecha_plc", "mecha_industrial_ctrl", "ee201", "mecha_elective_1", "e_control_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["national_studies", "military_science", "mecha_robotic_drives", "mecha_training", "mecha_elective_2", "mecha_drives_lab", "mecha_plc_lab"] },
+      ],
+    },
+    {
+      year: 5, labelAr: "السنة الخامسة", labelEn: "Year 5",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["mecha_special_topics", "mecha_design", "mecha_robot_dynamics", "univ_elective_1", "entrepreneurship", "mecha_robotic_lab", "mecha_industrial_lab", "mecha_project1"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["univ_elective_2", "mecha_elective_3", "mecha_applied_materials", "mecha_cnc", "mecha_mems", "mecha_project2"] },
       ],
     },
   ],
@@ -360,23 +468,152 @@ export const majorCurriculum: Record<string, YearCurriculum[]> = {
     },
   ],
   "computer": [
-    { year: 1, labelAr: "السنة الأولى", labelEn: "Year 1", semesters: STANDARD_YEAR_1 },
+    {
+      year: 1, labelAr: "السنة الأولى", labelEn: "Year 1",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["applied_arabic", "english101", "c6", "p101", "chem101", "national_studies"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["programming_cpp", "english102", "c2", "p102", "entrepreneurship", "chemlab101", "plab101"] },
+      ],
+    },
     {
       year: 2, labelAr: "السنة الثانية", labelEn: "Year 2",
       semesters: [
-        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["c1", "stat101"] },
-        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["ee201"] },
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["diff_eq", "math_linear_algebra", "c1", "comp_oop", "e1", "engineering_drawing"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["e2", "comp_data_structures", "e3", "comp_microprocessors", "e_circuits_lab", "comp_digital_lab", "comp_data_struct_lab"] },
+      ],
+    },
+    {
+      year: 3, labelAr: "السنة الثالثة", labelEn: "Year 3",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["comp_architecture", "e_electronics_lab", "e_signals", "comp_arch_lab", "e_machines1", "engineering_workshop", "stat101", "technical_writing"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["e_communications", "numerical", "auto_control", "comp_db", "comp_os", "comp_micro_lab"] },
+      ],
+    },
+    {
+      year: 4, labelAr: "السنة الرابعة", labelEn: "Year 4",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["comp_embedded", "comp_ai", "comp_adv_architecture", "e_digital_electronics", "ns_networks", "comp_db_lab", "e_control_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["comp_training", "ee201", "comp_cyber_security", "ns_protocols", "comp_parallel", "comp_ai_lab", "ns_networks_lab", "comp_embedded_lab"] },
+      ],
+    },
+    {
+      year: 5, labelAr: "السنة الخامسة", labelEn: "Year 5",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["comp_elective_1", "comp_elective_2", "univ_elective_1", "comp_adv_programming", "comp_parallel_lab", "comp_project1"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["comp_elective_3", "comp_elective_4", "military_science", "comp_project2"] },
       ],
     },
   ],
   "autotronics": [
-    { year: 1, labelAr: "السنة الأولى", labelEn: "Year 1", semesters: STANDARD_YEAR_1 },
+    {
+      year: 1, labelAr: "السنة الأولى", labelEn: "Year 1",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["applied_arabic", "english101", "c6", "p101", "chem101", "cs101", "chemlab101"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["programming_cpp", "english102", "c2", "p102", "engineering_workshop", "plab101"] },
+      ],
+    },
+    {
+      year: 2, labelAr: "السنة الثانية", labelEn: "Year 2",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["diff_eq", "technical_writing", "auto_materials_science", "c4", "c5", "engineering_drawing"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["national_studies", "stat101", "ce_strength", "ce_dynamics", "auto_mech_drawing", "auto_thermo_lab"] },
+      ],
+    },
+    {
+      year: 3, labelAr: "السنة الثالثة", labelEn: "Year 3",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["auto_machines_theory", "ce_fluids", "eng_applied_math", "auto_mech_design1", "auto_circuits", "auto_machines_lab", "auto_strength_lab", "auto_fluids_lab", "auto_circuits_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["auto_measurements", "numerical", "auto_heat_transfer", "ee201", "auto_fundamentals", "entrepreneurship"] },
+      ],
+    },
+    {
+      year: 4, labelAr: "السنة الرابعة", labelEn: "Year 4",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["auto_vibrations", "auto_control", "auto_engineering", "auto_ice", "auto_heat_transfer_lab", "auto_control_vib_lab", "auto_measurements_lab", "auto_eng_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["univ_elective_1", "auto_vehicle_design", "auto_electronics", "military_science", "auto_hybrid_ev", "auto_ice_lab", "auto_fundamentals_lab"] },
+      ],
+    },
+    {
+      year: 5, labelAr: "السنة الخامسة", labelEn: "Year 5",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["auto_elective_1", "auto_elective_2", "auto_fem", "auto_diagnosis", "auto_project1", "auto_electronics_lab", "auto_hybrid_ev_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["univ_elective_2", "auto_elective_3", "auto_training", "auto_project2", "auto_workshop_mgmt", "auto_diagnosis_lab"] },
+      ],
+    },
   ],
   "thermal": [
-    { year: 1, labelAr: "السنة الأولى", labelEn: "Year 1", semesters: STANDARD_YEAR_1 },
+    {
+      year: 1, labelAr: "السنة الأولى", labelEn: "Year 1",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["applied_arabic", "english101", "c6", "p101", "chem101", "cs101"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["programming_cpp", "english102", "c2", "p102", "plab101", "chemlab101", "engineering_workshop"] },
+      ],
+    },
+    {
+      year: 2, labelAr: "السنة الثانية", labelEn: "Year 2",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["diff_eq", "auto_materials_science", "technical_writing", "c4", "c5", "engineering_drawing"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["ce_dynamics", "auto_mech_drawing", "military_science", "ce_strength", "stat101", "national_studies", "auto_thermo_lab"] },
+      ],
+    },
+    {
+      year: 3, labelAr: "السنة الثالثة", labelEn: "Year 3",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["auto_machines_theory", "ce_fluids", "eng_applied_math", "auto_circuits", "auto_mech_design1", "auto_strength_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["auto_measurements", "numerical", "auto_heat_transfer", "auto_fluids_lab", "ee201", "entrepreneurship", "auto_circuits_lab"] },
+      ],
+    },
+    {
+      year: 4, labelAr: "السنة الرابعة", labelEn: "Year 4",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["auto_ice", "auto_control", "univ_elective_1", "auto_heat_transfer_lab", "auto_control_vib_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["mecha_industrial_ctrl", "mecha_robotic_drives", "auto_elective_1", "auto_measurements_lab", "auto_eng_lab"] },
+      ],
+    },
+    {
+      year: 5, labelAr: "السنة الخامسة", labelEn: "Year 5",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["auto_project1", "auto_elective_2", "univ_elective_2", "auto_training"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["auto_project2", "auto_elective_3", "auto_workshop_mgmt", "auto_diagnosis_lab"] },
+      ],
+    },
   ],
   "telecom": [
-    { year: 1, labelAr: "السنة الأولى", labelEn: "Year 1", semesters: STANDARD_YEAR_1 },
+    {
+      year: 1, labelAr: "السنة الأولى", labelEn: "Year 1",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["applied_arabic", "english101", "c6", "p101", "chem101", "cs101", "plab101"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["programming_cpp", "english102", "c2", "p102", "entrepreneurship", "engineering_workshop"] },
+      ],
+    },
+    {
+      year: 2, labelAr: "السنة الثانية", labelEn: "Year 2",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["e1", "diff_eq", "math_linear_algebra", "c1", "math_vector_analysis", "chemlab101", "e_circuits_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["e2", "comp_microprocessors", "e_em1", "e3", "technical_writing", "comp_digital_lab"] },
+      ],
+    },
+    {
+      year: 3, labelAr: "السنة الثالثة", labelEn: "Year 3",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["e_signals", "e_machines1", "e_em2", "stat101", "e_electronics2", "e_electronics_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["e_communications", "auto_control", "numerical", "e_digital_electronics", "tele_analog", "comp_micro_ctrl_lab", "e_electronics2_lab"] },
+      ],
+    },
+    {
+      year: 4, labelAr: "السنة الرابعة", labelEn: "Year 4",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["tele_digital", "tele_microwaves", "tele_dsp", "ns_networks", "univ_elective_1", "tele_analog_lab", "e_control_lab", "tele_digital_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["tele_antennas", "tele_optical", "national_studies", "tele_elective_1", "engineering_drawing", "tele_ant_mw_lab", "tele_dsp_lab"] },
+      ],
+    },
+    {
+      year: 5, labelAr: "السنة الخامسة", labelEn: "Year 5",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["tele_circuits", "tele_mobile", "ee201", "tele_elective_2", "military_science", "tele_project1"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["tele_project2", "tele_elective_3", "univ_elective_2", "tele_training", "tele_optical_lab", "ns_networks_lab"] },
+      ],
+    },
   ],
   "electrical": [
     { year: 1, labelAr: "السنة الأولى", labelEn: "Year 1", semesters: STANDARD_YEAR_1 },
