@@ -458,12 +458,39 @@ export const majorCurriculum: Record<string, YearCurriculum[]> = {
     },
   ],
   "chemical": [
-    { year: 1, labelAr: "السنة الأولى", labelEn: "Year 1", semesters: STANDARD_YEAR_1 },
+    {
+      year: 1, labelAr: "السنة الأولى", labelEn: "Year 1",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["c6", "p101", "chem101", "m_comp_skills", "english101", "applied_arabic"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["c2", "p102", "m_principles_che", "national_studies", "english102", "chemlab101", "plab101", "engineering_workshop"] },
+      ],
+    },
     {
       year: 2, labelAr: "السنة الثانية", labelEn: "Year 2",
       semesters: [
-        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["c4", "c7"] },
-        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["ee201"] },
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["m_balances", "chem_organic", "chem_analytical", "diff_eq", "programming_cpp", "engineering_drawing"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["m_fluids_che", "chem_phys_thermo", "m_digital_culture", "numerical", "military_science", "m_organic_lab", "m_analytical_lab"] },
+      ],
+    },
+    {
+      year: 3, labelAr: "السنة الثالثة", labelEn: "Year 3",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["m_heat_transfer", "m_thermo_che", "m_reaction_eng1", "isl101", "technical_writing", "m_fluids_lab_che", "m_heat_transfer_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["m_mass_transfer", "m_thermo_lab_che", "m_reaction_eng2", "m_unit_ops", "ee201", "entrepreneurship", "m_reaction_lab"] },
+      ],
+    },
+    {
+      year: 4, labelAr: "السنة الرابعة", labelEn: "Year 4",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["m_separation", "m_unit_ops_lab", "m_modeling", "m_bioprocess", "m_corrosion", "m_separation_lab"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["m_simulation_lab", "m_plant_mgmt", "m_petroleum", "m_chem_ind1", "univ_elective_1", "m_petroleum_lab"] },
+      ],
+    },
+    {
+      year: 5, labelAr: "السنة الخامسة", labelEn: "Year 5",
+      semesters: [
+        { semester: 1, labelAr: "الفصل الأول", labelEn: "Semester 1", courseIds: ["m_process_control", "m_equip_design", "m_chem_ind2", "m_wastewater", "m_control_lab", "ce_project1"] },
+        { semester: 2, labelAr: "الفصل الثاني", labelEn: "Semester 2", courseIds: ["m_plant_design", "m_process_safety", "m_tech_lab", "univ_elective_2", "ce_project2"] },
       ],
     },
   ],

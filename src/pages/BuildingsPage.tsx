@@ -460,68 +460,105 @@ const BuildingDetailModal = forwardRef<HTMLDivElement, {
                       onValueChange={setOpenWing}
                       className="space-y-4"
                     >
-                      {((building.floors?.[parseInt(activeFloor)] as any)?.wings || (building.floors?.[parseInt(activeFloor)] as any)?.sections || []).map((wing: any, wIdx: number) => (
-                        <AccordionItem
-                          key={wIdx}
-                          value={`wing-${wIdx}`}
-                          className="border-none bg-white dark:bg-white/[0.03] rounded-2xl overflow-hidden shadow-sm"
-                        >
-                          <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-neutral-100 dark:hover:bg-white/5 transition-all">
-                            <div className="flex items-center gap-3">
-                              <div className="h-5 w-1 rounded-full bg-primary" />
-                              <span className="text-sm font-black text-neutral-900 dark:text-white">
-                                {ar ? wing.titleAr : wing.titleEn}
-                              </span>
-                            </div>
-                          </AccordionTrigger>
-                          <AccordionContent className="px-5 pb-5">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-                              {(wing.items || []).map((item: any, iIdx: number) => {
-                                const isMatch = searchQuery && (
-                                  (item.nameAr || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-                                  (item.nameEn || "").toLowerCase().includes(searchQuery.toLowerCase())
-                                );
+                      {(() => {
+                        const floor = building.floors?.[parseInt(activeFloor)] as any;
+                        if (!floor) return null;
 
-                                return (
-                                  <div
-                                    key={iIdx}
-                                    className={cn(
-                                      "flex items-center gap-3 p-3 rounded-xl transition-all group border",
-                                      isMatch
-                                        ? "bg-primary/10 border-primary/40 shadow-[0_0_15px_hsl(var(--primary)/0.1)] scale-[1.02] z-10"
-                                        : "bg-neutral-50 dark:bg-neutral-800/50 border-neutral-100 dark:border-white/5 hover:border-primary/30"
-                                    )}
-                                  >
-                                    <div className={cn(
-                                      "w-9 h-9 rounded-lg flex items-center justify-center text-lg transition-colors",
-                                      isMatch ? "bg-primary text-white" : "bg-white dark:bg-white/5 group-hover:bg-primary/10"
-                                    )}>
-                                      {getItemIcon(item.type)}
-                                    </div>
-                                    <div className="flex flex-col">
-                                      <span className={cn(
-                                        "text-[13px] font-bold leading-tight",
-                                        isMatch ? "text-primary" : "text-neutral-800 dark:text-neutral-200"
+                        // Support for new Right/Left structure
+                        const dynamicWings = [];
+                        if (floor.right) dynamicWings.push({ titleAr: "الجهة اليمنى", titleEn: "Right Wing", content: floor.right, side: 'right' });
+                        if (floor.left) dynamicWings.push({ titleAr: "الجهة اليسرى", titleEn: "Left Wing", content: floor.left, side: 'left' });
+                        
+                        // Support for legacy Wings/Sections structure
+                        const legacyWings = floor.wings || floor.sections || [];
+
+                        if (dynamicWings.length > 0) {
+                          return dynamicWings.map((wing, wIdx) => (
+                            <AccordionItem
+                              key={`dynamic-${wIdx}`}
+                              value={`wing-${wIdx}`}
+                              className="border-none bg-white dark:bg-white/[0.03] rounded-2xl overflow-hidden shadow-sm"
+                            >
+                              <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-neutral-100 dark:hover:bg-white/5 transition-all">
+                                <div className="flex items-center gap-3">
+                                  <div className={cn("h-5 w-1 rounded-full", wing.side === 'right' ? "bg-emerald-500" : "bg-blue-500")} />
+                                  <span className="text-sm font-black text-neutral-900 dark:text-white">
+                                    {ar ? wing.titleAr : wing.titleEn}
+                                  </span>
+                                </div>
+                              </AccordionTrigger>
+                              <AccordionContent className="px-5 pb-5">
+                                <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-white/5 text-sm font-bold text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                                  {wing.content}
+                                </div>
+                              </AccordionContent>
+                            </AccordionItem>
+                          ));
+                        }
+
+                        return legacyWings.map((wing: any, wIdx: number) => (
+                          <AccordionItem
+                            key={wIdx}
+                            value={`wing-${wIdx}`}
+                            className="border-none bg-white dark:bg-white/[0.03] rounded-2xl overflow-hidden shadow-sm"
+                          >
+                            <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-neutral-100 dark:hover:bg-white/5 transition-all">
+                              <div className="flex items-center gap-3">
+                                <div className="h-5 w-1 rounded-full bg-primary" />
+                                <span className="text-sm font-black text-neutral-900 dark:text-white">
+                                  {ar ? wing.titleAr : wing.titleEn}
+                                </span>
+                              </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="px-5 pb-5">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                                {(wing.items || []).map((item: any, iIdx: number) => {
+                                  const isMatch = searchQuery && (
+                                    (item.nameAr || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    (item.nameEn || "").toLowerCase().includes(searchQuery.toLowerCase())
+                                  );
+
+                                  return (
+                                    <div
+                                      key={iIdx}
+                                      className={cn(
+                                        "flex items-center gap-3 p-3 rounded-xl transition-all group border",
+                                        isMatch
+                                          ? "bg-primary/10 border-primary/40 shadow-[0_0_15px_hsl(var(--primary)/0.1)] scale-[1.02] z-10"
+                                          : "bg-neutral-50 dark:bg-neutral-800/50 border-neutral-100 dark:border-white/5 hover:border-primary/30"
+                                      )}
+                                    >
+                                      <div className={cn(
+                                        "w-9 h-9 rounded-lg flex items-center justify-center text-lg transition-colors",
+                                        isMatch ? "bg-primary text-white" : "bg-white dark:bg-white/5 group-hover:bg-primary/10"
                                       )}>
-                                        {ar ? item.nameAr : item.nameEn}
-                                      </span>
-                                      <span className={cn(
-                                        "text-[9px] font-black uppercase tracking-wider",
-                                        isMatch ? "text-primary/70" : "text-neutral-500"
-                                      )}>
-                                        {item.type === 'lab' ? (ar ? 'مختبر' : 'Laboratory') :
-                                          item.type === 'office' ? (ar ? 'مكتب' : 'Office') :
-                                            item.type === 'room' ? (ar ? 'قاعة' : 'Classroom') :
-                                              item.type === 'dept' ? (ar ? 'قسم' : 'Department') : ''}
-                                      </span>
+                                        {getItemIcon(item.type)}
+                                      </div>
+                                      <div className="flex flex-col">
+                                        <span className={cn(
+                                          "text-[13px] font-bold leading-tight",
+                                          isMatch ? "text-primary" : "text-neutral-800 dark:text-neutral-200"
+                                        )}>
+                                          {ar ? item.nameAr : item.nameEn}
+                                        </span>
+                                        <span className={cn(
+                                          "text-[9px] font-black uppercase tracking-wider",
+                                          isMatch ? "text-primary/70" : "text-neutral-500"
+                                        )}>
+                                          {item.type === 'lab' ? (ar ? 'مختبر' : 'Laboratory') :
+                                            item.type === 'office' ? (ar ? 'مكتب' : 'Office') :
+                                              item.type === 'room' ? (ar ? 'قاعة' : 'Classroom') :
+                                                item.type === 'dept' ? (ar ? 'قسم' : 'Department') : ''}
+                                        </span>
+                                      </div>
                                     </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                      ))}
+                                  );
+                                })}
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                        ));
+                      })()}
                     </Accordion>
                   </motion.div>
                 </TabsContent>

@@ -214,6 +214,7 @@ export const courses: Course[] = [
   // --- فيزياء وهندسة أساسية (physics) ---
   { id: "p101", code: "PHYS 101", name: "Physics I", nameAr: "فيزياء 1", hours: 3, department: "General", category: "physics", instructors: ["د. أنور الشيشاني", "د. أحمد عوض الله"] },
   { id: "plab101", code: "PHYS 111", name: "Physics Lab I", nameAr: "مختبر فيزياء 1", hours: 1, department: "General", category: "physics", instructors: ["د. أنور الشيشاني"] },
+  { id: "electronics", code: "EE 331", name: "Electronics I", nameAr: "الإلكترونيات 1", hours: 3, department: "Electrical Engineering", category: "physics" },
   { id: "c4", code: "CE 211", name: "Statics", nameAr: "الاستاتيكا", hours: 3, department: "Civil Engineering", category: "physics" },
   { id: "p102", code: "PHYS 102", name: "Physics II", nameAr: "فيزياء 2", hours: 3, department: "General", category: "physics", instructors: ["د. أحمد عوض الله", "أ. وسيم الحوامدة"] },
   { id: "plab102", code: "PHYS 112", name: "Physics Lab 2", nameAr: "مختبر الفيزياء العامة 2", hours: 1, department: "General", category: "physics" },
@@ -251,7 +252,7 @@ export const courses: Course[] = [
   { id: "english102", code: "ENG 102", name: "English Communication Skills II", nameAr: "اللغة الإنجليزية 2", hours: 3, department: "General", category: "english" },
 
   // --- Other Subjects ---
-  { id: "c3", code: "EE 241", name: "Circuit Analysis I", nameAr: "تحليل الدوائر 1", hours: 3, department: "Electrical Engineering", category: "physics" },
+  { id: "circuit1", code: "EE 241", name: "Electric Circuits I", nameAr: "دوائر كهربائية 1", hours: 3, department: "Electrical Engineering", category: "physics" },
   { id: "c5", code: "ME 221", name: "Thermodynamics", nameAr: "الديناميكا الحرارية", hours: 3, department: "Mechanical Engineering", category: "physics" },
   { id: "c7", code: "CHE 201", name: "Mass & Energy Balances", nameAr: "موازين المادة والطاقة", hours: 3, department: "Chemical Engineering", category: "physics" },
   { id: "c8", code: "IE 301", name: "Operations Research", nameAr: "بحوث العمليات", hours: 3, department: "Industrial Engineering", category: "math" },
@@ -334,10 +335,11 @@ export const courses: Course[] = [
   { id: "auto_elective_2", code: "AT ELEC", name: "Major Elective II", nameAr: "متطلب تخصص اختياري", hours: 3, department: "Autotronics Engineering", category: "physics" },
   { id: "auto_elective_3", code: "AT ELEC", name: "Major Elective III", nameAr: "متطلب تخصص اختياري", hours: 3, department: "Autotronics Engineering", category: "physics" },
   { id: "auto_training", code: "AT 590", name: "Field Training", nameAr: "التدريب الميداني", hours: 3, department: "Autotronics Engineering", category: "support" },
+  { id: "univ_elective_1", code: "UNIV ELEC", name: "University Elective I", nameAr: "متطلب جامعة اختياري", hours: 3, department: "General", category: "culture" },
   { id: "univ_elective_2", code: "UNIV ELEC", name: "University Elective II", nameAr: "متطلب جامعة اختياري", hours: 3, department: "General", category: "culture" },
   { id: "math_linear_algebra", code: "MATH 201", name: "Linear Algebra", nameAr: "جبر خطي", hours: 3, department: "Mathematics", category: "math" },
   { id: "comp_oop", code: "CS 201", name: "Object Oriented Programming", nameAr: "البرمجة بلغة الكينونة", hours: 3, department: "Computer Engineering", category: "computing" },
-  { id: "e2", code: "EE 202", name: "Electric Circuits II", nameAr: "دوائر كهربائية 2", hours: 3, department: "Electrical Engineering", category: "physics" },
+  { id: "circuit2", code: "EE 243", name: "Electric Circuits II", nameAr: "دوائر كهربائية 2", hours: 3, department: "Electrical Engineering", category: "physics" },
   { id: "comp_data_structures", code: "CS 211", name: "Data Structures & Algorithms", nameAr: "تراكيب البيانات والخوارزميات", hours: 3, department: "Computer Engineering", category: "computing" },
   { id: "comp_microprocessors", code: "CPE 211", name: "Microprocessor Systems", nameAr: "أنظمة المعالجات الدقيقة", hours: 3, department: "Computer Engineering", category: "computing" },
   { id: "e_circuits_lab", code: "EE 203", name: "Electric Circuits Lab", nameAr: "مختبر دوائر كهربائية", hours: 1, department: "Electrical Engineering", category: "physics" },
@@ -455,7 +457,48 @@ export const courses: Course[] = [
   { id: "comp_elective_2", code: "CPE ELEC", name: "Major Elective II", nameAr: "متطلبات تخصص اختياري", hours: 3, department: "Computer Engineering", category: "computing" },
   { id: "comp_elective_3", code: "CPE ELEC", name: "Major Elective III", nameAr: "متطلبات تخصص اختياري", hours: 3, department: "Computer Engineering", category: "computing" },
   { id: "comp_elective_4", code: "CPE ELEC", name: "Major Elective IV", nameAr: "متطلبات تخصص اختياري", hours: 3, department: "Computer Engineering", category: "computing" },
+  { id: "e_electromagnetics", code: "EE 341", name: "Electromagnetics", nameAr: "الكهرومغناطيسية", hours: 3, department: "Electrical Engineering", category: "physics" },
   { id: "sports_health", code: "SH 101", name: "Sports and Health", nameAr: "رياضة وصحة", hours: 3, department: "General", category: "culture" },
+  // Chemical Engineering Specialization
+  { id: "m_comp_skills", code: "CS 100", name: "Computer Skills", nameAr: "مهارات الحاسوب والتعلم الإلكتروني", hours: 3, department: "Chemical Engineering", category: "computing" },
+  { id: "m_principles_che", code: "CHE 101", name: "Principles of Chemical Engineering", nameAr: "مبادئ الهندسة الكيميائية", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_balances", code: "CHE 201", name: "Material and Energy Balances", nameAr: "موازنات المادة والطاقة", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "chem_organic", code: "CHEM 201", name: "Organic Chemistry", nameAr: "كيمياء عضوية", hours: 3, department: "Chemical Engineering", category: "chemistry" },
+  { id: "chem_analytical", code: "CHEM 202", name: "Analytical Chemistry", nameAr: "كيمياء تحليلية وتحليل آلي", hours: 3, department: "Chemical Engineering", category: "chemistry" },
+  { id: "m_fluids_che", code: "CHE 211", name: "Fluid Mechanics for ChE", nameAr: "ميكانيكا الموائع للهندسة الكيميائية", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "chem_phys_thermo", code: "CHEM 203", name: "Thermal Physical Chemistry", nameAr: "الكيمياء الفيزيائية الحرارية", hours: 3, department: "Chemical Engineering", category: "chemistry" },
+  { id: "m_digital_culture", code: "CS 200", name: "Digital Culture and Ethics", nameAr: "الثقافة الرقمية والأخلاقيات المهنية", hours: 3, department: "Chemical Engineering", category: "computing" },
+  { id: "m_organic_lab", code: "CHEM 201L", name: "Organic Chemistry Lab", nameAr: "مختبر كيمياء عضوية", hours: 1, department: "Chemical Engineering", category: "chemistry" },
+  { id: "m_analytical_lab", code: "CHEM 202L", name: "Analytical Chemistry Lab", nameAr: "مختبر كيمياء تحليلية وتحليل آلي", hours: 1, department: "Chemical Engineering", category: "chemistry" },
+  { id: "m_fluids_lab_che", code: "CHE 211L", name: "Fluid Mechanics Lab for ChE", nameAr: "مختبر ميكانيكا الموائع للهندسة الكيميائية", hours: 1, department: "Chemical Engineering", category: "physics" },
+  { id: "m_heat_transfer", code: "CHE 311", name: "Heat Transfer", nameAr: "عمليات انتقال الحرارة", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_thermo_che", code: "CHE 321", name: "Thermodynamics for ChE", nameAr: "ديناميكا الحرارة للهندسة الكيميائية", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_reaction_eng1", code: "CHE 331", name: "Chemical Reaction Engineering (1)", nameAr: "هندسة تفاعلات كيميائية (1)", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_heat_transfer_lab", code: "CHE 311L", name: "Heat Transfer Lab", nameAr: "مختبر عمليات انتقال الحرارة", hours: 1, department: "Chemical Engineering", category: "physics" },
+  { id: "m_mass_transfer", code: "CHE 312", name: "Mass Transfer", nameAr: "انتقال المادة", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_thermo_lab_che", code: "CHE 321L", name: "Thermodynamics Lab for ChE", nameAr: "مختبر الديناميكا الحرارية للهندسة الكيميائية", hours: 1, department: "Chemical Engineering", category: "physics" },
+  { id: "m_reaction_eng2", code: "CHE 332", name: "Chemical Reaction Engineering (2)", nameAr: "هندسة تفاعلات كيميائية (2)", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_unit_ops", code: "CHE 341", name: "Unit Operations", nameAr: "عمليات موحدة", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_reaction_lab", code: "CHE 331L", name: "Reaction Engineering Lab", nameAr: "مختبر هندسة التفاعلات الكيميائية", hours: 1, department: "Chemical Engineering", category: "physics" },
+  { id: "m_separation", code: "CHE 411", name: "Separation Processes", nameAr: "عمليات الفصل", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_unit_ops_lab", code: "CHE 341L", name: "Unit Operations Lab", nameAr: "مختبر عمليات موحدة", hours: 1, department: "Chemical Engineering", category: "physics" },
+  { id: "m_modeling", code: "CHE 401", name: "Modeling and Simulation", nameAr: "النمذجة والمحاكاة في الهندسة الكيميائية", hours: 3, department: "Chemical Engineering", category: "computing" },
+  { id: "m_bioprocess", code: "CHE 451", name: "Bioprocess Engineering", nameAr: "هندسة العمليات الحيوية", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_corrosion", code: "CHE 461", name: "Materials and Corrosion", nameAr: "هندسة المواد والتآكل", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_separation_lab", code: "CHE 411L", name: "Separation Processes Lab", nameAr: "مختبر عمليات الفصل", hours: 1, department: "Chemical Engineering", category: "physics" },
+  { id: "m_simulation_lab", code: "CHE 401L", name: "Simulation Lab", nameAr: "مختبر محاكاة العمليات", hours: 1, department: "Chemical Engineering", category: "computing" },
+  { id: "m_plant_mgmt", code: "CHE 471", name: "Plant Management", nameAr: "إدارة المصانع", hours: 3, department: "Chemical Engineering", category: "support" },
+  { id: "m_petroleum", code: "CHE 481", name: "Petroleum Refining", nameAr: "تكرير البترول", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_chem_ind1", code: "CHE 491", name: "Chemical Industries Technology (1)", nameAr: "تكنولوجيا الصناعات الكيميائية (1)", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_process_control", code: "CHE 511", name: "Process Dynamics and Control", nameAr: "ديناميكا العمليات والتحكم", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_equip_design", code: "CHE 501", name: "Process Equipment Design", nameAr: "تصميم معدات العمليات", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_chem_ind2", code: "CHE 492", name: "Chemical Industries Technology (2)", nameAr: "تكنولوجيا الصناعات الكيميائية (2)", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_petroleum_lab", code: "CHE 481L", name: "Petroleum Refining Lab", nameAr: "مختبر تكرير البترول", hours: 1, department: "Chemical Engineering", category: "physics" },
+  { id: "m_wastewater", code: "CHE 561", name: "Water and Wastewater Treatment", nameAr: "معالجة المياه والمياه العادمة", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_control_lab", code: "CHE 511L", name: "Control Lab", nameAr: "مختبر ديناميكا العمليات والتحكم", hours: 1, department: "Chemical Engineering", category: "physics" },
+  { id: "m_plant_design", code: "CHE 502", name: "Plant Design", nameAr: "تصميم المصانع", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_process_safety", code: "CHE 571", name: "Process Safety", nameAr: "هندسة السلامة للعمليات الكيميائية", hours: 3, department: "Chemical Engineering", category: "physics" },
+  { id: "m_tech_lab", code: "CHE 492L", name: "Technology and Industries Lab", nameAr: "مختبر العمليات وتكنولوجيا الصناعات", hours: 1, department: "Chemical Engineering", category: "physics" },
 ];
 
 export const allMaterials = courses;
@@ -520,6 +563,17 @@ export const resourcesByCourse: Record<string, Resource[]> = {
     // --- مراجع وحلول (Books) ---
     { id: "c2-b1", title: "كتاب Calculus Early Transcendentals", type: "book", uploader: "Admin", size: "N/A", url: "https://drive.google.com/uc?export=download&id=1kZBYI2NYYSGpww5Iw-d5DR175S18aJuq" },
     { id: "c2-b2", title: "حلول الكتاب (Solution Manual)", type: "book", uploader: "Admin", size: "N/A", url: "https://drive.google.com/uc?export=download&id=1IE8ztu57jonH8rCDUkBOktFh0R-Ps5cm" }
+  ],
+  "circuit1": [
+    { id: "c1-v1", title: "شرح محمود من CNE - دوائر كهربائية 1", type: "video", uploader: "م. محمود (CNE)", size: "Video", url: "https://youtu.be/e9Ss8qFsuhk?si=4AaCLlz-51aoh5h4" },
+    { id: "c1-v2", title: "شرح المصري - دوائر كهربائية 1", type: "video", uploader: "المصري", size: "Video", url: "https://youtu.be/IBvXO-UU4l8?si=X2sQM6vm286afbIm" },
+    { id: "c1-v3", title: "شرح رامي حسن - دوائر كهربائية 1", type: "video", uploader: "رامي حسن", size: "Video", url: "https://youtu.be/j2PE4JsyJ8c?si=mxf92Jcikc6NvUlK" }
+  ],
+  "circuit2": [
+    { id: "c2-v1", title: "شرح أحمد خواجا - دوائر كهربائية 2", type: "video", uploader: "أحمد خواجا", size: "Video", url: "https://youtu.be/LXfplIyFEpI?si=0IFCcR_vLUznRWDi" }
+  ],
+  "comp_oop": [
+    { id: "oop-v1", title: "شرح منى خالد (CNE) - البرمجة كينونية المنحى", type: "video", uploader: "منى خالد (CNE)", size: "Playlist", url: "https://youtu.be/5Zn0yPkXZ9E?si=8tGyOsoC1p8HjyOb" }
   ],
   "p101": [
     // --- الشروحات المرئية (Videos & Visuals) ---
@@ -1032,13 +1086,76 @@ export const resourcesByCourse: Record<string, Resource[]> = {
     { id: "cpp-final-lab", title: "فاينل لاب البرمجة", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/uc?export=download&id=1SJD4-YUUsKj_1j0ZIsWXxucM7Y5YP5YZ" },
     { id: "cpp-years-ideas", title: "أفكار أسئلة سنوات مجمعة", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/uc?export=download&id=1CwuWUa91tJTQfDJ1I4RobbEPD1c3Azk0" }
   ],
+  "c4": [
+    // --- الشروحات المرئية (Videos) ---
+    { id: "st-v1", title: "شرح المهندس إبراهيم عكة - الاستاتيكا", type: "video", uploader: "إبراهيم عكة", size: "Playlist", url: "https://youtu.be/ArvcNcomZps?si=jOwRg9-aBzY-QldB" },
+    { id: "st-v2", title: "شرح الدكتور أحمد عوض الله - الاستاتيكا", type: "video", uploader: "د. أحمد عوض الله", size: "Playlist", url: "https://www.youtube.com/playlist?list=PLxRkgs4bYI6_g5uELRBTxCvF0VVRxVxRZ" },
+
+    // --- ملخصات ودوسيات (Summaries) ---
+    { id: "st-s1", title: "ملخص السيفيل تيم (استاتيكا)", type: "summary", uploader: "Civil Team", size: "PDF", url: "https://drive.google.com/open?id=1aN4x4Xv79WAwCRXx1NXeVWmeLUozJFVC" },
+    { id: "st-s2", title: "ملخص محمد سلامة", type: "summary", uploader: "محمد سلامة", size: "PDF", url: "https://drive.google.com/open?id=1BMMgSWJJfb15ZQc4_Syl2AwSBKVT70Js" },
+    { id: "st-s3", title: "Statics PDF الشامل", type: "summary", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1pwrExHNG22KQCjuBjsUf3uhbKW0PPivZ" },
+
+    // --- امتحانات وسنوات (Exams) ---
+    { id: "st-e1", title: "ميد استاتيكا شاشات", type: "exam", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1ZvGsDSY_ONfPdsf2ImI650D7geRYwb7D" },
+    { id: "st-e2", title: "استاتيكا ميد ورقي", type: "exam", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1e420bDgNzRwGiZEVmI7Y801BDNZo_s1V" },
+    { id: "st-e3", title: "استاتيكا فاينل ورقي 1", type: "exam", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1t1V48qfu7BwZqeRy0OR_lu4x0h24JYih" },
+    { id: "st-e4", title: "استاتيكا ميد 2023", type: "exam", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1XhAVjhyTPZF46sfuJ-LqPPKxtmOV6MXR" },
+    { id: "st-e5", title: "الامتحان النهائي - الفصل الثاني 2020", type: "exam", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1_YixxomwtK_wUf5YIHqxwiv4zrKUtxPO" },
+    { id: "st-e6", title: "فاينال 2023", type: "exam", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1ZrAwTaeMhAmerbQd3xmIj-O859441vcB" },
+    { id: "st-e7", title: "الامتحان النصفي - الفصل الثاني 2020", type: "exam", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1P0C0LIlk_JZRT8ztEhvdH87xV50Yamnc" },
+    { id: "st-e8", title: "شاشات استاتيكا ميد (نسخة 2)", type: "exam", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1NQuXfvfbYyFPHNDwyl_qmNHu7BMwwAa9" },
+    { id: "st-e9", title: "استاتيكا فاينال 2025 صيفي", type: "exam", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1EVx7K1RyeVvLnoCCYxmcUXmX8dSSKuq1" },
+    { id: "st-e10", title: "استاتيكا ميد 2022", type: "exam", uploader: "Admin", size: "PDF", url: "https://drive.google.com/open?id=1o4w572tSB0fwEvhbDbJgYsczY_NZwpwg" }
+  ],
+  "ce_dynamics": [
+    { id: "dyn-1", title: "002_7.jpg", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1FCQWxRanVYu63IcJlkAP25ME4u6SjmdK" },
+    { id: "dyn-2", title: "اسئلة سابقة ديناميكا سكند.pdf", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1rOirQOBkDO3ltz6Yma4L4jEVLITwV28W" },
+    { id: "dyn-3", title: "أسئلة مقترحة.jpg", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1u2SYhDPwQorfOts2dZee9wjB4xmyNdp-" },
+    { id: "dyn-4", title: "8419919.jpg", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1IF_xeUr-qRkLgKKTCzjqWBsa3lRLFV0C" },
+    { id: "dyn-5", title: "5284616.jpg", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1QrLz0w44S5oR7whAnBj8hamWSQg0Buum" },
+    { id: "dyn-6", title: "Engineering Mechanics_ Dynamics 14th Edition.pdf", type: "book", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1dXR31jJG9t5uqQZbVo38cXsoPRQYRHH-" },
+    { id: "dyn-7", title: "حلول شابتر 17 داينمك (1) (1).pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1CVPFvs16HDKSgQC-t9J2zZeuHz7XHYsd" },
+    { id: "dyn-8", title: "اسئلة سابقة ديناميكا فيرست.pdf", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1eOirQOBkDO3ltz6Yma4L4jEVLITwV28W" }
+  ],
+  "auto_mech_drawing": [
+    { id: "mech-dr-1", title: "All about Manual drawing.pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1Na5dU2P0sMHotlcJi9eRJ4lAfon9mc_4" },
+    { id: "mech-dr-2", title: "تلخيص رسم يدوي.pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1W7_K1O7l2oM_wOmBxMv-UxQIRnGTZW6S" },
+    { id: "mech-dr-3", title: "تمارين رسم ميكانيكي.pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1wejF6bd4Xkho919bJjtMqzli2ANcpBY9" }
+  ],
+  "engineering_drawing": [
+    { id: "eng-dr-1", title: "تمارين أوتوكاد .pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1JX1G4WL3ZVGwsB-s86aqsh8wZuQulwPW" },
+    { id: "eng-dr-2", title: "1.02.pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1F4jGz8ciT1hliIjknfTH0iPL1Bob-3Qy" },
+    { id: "eng-dr-3", title: "تمارين الرسم الهندسي المعتمدة.pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1-1kMdPdkMdkQZRKt8YaskYEcPVK6DxuO" },
+    { id: "eng-dr-4", title: "Assignment 5.pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1ZqAustIAmCG9SKJZMOVbw46akX8GQ6h-" },
+    { id: "eng-dr-5", title: "Assignment 4.pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1EfGG0MlObnyM4_88ORgDmQNxDCaDejiE" },
+    { id: "eng-dr-6", title: "Assignment 3.pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1SM49opVz5jIiC7atVfDJmYFxGYwh2_SP" },
+    { id: "eng-dr-7", title: "Assignment 2 (1).pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1NYAXgIBqXaoh0_X0zucuUaPnMA-I9Y-0" }
+  ],
+  "e_electromagnetics": [
+    { id: "em-1", title: "شرح+دفتر كهرومغناطيسية.pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1keGNZHQiHaL76VyImVyTah2VrlpQiD5v" },
+    { id: "em-2", title: "كتاب كهرو (spu .. 1).pdf", type: "book", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=14qOlaR6vN82k9MppAERk8SK9CPfVp7Rv" },
+    { id: "em-3", title: "اسئلة الكويز.pdf", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1-d1K3jIFXe-V7Pg6O3g3WbADr1CFqHiu" },
+    { id: "em-4", title: "ميد كهرو صيفي (SPU).pdf", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=178X-5jpCCAZI3Oa4qY2Fl9C3119y06Gz" },
+    { id: "em-5", title: "ميد كهرو 1 د.امجد 2024-2025.pdf", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1O9ynv5WR4GthyGMN8t6OU9E5IEjNaNqk" },
+    { id: "em-6", title: "سنوات كهرو منوعة(ورقي).pdf", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=11yA3vJwVdKRGilp9AU8_KzLYAAa7UFO_" },
+    { id: "em-7", title: "فاينل 1.pdf", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1CSySHLi96OySdCFLaH8yhhDXV0nbOdSW" },
+    { id: "em-8", title: "اسئلة ميد.pdf", type: "exam", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1acOUxq3_aoPoI4gi5b2D9WabvY-3QmOY" }
+  ],
+  "ce_surveying": [
+    { id: "sur-1", title: "ملخص مادة المساحة (ميد+فاينال)", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1SrLArF8gzHy62mgvVBLmbFwDotmNEwmf" },
+    { id: "sur-2", title: "دفتر الطالبة فاطمة عودة مساحة.pdf", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1FSNG9NIVfKGjvQaE70NPRgzmariBw2dQ" }
+  ],
+  "ce_surveying_lab": [
+    { id: "sur-l-1", title: "ملخص مادة مختبر المساحة (ميد+فاينال)", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1rP0a71_BNMH-cVG-2vYrIoUugvne-8V1" },
+    { id: "sur-l-2", title: "تقارير مادة مختبر المساحة", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/open?id=1NPNtj-Tben-HFLZn_9jrPbiRnkXVHX_H" }
+  ],
 };
 
 // Instructor IDs assigned per course (references faculty[].id)
 export const instructorsByCourse: Record<string, string[]> = {
   c1: ["1", "7"],          // Data Structures — AI prof + Embedded prof
   c2: ["1", "7"],          // OS
-  c3: ["2"],               // Circuit Analysis
   c4: ["3", "8"],          // Statics
   c5: ["4"],               // Thermodynamics
   c6: ["1"],               // Calculus (placeholder)

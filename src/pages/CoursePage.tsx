@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Download, FileText, BookOpen,
@@ -6,14 +6,12 @@ import {
   ExternalLink, Share2, Youtube, MessageCircle,
   Book as BookIcon, ClipboardList, Video
 } from "lucide-react";
-import {
-  courses, resourcesByCourse, instructorsByCourse,
-  faculty, type Resource
-} from "@/data/mockData";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { cn } from "@/lib/utils";
 import MaterialList from "@/components/MaterialList";
 import { motion, AnimatePresence } from "framer-motion";
+import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
 
 
 
@@ -27,11 +25,65 @@ export default function CoursePage() {
   const [activeTab, setActiveTab] = useState<TabType | null>(null);
   const [showInstructors, setShowInstructors] = useState(false);
 
-  const course = courses.find((c) => c.id === id);
-  const resources = resourcesByCourse[id ?? ""] ?? [];
-  const instructorIds = instructorsByCourse[id ?? ""] || [];
-  const courseInstructors = (instructorIds || [])?.map(insId => faculty?.find(f => f.id === insId)).filter(Boolean) as typeof faculty;
-  const simpleInstructors = course?.instructors || [];
+  // Supabase State
+  const [course, setCourse] = useState<any>(null);
+  const [resources, setResources] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchCourseData() {
+      if (!id) return;
+      try {
+        setIsLoading(true);
+        
+        // Fetch course
+        const { data: courseData, error: courseError } = await supabase
+          .from("courses")
+          .select("*")
+          .eq("id", id)
+          .single();
+
+        if (courseError) throw courseError;
+
+        // Map course data
+        const mappedCourse = {
+          ...courseData,
+          nameAr: courseData.name_ar || courseData.nameAr || "",
+          name: courseData.name_en || courseData.nameEn || "",
+          department: courseData.department || "",
+          code: courseData.code || "",
+          hours: courseData.hours || 3,
+          instructors: courseData.instructors || []
+        };
+        setCourse(mappedCourse);
+
+        // Fetch resources
+        const { data: resData, error: resError } = await supabase
+          .from("resources")
+          .select("*")
+          .eq("course_id", id);
+
+        if (resError) throw resError;
+        setResources(resData || []);
+
+      } catch (err) {
+        console.error("Error fetching course data:", err);
+        toast.error(isAr ? "خطأ في تحميل بيانات المادة" : "Error loading course data");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchCourseData();
+  }, [id, isAr]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
   if (!course) {
     return (
@@ -50,6 +102,9 @@ export default function CoursePage() {
     );
   }
 
+  const courseInstructors: any[] = [];
+  const simpleInstructors = course.instructors || [];
+
   const tabs: { id: TabType; labelAr: string; labelEn: string; icon: any; color: string }[] = [
     { id: 'videos', labelAr: "فيديوهات مرئية", labelEn: "Video Lessons", icon: Video, color: "#f43f5e" },
     { id: 'summaries', labelAr: "ملخصات ونوتات", labelEn: "Summaries", icon: ClipboardList, color: "#3b82f6" },
@@ -59,10 +114,10 @@ export default function CoursePage() {
 
   const getFilteredResources = () => {
     switch (activeTab) {
-      case 'videos': return resources.filter(r => r.type === "video");
-      case 'summaries': return resources.filter(r => r.type === "summary");
-      case 'pastPapers': return resources.filter(r => r.type === "exam");
-      case 'textbook': return resources.filter(r => r.type === "book");
+      case 'videos': return resources.filter(r => (r.category === "video" || r.type === "video"));
+      case 'summaries': return resources.filter(r => (r.category === "summary" || r.type === "summary"));
+      case 'pastPapers': return resources.filter(r => (r.category === "exam" || r.type === "exam"));
+      case 'textbook': return resources.filter(r => (r.category === "book" || r.type === "book"));
       default: return [];
     }
   };

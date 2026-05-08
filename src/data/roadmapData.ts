@@ -84,6 +84,14 @@ export const roadmapNodes: RoadmapNode[] = [
   // Projects
   { id: "ce_project1", prerequisites: [], corequisites: [], level: 5, position: { x: 75, y: 85 }, category: "civil", fallbackName: "Graduation Project 1", fallbackNameAr: "مشروع 1" },
   { id: "ce_project2", prerequisites: ["ce_project1"], corequisites: [], level: 6, position: { x: 90, y: 85 }, category: "civil", fallbackName: "Graduation Project 2", fallbackNameAr: "مشروع 2" },
+
+  // --- Chemical Engineering Track (الكيميائية) ---
+  { id: "m_principles_che", prerequisites: ["chem101"], corequisites: [], level: 1, position: { x: 30, y: 65 }, category: "chemical", fallbackName: "Principles of ChE", fallbackNameAr: "مبادئ الهندسة الكيميائية" },
+  { id: "m_balances", prerequisites: ["m_principles_che"], corequisites: [], level: 2, position: { x: 45, y: 65 }, category: "chemical", fallbackName: "Material & Energy Balances", fallbackNameAr: "موازنات المادة والطاقة" },
+  { id: "m_thermo_che", prerequisites: ["m_balances"], corequisites: [], level: 3, position: { x: 60, y: 65 }, category: "chemical", fallbackName: "ChE Thermodynamics", fallbackNameAr: "ديناميكا حرارية كيميائية" },
+  { id: "m_reaction_eng1", prerequisites: ["m_thermo_che"], corequisites: [], level: 4, position: { x: 75, y: 65 }, category: "chemical", fallbackName: "Reaction Engineering", fallbackNameAr: "هندسة التفاعلات" },
+  { id: "m_unit_ops", prerequisites: ["m_reaction_eng1"], corequisites: [], level: 5, position: { x: 90, y: 65 }, category: "chemical", fallbackName: "Unit Operations", fallbackNameAr: "عمليات موحدة" },
+  { id: "m_plant_design", prerequisites: ["m_unit_ops"], corequisites: [], level: 6, position: { x: 105, y: 65 }, category: "chemical", fallbackName: "Plant Design", fallbackNameAr: "تصميم مصانع" },
 ];
 
 export const activeRoadmap = roadmapNodes;

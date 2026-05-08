@@ -52,6 +52,7 @@ export default function AdminDashboard() {
   const [editingItem, setEditingItem] = useState<any>(null);
   const [uploadedUrls, setUploadedUrls] = useState<Record<string, string>>({});
   const [menuItems, setMenuItems] = useState<any[]>([]);
+  const [buildingFloors, setBuildingFloors] = useState<any[]>([]);
 
   // Supabase Data State
   const [data, setData] = useState<any>({
@@ -151,8 +152,10 @@ export default function AdminDashboard() {
         study_plan_url: item.study_plan_url || "",
         banner_url: item.banner_url || ""
       });
+      setBuildingFloors(item.floors || []);
     } else {
       setUploadedUrls({});
+      setBuildingFloors([]);
     }
 
     setIsModalOpen(true);
@@ -230,6 +233,7 @@ export default function AdminDashboard() {
     if (modalType === "buildings") {
       // Handle featured checkbox (FormData only includes it if checked)
       payload.is_featured = formData.get("is_featured") === "on";
+      payload.floors = buildingFloors;
 
       // Clean up deprecated tags
       delete payload.tag_en;
@@ -830,6 +834,100 @@ WHERE email = 'YOUR_EMAIL';`}
                         {ar ? "ظهور في الصفحة الرئيسية (مميز)" : "Show on Home Page (Featured)"}
                       </label>
                     </div>
+
+                    {/* Floor Management Section */}
+                    <div className="md:col-span-2 space-y-4 pt-6 border-t border-white/10 mt-4">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                          <Building2 className="w-4 h-4" />
+                          {ar ? "إدارة الطوابق والأقسام" : "Floor & Section Management"}
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => setBuildingFloors([...buildingFloors, { name: "", right: "", left: "" }])}
+                          className="px-3 py-1.5 bg-primary/10 text-primary hover:bg-primary/20 rounded-lg text-xs font-bold transition-colors flex items-center gap-1"
+                        >
+                          <Plus className="w-3 h-3" />
+                          {ar ? "إضافة طابق" : "Add Floor"}
+                        </button>
+                      </div>
+
+                      <div className="space-y-4">
+                        {buildingFloors.map((floor, idx) => (
+                          <div key={idx} className="p-5 bg-white/5 rounded-3xl border border-white/10 relative group space-y-4">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-black text-primary uppercase tracking-widest">
+                                {ar ? `الطابق #${idx + 1}` : `Floor #${idx + 1}`}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setBuildingFloors(buildingFloors.filter((_, i) => i !== idx))}
+                                className="p-2 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                              <div className="md:col-span-1">
+                                <label className="text-[10px] font-black text-muted-foreground uppercase mb-1 block">
+                                  {ar ? "اسم الطابق (مثلاً: الطابق الأول)" : "Floor Name (e.g. 1st Floor)"}
+                                </label>
+                                <input
+                                  value={floor.name}
+                                  onChange={(e) => {
+                                    const newFloors = [...buildingFloors];
+                                    newFloors[idx].name = e.target.value;
+                                    setBuildingFloors(newFloors);
+                                  }}
+                                  placeholder={ar ? "الطابق..." : "Floor..."}
+                                  className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-sm font-bold"
+                                />
+                              </div>
+                              <div className="md:col-span-1">
+                                <label className="text-[10px] font-black text-emerald-500 uppercase mb-1 block">
+                                  {ar ? "الجهة اليمنى" : "Right Side"}
+                                </label>
+                                <textarea
+                                  value={floor.right}
+                                  onChange={(e) => {
+                                    const newFloors = [...buildingFloors];
+                                    newFloors[idx].right = e.target.value;
+                                    setBuildingFloors(newFloors);
+                                  }}
+                                  placeholder={ar ? "ماذا يوجد في اليمين؟" : "What's on the right?"}
+                                  rows={2}
+                                  className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2 text-xs font-bold resize-none"
+                                />
+                              </div>
+                              <div className="md:col-span-1">
+                                <label className="text-[10px] font-black text-blue-500 uppercase mb-1 block">
+                                  {ar ? "الجهة اليسرى" : "Left Side"}
+                                </label>
+                                <textarea
+                                  value={floor.left}
+                                  onChange={(e) => {
+                                    const newFloors = [...buildingFloors];
+                                    newFloors[idx].left = e.target.value;
+                                    setBuildingFloors(newFloors);
+                                  }}
+                                  placeholder={ar ? "ماذا يوجد في اليسار؟" : "What's on the left?"}
+                                  rows={2}
+                                  className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2 text-xs font-bold resize-none"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+
+                        {buildingFloors.length === 0 && (
+                          <div className="py-10 text-center border-2 border-dashed border-white/5 rounded-[2rem] opacity-30">
+                            <Building2 className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
+                            <p className="text-xs font-bold">{ar ? "لا يوجد طوابق مضافة بعد" : "No floors defined yet"}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </>
                 )}
 
@@ -1153,6 +1251,14 @@ function Input({ label, name, type = "text", defaultValue }: { label: string, na
 }
 
 function TableLayout({ headers, items, onEdit, onDelete, ar, isLoading }: any) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  // Reset to first page when items change (e.g. searching or switching tabs)
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [items.length]);
+
   if (isLoading) {
     return (
       <div className="py-20 text-center flex flex-col items-center justify-center gap-3">
@@ -1170,31 +1276,92 @@ function TableLayout({ headers, items, onEdit, onDelete, ar, isLoading }: any) {
     );
   }
 
+  const totalPages = Math.ceil(items.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentItems = items.slice(startIndex, startIndex + itemsPerPage);
+
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border/50 bg-card shadow-sm">
-      <table className="w-full text-sm text-left rtl:text-right">
-        <thead className="text-xs text-muted-foreground uppercase bg-surface/80 border-b border-border/50">
-          <tr>
-            {headers.map((h: string, i: number) => (
-              <th key={i} className="px-6 py-5 font-black">{h}</th>
-            ))}
-            <th className="px-6 py-5 font-black text-center">{ar ? "الإجراءات" : "Actions"}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item: any) => (
-            <tr key={item.id} className="border-b border-border/30 hover:bg-surface/40 transition-colors">
-              <td className="px-6 py-4 font-bold text-base">{item.col1}</td>
-              <td className="px-6 py-4 font-semibold text-muted-foreground">{item.col2}</td>
-              <td className="px-6 py-4 font-semibold text-muted-foreground">{item.col3}</td>
-              <td className="px-6 py-4 flex justify-center gap-2">
-                <button onClick={() => onEdit(item)} className="p-2.5 text-blue-500 bg-blue-500/10 hover:bg-blue-500/20 rounded-xl transition-colors"><Edit className="w-4 h-4" /></button>
-                <button onClick={() => onDelete(item)} className="p-2.5 text-red-500 bg-red-500/10 hover:bg-red-500/20 rounded-xl transition-colors"><Trash2 className="w-4 h-4" /></button>
-              </td>
+    <div className="space-y-4">
+      <div className="overflow-x-auto rounded-2xl border border-border/50 bg-card shadow-sm">
+        <table className="w-full text-sm text-left rtl:text-right">
+          <thead className="text-xs text-muted-foreground uppercase bg-surface/80 border-b border-border/50">
+            <tr>
+              {headers.map((h: string, i: number) => (
+                <th key={i} className="px-6 py-5 font-black">{h}</th>
+              ))}
+              <th className="px-6 py-5 font-black text-center">{ar ? "الإجراءات" : "Actions"}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {currentItems.map((item: any) => (
+              <tr key={item.id} className="border-b border-border/30 hover:bg-surface/40 transition-colors">
+                <td className="px-6 py-4 font-bold text-base">{item.col1}</td>
+                <td className="px-6 py-4 font-semibold text-muted-foreground">{item.col2}</td>
+                <td className="px-6 py-4 font-semibold text-muted-foreground">{item.col3}</td>
+                <td className="px-6 py-4 flex justify-center gap-2">
+                  <button onClick={() => onEdit(item)} className="p-2.5 text-blue-500 bg-blue-500/10 hover:bg-blue-500/20 rounded-xl transition-colors"><Edit className="w-4 h-4" /></button>
+                  <button onClick={() => onDelete(item)} className="p-2.5 text-red-500 bg-red-500/10 hover:bg-red-500/20 rounded-xl transition-colors"><Trash2 className="w-4 h-4" /></button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2 py-4 border-t border-border/30">
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+            {ar 
+              ? `عرض ${startIndex + 1} - ${Math.min(startIndex + itemsPerPage, items.length)} من أصل ${items.length}` 
+              : `Showing ${startIndex + 1} - ${Math.min(startIndex + itemsPerPage, items.length)} of ${items.length}`}
+          </p>
+          
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+              disabled={currentPage === 1}
+              className="p-2 rounded-lg bg-surface border border-border disabled:opacity-30 transition-all hover:bg-accent/10"
+            >
+              <X className={cn("w-4 h-4 rotate-45", ar ? "rotate-[225deg]" : "")} />
+            </button>
+
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => {
+                // Show first, last, and pages around current
+                if (page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1)) {
+                  return (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={cn(
+                        "w-9 h-9 rounded-lg text-xs font-black transition-all",
+                        currentPage === page 
+                          ? "bg-primary text-white shadow-lg shadow-primary/20" 
+                          : "bg-surface border border-border text-muted-foreground hover:border-primary/50"
+                      )}
+                    >
+                      {page}
+                    </button>
+                  );
+                }
+                if (page === currentPage - 2 || page === currentPage + 2) {
+                  return <span key={page} className="px-1 text-muted-foreground">...</span>;
+                }
+                return null;
+              })}
+            </div>
+
+            <button
+              onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+              disabled={currentPage === totalPages}
+              className="p-2 rounded-lg bg-surface border border-border disabled:opacity-30 transition-all hover:bg-accent/10"
+            >
+              <Plus className={cn("w-4 h-4 rotate-45", ar ? "rotate-[-45deg]" : "")} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -85,19 +85,23 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
         <div className="relative p-6 md:p-8 flex flex-col items-center justify-center border-b border-sidebar-border/50 overflow-hidden">
           {/* Background Decorative Glow */}
           <div className="absolute inset-0 bg-gradient-to-b from-accent/5 to-transparent pointer-events-none" />
-          
-          <div className="relative h-14 w-32 md:h-16 md:w-40 rounded-2xl bg-white/5 border border-white/10 shadow-xl flex items-center justify-center p-3 backdrop-blur-md">
+
+          <Link
+            to="/"
+            className="relative h-14 w-32 md:h-16 md:w-40 rounded-2xl bg-white/5 border border-white/10 shadow-xl flex items-center justify-center p-3 backdrop-blur-md hover:bg-white/10 transition-all active:scale-95 group/logo"
+            title="Murshid Dashboard"
+          >
             <img
-              src="/rs.png?v=2"
+              src="/rs.png"
               alt="Murshid Logo"
-              className="w-full h-full object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.15)]"
+              className="w-full h-full object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.15)] group-hover/logo:scale-105 transition-transform"
               loading="eager"
               decoding="async"
             />
-          </div>
-          
+          </Link>
+
           {/* Close button for mobile - moved to top corner */}
-          <button 
+          <button
             onClick={() => onOpenChange(false)}
             className="absolute top-4 end-4 md:hidden p-2 rounded-xl hover:bg-accent/10 text-sidebar-foreground transition-colors"
             aria-label="Close Menu"
@@ -211,5 +215,3 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
 Sidebar.displayName = "Sidebar";
 
 export default Sidebar;
-
-

@@ -17,7 +17,7 @@ export default function BrandedLoader() {
           style={{ willChange: "opacity" }}
           className="absolute inset-0 rounded-full bg-accent blur-[60px] md:blur-[100px]"
         />
-        
+
         <motion.div
           animate={{
             scale: [1, 1.05, 1],
@@ -31,8 +31,8 @@ export default function BrandedLoader() {
           className="relative h-24 w-24 rounded-[2rem] bg-gradient-to-br from-primary via-accent to-primary p-[2px] shadow-[0_0_50px_hsl(var(--accent)/0.3)]"
         >
           <div className="flex h-full w-full items-center justify-center rounded-[calc(2rem-2px)] bg-sidebar">
-            <motion.span 
-              animate={{ 
+            <motion.span
+              animate={{
                 textShadow: [
                   "0 0 10px hsl(var(--accent)/0.5)",
                   "0 0 20px hsl(var(--accent)/0.8)",
@@ -47,7 +47,7 @@ export default function BrandedLoader() {
           </div>
         </motion.div>
       </div>
-      
+
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}

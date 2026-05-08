@@ -109,6 +109,7 @@ INSERT INTO public.courses (id, code, name, name_ar, hours, department, category
 ('english101', 'ENG 101', 'English Communication Skills I', 'اللغة الإنجليزية 1', 3, 'General', 'english'),
 ('english102', 'ENG 102', 'English Communication Skills II', 'اللغة الإنجليزية 2', 3, 'General', 'english'),
 ('c3', 'EE 241', 'Circuit Analysis I', 'تحليل الدوائر 1', 3, 'Electrical Engineering', 'physics'),
+('e2', 'EE 202', 'Electric Circuits II', 'دوائر كهربائية 2', 3, 'Electrical Engineering', 'physics'),
 ('c5', 'ME 221', 'Thermodynamics', 'الديناميكا الحرارية', 3, 'Mechanical Engineering', 'physics'),
 ('c7', 'CHE 201', 'Mass & Energy Balances', 'موازين المادة والطاقة', 3, 'Chemical Engineering', 'physics'),
 ('c8', 'IE 301', 'Operations Research', 'بحوث العمليات', 3, 'Industrial Engineering', 'math'),
@@ -157,14 +158,19 @@ INSERT INTO public.course_resources (id, course_id, title, type, uploader, size,
 -- PHYS 102 (p102)
 ('p2-v1', 'p102', 'شرح الدكتور أحمد عوض الله - فيزياء 102', 'video', 'د. أحمد عوض الله', 'Playlist', 'https://youtube.com/playlist?list=PLxRkgs4bYI6_pOSOfl-JPRTxgziqUnWtP'),
 ('p2-v2', 'p102', 'شرح الأستاذ وسيم الحوامدة - فيزياء 2', 'video', 'أ. وسيم الحوامدة', 'Playlist', 'https://youtube.com/playlist?list=PL6H-waMaCjslq5jI461s9JUfwJ5IIWZYd&si=S8rwqMbYtJqzfgOi'),
-('p2-e1', 'p102', 'ميد 2021 ورقي - سنافر البوليتكنك', 'exam', 'Admin', 'N/A', 'https://drive.google.com/uc?export=download&id=1Y97pxQ97oChYTfowr1kaCukR0Lkz1GP0')
+('p2-e1', 'p102', 'ميد 2021 ورقي - سنافر البوليتكنك', 'exam', 'Admin', 'N/A', 'https://drive.google.com/uc?export=download&id=1Y97pxQ97oChYTfowr1kaCukR0Lkz1GP0'),
+-- Circuit Analysis I (c3)
+('c3-v1', 'c3', 'شرح محمود من CNE - تحليل الدوائر 1', 'video', 'م. محمود (CNE)', 'Playlist', 'https://youtu.be/e9Ss8qFsuhk?si=4AaCLlz-51aoh5h4'),
+('c3-v2', 'c3', 'شرح المصري - تحليل الدوائر 1', 'video', 'المصري', 'Playlist', 'https://youtu.be/IBvXO-UU4l8?si=X2sQM6vm286afbIm'),
+('c3-v3', 'c3', 'شرح رامي حسن - تحليل الدوائر 1', 'video', 'رامي حسن', 'Playlist', 'https://youtu.be/j2PE4JsyJ8c?si=mxf92Jcikc6NvUlK'),
+-- Electric Circuits II (e2)
+('e2-v1', 'e2', 'شرح أحمد خواجا - دوائر كهربائية 2', 'video', 'أحمد خواجا', 'Video', 'https://youtu.be/LXfplIyFEpI?si=0IFCcR_vLUznRWDi')
 -- ... (More resources would follow, but this covers the structure and initial samples)
 ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, type = EXCLUDED.type, uploader = EXCLUDED.uploader, size = EXCLUDED.size, url = EXCLUDED.url;
 
 -- Insert Course-Instructor relationships
 INSERT INTO public.course_instructors (course_id, faculty_id) VALUES
 ('programming_cpp', '1'),
-('c3', '2'),
 ('c4', '3'),
 ('c4', '8'),
 ('c5', '4'),

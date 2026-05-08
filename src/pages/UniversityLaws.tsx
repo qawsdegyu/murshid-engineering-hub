@@ -20,18 +20,28 @@ import { toast } from "sonner";
 export default function UniversityLaws() {
   const { lang, t } = usePreferences();
   const [searchQuery, setSearchQuery] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
-  const filteredLaws = useMemo(() => {
-    if (!searchQuery) return universityLaws;
+  const allQuestions = useMemo(() => {
+    const flattened: any[] = [];
+    filteredLaws.forEach(section => {
+      section.questions.forEach(q => {
+        flattened.push({ ...q, sectionTitle: section.title });
+      });
+    });
+    return flattened;
+  }, [filteredLaws]);
 
-    return universityLaws.map(section => ({
-      ...section,
-      questions: section.questions.filter(q => 
-        q.question.includes(searchQuery) || q.answer.includes(searchQuery)
-      )
-    })).filter(section => section.questions.length > 0);
+  // Reset page when searching
+  useMemo(() => {
+    setCurrentPage(1);
   }, [searchQuery]);
+
+  const totalPages = Math.ceil(allQuestions.length / itemsPerPage);
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentQuestions = allQuestions.slice(indexOfFirstItem, indexOfLastItem);
 
   const copyToClipboard = () => {
     const text = universityLaws.map(section => 
@@ -97,7 +107,7 @@ export default function UniversityLaws() {
           { 
             icon: <GraduationCap className="w-5 h-5 text-success" />, 
             label: lang === 'ar' ? 'إجمالي الأسئلة' : 'Total Questions', 
-            value: '66 سؤال' 
+            value: `${allQuestions.length} سؤال` 
           }
         ].map((stat, i) => (
           <motion.div
@@ -136,66 +146,72 @@ export default function UniversityLaws() {
 
       {/* Laws Content */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Navigation Sidebar (Desktop) */}
-        <div className="hidden lg:block lg:col-span-3 space-y-2 sticky top-48 self-start">
-          <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4 px-2">
-            {lang === 'ar' ? 'فهرس الأقسام' : 'Sections Menu'}
-          </h3>
-          {universityLaws.map((section, idx) => (
-            <button
-              key={idx}
-              onClick={() => {
-                const el = document.getElementById(`section-${idx}`);
-                el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }}
-              className="w-full text-start px-4 py-3 rounded-xl hover:bg-surface border border-transparent hover:border-border/50 transition-all group flex items-center gap-3"
-            >
-              <div className="w-1.5 h-1.5 rounded-full bg-accent/30 group-hover:bg-accent transition-colors" />
-              <span className="text-sm font-bold text-foreground/70 group-hover:text-foreground transition-colors truncate">
-                {section.title}
-              </span>
-            </button>
-          ))}
-        </div>
+        {/* Navigation Sidebar (Desktop) - Hide when searching or if few results */}
+        {!searchQuery && (
+          <div className="hidden lg:block lg:col-span-3 space-y-2 sticky top-48 self-start">
+            <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4 px-2">
+              {lang === 'ar' ? 'فهرس الأقسام' : 'Sections Menu'}
+            </h3>
+            {universityLaws.map((section, idx) => (
+              <button
+                key={idx}
+                onClick={() => {
+                  // Since we have pagination, scrolling to section might need to go to specific page
+                  // For now, keep it simple or just scroll if visible
+                  const el = document.getElementById(`section-${idx}`);
+                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  else toast.info(lang === 'ar' ? 'هذا القسم في صفحة أخرى' : 'This section is on another page');
+                }}
+                className="w-full text-start px-4 py-3 rounded-xl hover:bg-surface border border-transparent hover:border-border/50 transition-all group flex items-center gap-3"
+              >
+                <div className="w-1.5 h-1.5 rounded-full bg-accent/30 group-hover:bg-accent transition-colors" />
+                <span className="text-sm font-bold text-foreground/70 group-hover:text-foreground transition-colors truncate">
+                  {section.title}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Accordion List */}
         <motion.div 
-          className="lg:col-span-9 space-y-12"
+          className={cn("space-y-8", searchQuery ? "lg:col-span-12" : "lg:col-span-9")}
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
-          {filteredLaws.length > 0 ? (
-            filteredLaws.map((section, sectionIdx) => (
-              <motion.section 
-                key={sectionIdx} 
-                id={`section-${sectionIdx}`}
-                variants={itemVariants}
-                className="space-y-6"
-              >
-                <div className="flex items-center gap-4 mb-2">
-                  <div className="h-8 w-1.5 rounded-full bg-accent shadow-[0_0_15px_hsl(var(--accent)/0.5)]" />
-                  <h2 className="text-xl md:text-2xl font-black text-foreground font-['Cairo']">
-                    {section.title}
-                  </h2>
-                </div>
-
-                <div className="space-y-3">
-                  <Accordion type="single" collapsible className="w-full space-y-3">
-                    {section.questions.map((q) => (
+          {currentQuestions.length > 0 ? (
+            <div className="space-y-4">
+              <Accordion type="single" collapsible className="w-full space-y-4">
+                <AnimatePresence mode="popLayout">
+                  {currentQuestions.map((q, idx) => (
+                    <motion.div
+                      key={q.id}
+                      layout
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.2 }}
+                    >
                       <AccordionItem 
-                        key={q.id} 
                         value={q.id}
                         className="border border-border/50 bg-surface/30 rounded-2xl px-4 overflow-hidden hover:border-accent/30 transition-colors duration-300"
                       >
                         <AccordionTrigger className="hover:no-underline py-4 text-start group">
-                          <div className="flex items-start gap-4">
-                            <span className="flex-shrink-0 w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent text-xs font-black">
-                              {q.id.replace('q', '')}
-                            </span>
-                            <span className="text-sm md:text-base font-bold text-foreground/90 group-hover:text-foreground leading-relaxed">
-                              {q.question}
-                            </span>
+                          <div className="flex flex-col gap-2 w-full">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] font-black uppercase tracking-widest text-accent bg-accent/5 px-2 py-0.5 rounded-md border border-accent/10">
+                                {q.sectionTitle}
+                              </span>
+                            </div>
+                            <div className="flex items-start gap-4">
+                              <span className="flex-shrink-0 w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent text-xs font-black">
+                                {idx + 1 + (currentPage - 1) * itemsPerPage}
+                              </span>
+                              <span className="text-sm md:text-base font-bold text-foreground/90 group-hover:text-foreground leading-relaxed">
+                                {q.question}
+                              </span>
+                            </div>
                           </div>
                         </AccordionTrigger>
                         <AccordionContent className="pb-6 pt-2">
@@ -207,11 +223,63 @@ export default function UniversityLaws() {
                           </div>
                         </AccordionContent>
                       </AccordionItem>
-                    ))}
-                  </Accordion>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </Accordion>
+
+              {/* Pagination Controls */}
+              {totalPages > 1 && (
+                <div className="flex flex-col items-center gap-6 pt-12">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        setCurrentPage(prev => Math.max(1, prev - 1));
+                        window.scrollTo({ top: 400, behavior: 'smooth' });
+                      }}
+                      disabled={currentPage === 1}
+                      className="p-3 rounded-xl bg-surface border border-border text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                    >
+                      <ChevronRight className={cn("w-5 h-5", lang === 'ar' ? "" : "rotate-180")} />
+                    </button>
+
+                    <div className="flex items-center gap-1.5 px-3 overflow-x-auto max-w-[200px] md:max-w-none no-scrollbar">
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => {
+                        const isActive = currentPage === page;
+                        return (
+                          <button
+                            key={page}
+                            onClick={() => {
+                              setCurrentPage(page);
+                              window.scrollTo({ top: 400, behavior: 'smooth' });
+                            }}
+                            className={cn(
+                              "min-w-[40px] h-10 rounded-xl font-black text-sm transition-all shrink-0",
+                              isActive
+                                ? "bg-accent text-accent-foreground shadow-lg shadow-accent/20 scale-110"
+                                : "bg-surface border border-border text-muted-foreground hover:border-accent/40"
+                            )}
+                          >
+                            {page}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        setCurrentPage(prev => Math.min(totalPages, prev + 1));
+                        window.scrollTo({ top: 400, behavior: 'smooth' });
+                      }}
+                      disabled={currentPage === totalPages}
+                      className="p-3 rounded-xl bg-surface border border-border text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                    >
+                      <ChevronLeft className={cn("w-5 h-5", lang === 'ar' ? "" : "rotate-180")} />
+                    </button>
+                  </div>
                 </div>
-              </motion.section>
-            ))
+              )}
+            </div>
           ) : (
             <div className="text-center py-20 bg-surface/30 rounded-3xl border border-dashed border-border">
               <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-20" />

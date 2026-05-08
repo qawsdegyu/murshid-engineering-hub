@@ -57,11 +57,13 @@ export default function Intro({ onFinish }: IntroProps) {
               className="absolute inset-0 rounded-full bg-accent/40 blur-3xl"
             />
             <motion.div
-              animate={{ boxShadow: [
-                "0 0 0 0 hsl(46 65% 52% / 0.6), 0 0 60px hsl(46 65% 52% / 0.4)",
-                "0 0 0 22px hsl(46 65% 52% / 0), 0 0 90px hsl(46 65% 52% / 0.7)",
-                "0 0 0 0 hsl(46 65% 52% / 0), 0 0 60px hsl(46 65% 52% / 0.4)",
-              ]}}
+              animate={{
+                boxShadow: [
+                  "0 0 0 0 hsl(46 65% 52% / 0.6), 0 0 60px hsl(46 65% 52% / 0.4)",
+                  "0 0 0 22px hsl(46 65% 52% / 0), 0 0 90px hsl(46 65% 52% / 0.7)",
+                  "0 0 0 0 hsl(46 65% 52% / 0), 0 0 60px hsl(46 65% 52% / 0.4)",
+                ]
+              }}
               transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
               className="relative h-28 w-28 md:h-36 md:w-36 rounded-full grid place-items-center bg-gradient-to-br from-primary via-primary/80 to-primary/60 ring-2 ring-accent/60"
             >
