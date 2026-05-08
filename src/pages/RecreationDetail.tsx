@@ -1,5 +1,7 @@
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import * as LucideIcons from "lucide-react";
 import {
   ArrowLeft, MapPin, Clock, Phone, Navigation, ImagePlus,
   UtensilsCrossed, Coffee, Dumbbell, ListOrdered,
@@ -12,15 +14,84 @@ import {
   type RecCategory,
 } from "@/data/recreation";
 import { usePreferences } from "@/contexts/PreferencesContext";
+import { supabase } from "@/lib/supabase";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const iconMap = { UtensilsCrossed, Coffee, Dumbbell };
+const iconMap: any = { UtensilsCrossed, Coffee, Dumbbell };
+
+const LucideIcon = ({ name, ...props }: { name: string; [key: string]: any }) => {
+  const Icon = (LucideIcons as any)[name] || (LucideIcons as any)[name.charAt(0).toUpperCase() + name.slice(1)] || HelpCircle;
+  return <Icon {...props} />;
+};
+
+const { HelpCircle } = LucideIcons;
 
 export default function RecreationDetail() {
   const { category, placeId } = useParams();
   const nav = useNavigate();
   const { lang, dir } = usePreferences();
 
-  const place = recPlaces.find(p => p.id === placeId && p.category === category);
+  const [place, setPlace] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchPlace() {
+      try {
+        setIsLoading(true);
+        // Try fetching from Supabase first
+        const { data, error } = await supabase
+          .from("recreation_places")
+          .select("*")
+          .eq("id", placeId)
+          .single();
+
+        if (error || !data) {
+          // Fallback to local data
+          const localPlace = recPlaces.find(p => p.id === placeId && p.category === category);
+          if (localPlace) {
+            setPlace(localPlace);
+          }
+        } else {
+          // Map snake_case to UI expectations
+          setPlace({
+            id: data.id,
+            category: data.category,
+            name: data.name_en,
+            nameAr: data.name_ar,
+            description: data.description_en,
+            descriptionAr: data.description_ar,
+            distance: data.distance_en,
+            distanceAr: data.distance_ar,
+            priceLevel: data.price_level,
+            phone: data.phone,
+            mapsUrl: data.map_url,
+            imageUrl: data.image_url,
+            iconName: data.icon_name,
+            menu: data.menu || []
+          });
+        }
+      } catch (err) {
+        console.error("Error fetching place:", err);
+        const localPlace = recPlaces.find(p => p.id === placeId && p.category === category);
+        setPlace(localPlace);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    if (placeId) fetchPlace();
+  }, [placeId, category]);
+
+  if (isLoading) {
+    return (
+      <div className="max-w-4xl mx-auto px-6 py-20 space-y-8">
+        <Skeleton className="h-[40vh] w-full rounded-3xl" />
+        <Skeleton className="h-12 w-2/3" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    );
+  }
+
   if (!place) {
     return (
       <div className="text-center py-20">
@@ -39,6 +110,7 @@ export default function RecreationDetail() {
   const name = lang === "ar" ? place.nameAr : place.name;
   const desc = lang === "ar" ? place.descriptionAr : place.description;
   const dist = lang === "ar" ? place.distanceAr : place.distance;
+  const iconName = place.iconName || meta.icon;
 
   return (
     <motion.div
@@ -82,7 +154,7 @@ export default function RecreationDetail() {
         
         {/* Floating Category Icon - This is the "Shortcuts Icon" the user might be referring to */}
         <div className={`absolute bottom-8 ltr:left-8 rtl:right-8 h-16 w-16 md:h-24 md:w-24 rounded-2xl bg-white/10 backdrop-blur-xl grid place-items-center text-white shadow-2xl border border-white/20 ring-4 ring-white/10`}>
-          <Icon className="h-8 w-8 md:h-12 md:w-12" strokeWidth={1.5} />
+          <LucideIcon name={iconName} className="h-8 w-8 md:h-12 md:w-12" strokeWidth={1.5} />
         </div>
       </motion.section>
 
@@ -134,7 +206,7 @@ export default function RecreationDetail() {
                 className="flex items-center justify-between gap-4 py-3 sm:py-4"
               >
                 <span className="text-base sm:text-lg font-bold text-foreground flex-1 min-w-0">
-                  {lang === "ar" ? item.nameAr : item.name}
+                  {lang === "ar" ? (item.nameAr || item.name) : (item.name || item.nameAr)}
                 </span>
                 <span className="text-base sm:text-lg font-black text-accent tabular-nums shrink-0 bg-accent/5 px-2 py-1 rounded-md" dir="ltr">
                   {item.price.toFixed(2)} {lang === "ar" ? "د.أ" : "JOD"}

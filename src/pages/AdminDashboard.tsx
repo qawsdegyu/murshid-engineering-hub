@@ -8,7 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ShieldAlert, Users, Building2, Utensils, Edit, Trash2, Plus, X, Save,
   GraduationCap, BookOpen, Megaphone, Settings as SettingsIcon, LayoutTemplate, FileText,
-  Sparkles, Cpu, Terminal, RefreshCw, AlertCircle, LayoutDashboard
+  Sparkles, Cpu, Terminal, RefreshCw, AlertCircle, LayoutDashboard,
+  Database, Copy
 } from "lucide-react";
 import { performRAG, detectOllama, type AIResponse } from "@/services/ai-integration";
 import { toast } from "sonner";
@@ -50,6 +51,7 @@ export default function AdminDashboard() {
   const [modalType, setModalType] = useState<string | null>(shouldOpenModal ? initialTab : null);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [uploadedUrls, setUploadedUrls] = useState<Record<string, string>>({});
+  const [menuItems, setMenuItems] = useState<any[]>([]);
 
   // Supabase Data State
   const [data, setData] = useState<any>({
@@ -154,12 +156,14 @@ export default function AdminDashboard() {
     }
 
     setIsModalOpen(true);
+    setMenuItems(item?.menu || []);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingItem(null);
     setUploadedUrls({});
+    setMenuItems([]);
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -255,6 +259,20 @@ export default function AdminDashboard() {
     if (modalType === "majors") {
       // Keep snake_case keys
     }
+    if (modalType === "restaurants") {
+      // Ensure all fields are mapped correctly for Supabase
+      payload.name_en = payload.name_en;
+      payload.name_ar = payload.name_ar;
+      payload.description_en = payload.description_en;
+      payload.description_ar = payload.description_ar;
+      payload.distance_en = payload.distance_en;
+      payload.distance_ar = payload.distance_ar;
+      payload.price_level = parseInt(payload.price_level || "1");
+      payload.map_url = payload.map_url;
+      payload.icon_name = payload.icon_name;
+      payload.image_url = uploadedUrls.image_url || payload.image_url;
+      payload.menu = menuItems;
+    }
 
     console.log("SENDING PAYLOAD TO", tableName, ":", payload);
 
@@ -263,7 +281,17 @@ export default function AdminDashboard() {
       .upsert(editingItem ? { ...payload, id: editingItem.id } : payload);
 
     if (error) {
-      toast.error(ar ? `خطأ: ${error.message}` : `Error: ${error.message}`);
+      let message = error.message;
+      if (message.includes("column") && (message.includes("icon_name") || message.includes("menu"))) {
+        message = ar 
+          ? "يجب تحديث قاعدة البيانات! يرجى تشغيل ملف recreation_places_setup.sql في Supabase." 
+          : "Database migration required! Please run the recreation_places_setup.sql file in Supabase.";
+      } else if (message.includes("row level security")) {
+        message = ar
+          ? "ليس لديك صلاحية لإجراء هذا التغيير. تأكد من أن حسابك مسجل كـ Admin في جدول profiles."
+          : "Permission denied (RLS). Ensure your account is marked as 'is_admin = true' in the profiles table.";
+      }
+      toast.error(ar ? `خطأ: ${message}` : `Error: ${message}`);
       console.error("SUPABASE SAVE ERROR DETAILS:", error);
     } else {
       toast.success(ar ? "تم الحفظ بنجاح!" : "Saved successfully!");
@@ -677,6 +705,43 @@ export default function AdminDashboard() {
                   <Save className="w-5 h-5" />
                   {ar ? "حفظ إعدادات النظام" : "Save Global Settings"}
                 </button>
+
+                {/* SQL Migration Helper */}
+                <div className="mt-12 p-6 rounded-3xl bg-amber-500/5 border border-amber-500/20 space-y-4">
+                  <div className="flex items-center gap-3 text-amber-500">
+                    <Database className="w-6 h-6" />
+                    <h4 className="font-black">{ar ? "مساعد تحديث قاعدة البيانات (Migration)" : "Database Migration Helper"}</h4>
+                  </div>
+                  <p className="text-sm font-bold text-muted-foreground leading-relaxed">
+                    {ar 
+                      ? "إذا ظهرت لك أخطاء عند حفظ المطاعم أو الأماكن الجديدة، فهذا يعني أن قاعدة البيانات بحاجة لتحديث. قم بنسخ الكود التالي وتشغيله في SQL Editor الخاص بـ Supabase."
+                      : "If you see errors when saving new restaurants or places, your database needs an update. Copy and run the following code in your Supabase SQL Editor."}
+                  </p>
+                  <div className="relative group">
+                    <pre className="bg-black/40 p-4 rounded-xl text-[10px] font-mono overflow-x-auto border border-white/5 max-h-[250px] no-scrollbar">
+{`-- 1. Add missing columns
+ALTER TABLE public.recreation_places 
+ADD COLUMN IF NOT EXISTS icon_name TEXT,
+ADD COLUMN IF NOT EXISTS menu JSONB DEFAULT '[]'::jsonb;
+
+-- 2. Fix Permissions (RLS)
+-- If you get an RLS error, run this to make yourself an admin:
+-- Replace 'YOUR_EMAIL' with your actual login email.
+UPDATE public.profiles 
+SET is_admin = true 
+WHERE email = 'YOUR_EMAIL';`}
+                    </pre>
+                    <button 
+                      onClick={() => {
+                        navigator.clipboard.writeText(`-- 1. Add missing columns\nALTER TABLE public.recreation_places \nADD COLUMN IF NOT EXISTS icon_name TEXT,\nADD COLUMN IF NOT EXISTS menu JSONB DEFAULT '[]'::jsonb;\n\n-- 2. Fix Permissions\nUPDATE public.profiles SET is_admin = true WHERE email = 'YOUR_EMAIL';`);
+                        toast.success(ar ? "تم النسخ!" : "Copied to clipboard!");
+                      }}
+                      className="absolute top-2 ltr:right-2 rtl:left-2 p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
+                    >
+                      <Copy className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
               </div>
             </TabsContent>
 
@@ -769,9 +834,23 @@ export default function AdminDashboard() {
                 )}
 
                 {modalType === "restaurants" && (
-                  <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Input name="name_en" label={ar ? "الاسم (إنجليزي)" : "Name (English)"} defaultValue={editingItem?.name_en} />
                     <Input name="name_ar" label={ar ? "الاسم (عربي)" : "Name (Arabic)"} defaultValue={editingItem?.name_ar} />
+                    
+                    <div className="md:col-span-2">
+                      <div className="space-y-1.5 md:space-y-2">
+                        <label className="text-xs md:text-sm font-black text-muted-foreground uppercase tracking-widest">{ar ? "الوصف (إنجليزي)" : "Description (English)"}</label>
+                        <textarea name="description_en" defaultValue={editingItem?.description_en} rows={3} className="w-full px-4 py-3 md:py-4 rounded-xl md:rounded-2xl bg-surface border border-border focus:ring-2 focus:ring-primary/50 outline-none transition-all font-bold text-sm md:text-base text-foreground" />
+                      </div>
+                    </div>
+                    <div className="md:col-span-2">
+                      <div className="space-y-1.5 md:space-y-2">
+                        <label className="text-xs md:text-sm font-black text-muted-foreground uppercase tracking-widest">{ar ? "الوصف (عربي)" : "Description (Arabic)"}</label>
+                        <textarea name="description_ar" defaultValue={editingItem?.description_ar} rows={3} className="w-full px-4 py-3 md:py-4 rounded-xl md:rounded-2xl bg-surface border border-border focus:ring-2 focus:ring-primary/50 outline-none transition-all font-bold text-sm md:text-base text-foreground" />
+                      </div>
+                    </div>
+
                     <div className="space-y-2">
                       <label className="text-sm font-bold">{ar ? "الفئة" : "Category"}</label>
                       <select name="category" defaultValue={editingItem?.category || "restaurants"} className="w-full px-4 py-3 rounded-xl bg-surface border border-border outline-none">
@@ -780,8 +859,7 @@ export default function AdminDashboard() {
                         <option value="sports">{ar ? "رياضة وترفيه" : "Sports"}</option>
                       </select>
                     </div>
-                    <Input name="distance_en" label={ar ? "المسافة (إنجليزي)" : "Distance (English)"} defaultValue={editingItem?.distance_en} />
-                    <Input name="distance_ar" label={ar ? "المسافة (عربي)" : "Distance (Arabic)"} defaultValue={editingItem?.distance_ar} />
+
                     <div className="space-y-2">
                       <label className="text-sm font-bold">{ar ? "مستوى السعر" : "Price Level"}</label>
                       <select name="price_level" defaultValue={editingItem?.price_level || 1} className="w-full px-4 py-3 rounded-xl bg-surface border border-border outline-none">
@@ -790,15 +868,107 @@ export default function AdminDashboard() {
                         <option value={3}>$$$ (غالي)</option>
                       </select>
                     </div>
-                    <FileUpload
-                      name="image_url"
-                      label={ar ? "صورة المطعم/الاستراحة" : "Restaurant Image"}
-                      folder="restaurants"
-                      value={uploadedUrls.image_url}
-                      onChange={(url) => setUploadedUrls(prev => ({ ...prev, image_url: url }))}
-                      ar={ar}
-                    />
-                  </>
+
+                    <Input name="distance_en" label={ar ? "المسافة (إنجليزي)" : "Distance (English)"} defaultValue={editingItem?.distance_en} />
+                    <Input name="distance_ar" label={ar ? "المسافة (عربي)" : "Distance (Arabic)"} defaultValue={editingItem?.distance_ar} />
+                    
+                    <Input name="phone" label={ar ? "رقم الهاتف" : "Phone Number"} defaultValue={editingItem?.phone} />
+                    <Input name="map_url" label={ar ? "رابط جوجل ماب" : "Google Maps URL"} defaultValue={editingItem?.map_url} />
+                    
+                    <div className="md:col-span-2">
+                      <Input name="icon_name" label={ar ? "اسم الأيقونة (Lucide)" : "Icon Name (Lucide)"} defaultValue={editingItem?.icon_name || "UtensilsCrossed"} />
+                      <p className="text-[10px] text-muted-foreground mt-1">{ar ? "أمثلة: Coffee, Utensils, Dumbbell, Pizza" : "Examples: Coffee, Utensils, Dumbbell, Pizza"}</p>
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <FileUpload
+                        name="image_url"
+                        label={ar ? "صورة المكان" : "Place Image"}
+                        folder="restaurants"
+                        value={uploadedUrls.image_url}
+                        onChange={(url) => setUploadedUrls(prev => ({ ...prev, image_url: url }))}
+                        ar={ar}
+                      />
+                    </div>
+
+                    {/* Menu Management Section */}
+                    <div className="md:col-span-2 space-y-4 pt-4 border-t border-white/10">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                          <Utensils className="w-4 h-4" />
+                          {ar ? "القائمة والأسعار" : "Menu & Prices"}
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => setMenuItems([...menuItems, { name: "", nameAr: "", price: 0 }])}
+                          className="px-3 py-1.5 bg-primary/10 text-primary hover:bg-primary/20 rounded-lg text-xs font-bold transition-colors flex items-center gap-1"
+                        >
+                          <Plus className="w-3 h-3" />
+                          {ar ? "إضافة صنف" : "Add Item"}
+                        </button>
+                      </div>
+
+                      <div className="space-y-3">
+                        {menuItems.map((item, idx) => (
+                          <div key={idx} className="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 bg-white/5 rounded-2xl border border-white/5 relative group">
+                            <div className="md:col-span-5">
+                              <label className="text-[10px] font-black text-muted-foreground uppercase mb-1 block">{ar ? "اسم الصنف (عربي)" : "Item Name (Arabic)"}</label>
+                              <input
+                                value={item.nameAr}
+                                onChange={(e) => {
+                                  const newMenu = [...menuItems];
+                                  newMenu[idx].nameAr = e.target.value;
+                                  setMenuItems(newMenu);
+                                }}
+                                className="w-full bg-black/20 border border-white/10 rounded-xl px-3 py-2 text-sm font-bold"
+                              />
+                            </div>
+                            <div className="md:col-span-4">
+                              <label className="text-[10px] font-black text-muted-foreground uppercase mb-1 block">{ar ? "Name (EN)" : "Name (EN)"}</label>
+                              <input
+                                value={item.name}
+                                onChange={(e) => {
+                                  const newMenu = [...menuItems];
+                                  newMenu[idx].name = e.target.value;
+                                  setMenuItems(newMenu);
+                                }}
+                                className="w-full bg-black/20 border border-white/10 rounded-xl px-3 py-2 text-sm font-bold"
+                              />
+                            </div>
+                            <div className="md:col-span-2">
+                              <label className="text-[10px] font-black text-muted-foreground uppercase mb-1 block">{ar ? "السعر" : "Price"}</label>
+                              <input
+                                type="number"
+                                step="0.01"
+                                value={item.price}
+                                onChange={(e) => {
+                                  const newMenu = [...menuItems];
+                                  newMenu[idx].price = parseFloat(e.target.value);
+                                  setMenuItems(newMenu);
+                                }}
+                                className="w-full bg-black/20 border border-white/10 rounded-xl px-3 py-2 text-sm font-bold tabular-nums"
+                              />
+                            </div>
+                            <div className="md:col-span-1 flex items-end justify-center pb-1">
+                              <button
+                                type="button"
+                                onClick={() => setMenuItems(menuItems.filter((_, i) => i !== idx))}
+                                className="p-2 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+
+                        {menuItems.length === 0 && (
+                          <div className="py-8 text-center border-2 border-dashed border-white/5 rounded-2xl opacity-40">
+                            <p className="text-xs font-bold">{ar ? "لا يوجد أصناف في القائمة" : "No menu items added yet"}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 )}
 
                 {modalType === "majors" && (
