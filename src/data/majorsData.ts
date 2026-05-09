@@ -267,6 +267,25 @@ export const majorsData: MajorInfo[] = [
     expectedSalaryAr: "450 – 1,200 دينار (الأردن) | 2,000 – 7,500 دولار (الخليج)",
     careerFieldsAr: ["مهندس مصمم", "مهندس إشراف معماري", "مخطط حضري", "مصمم داخلي", "مدير مشاريع معمارية"],
   },
+  {
+    id: "renewable-energy",
+    name: "Renewable Energy Systems Engineering (Experimental)",
+    nameAr: "هندسة أنظمة الطاقة المتجددة (تجريبي)",
+    description: "Designing and managing solar, wind, and sustainable power systems.",
+    descriptionAr: "تصميم وإدارة أنظمة الطاقة الشمسية وطاقة الرياح والحلول المستدامة.",
+    longDescription: "This experimental specialization focuses on the global transition to clean energy. Students study solar photovoltaic systems, wind turbine technology, energy storage, and smart grid integration. The curriculum is designed to produce engineers who can lead the sustainability revolution.",
+    longDescriptionAr: "يركز هذا التخصص التجريبي على التحول العالمي نحو الطاقة النظيفة. يدرس الطلاب أنظمة الطاقة الشمسية الكهروضوئية، تكنولوجيا توربينات الرياح، تخزين الطاقة، وتكامل الشبكات الذكية. تم تصميم المنهج لتخريج مهندسين قادرين على قيادة ثورة الاستدامة.",
+    imageUrl: "https://images.unsplash.com/photo-1509391366360-fe5bb58583bb?auto=format&fit=crop&q=80&w=1200",
+    icon: "Sun",
+    color: "from-amber-500 to-orange-400",
+    accentColor: "#f59e0b",
+    studyPlanUrl: null,
+    hourPriceCompetitive: 32,
+    hourPriceParallel: 65,
+    expectedSalary: "550 – 1,400 JOD (Jordan) | 3,000 – 9,000 USD (Gulf)",
+    expectedSalaryAr: "550 – 1,400 دينار (الأردن) | 3,000 – 9,000 دولار (الخليج)",
+    careerFieldsAr: ["مهندس طاقة شمسية", "مصمم أنظمة رياح", "استشاري استدامة", "محلل كفاءة طاقة"],
+  },
 ];
 
 export interface SemesterCourses {

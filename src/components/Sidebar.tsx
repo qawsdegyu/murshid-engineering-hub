@@ -191,21 +191,7 @@ const Sidebar = memo(({ isOpen, onOpenChange }: SidebarProps) => {
             <Settings className="h-[18px] w-[18px] shrink-0 navy-pop" />
             <span className="font-bold text-sm whitespace-nowrap navy-pop">{t.nav.settings}</span>
           </Link>
-          {isUserAdmin(user?.email) && (
-            <Link
-              to="/admin"
-              onClick={() => onOpenChange(false)}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2 rounded-xl transition-all w-full",
-                isActive("/admin")
-                  ? "gradient-primary text-primary-foreground shadow-sm border border-white/20"
-                  : "hover:bg-red-500/10 text-sidebar-foreground hover:text-red-500"
-              )}
-            >
-              <ShieldAlert className={cn("h-[20px] w-[20px] shrink-0 navy-pop")} />
-              <span className="font-bold text-sm md:text-base whitespace-nowrap navy-pop flex-1">{dir === "rtl" ? "لوحة المسؤول" : "Admin Panel"}</span>
-            </Link>
-          )}
+
         </div>
       </aside>
     </>

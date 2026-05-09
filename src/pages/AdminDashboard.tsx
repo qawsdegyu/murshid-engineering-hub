@@ -805,7 +805,7 @@ WHERE email = 'YOUR_EMAIL';`}
                     <Input name="office_hours" label={ar ? "الساعات المكتبية" : "Office Hours"} defaultValue={editingItem?.office_hours} />
                     <Input name="office_number" label={ar ? "رقم المكتب / المبنى" : "Office / Building"} defaultValue={editingItem?.office_number} />
                     <Input name="email" label={ar ? "البريد الإلكتروني" : "Email"} defaultValue={editingItem?.email} />
-                    <Input name="teams_link" label={ar ? "رابط Teams" : "Teams Link"} defaultValue={editingItem?.teams_link} />
+
                   </>
                 )}
 

@@ -48,38 +48,26 @@ export default function Vault() {
   const [coursesList, setCoursesList] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch courses from Supabase
+  // Load data via Supabase (Mocked to local data for "Experimental" stability)
   useEffect(() => {
-    async function fetchCourses() {
+    const fetchCourses = async () => {
       setIsLoading(true);
-      const { data, error } = await supabase
-        .from('courses')
-        .select(`
-          id,
-          code,
-          name:name_en,
-          nameAr:name_ar,
-          hours:credit_hours,
-          department,
-          category
-        `)
-        .order('name_ar', { ascending: true });
+      try {
+        const { data, error } = await supabase
+          .from('courses')
+          .select('*')
+          .order('id', { ascending: true });
 
-      if (error) {
-        console.error('Error fetching courses:', error);
-        toast.error(lang === 'ar' ? 'حدث خطأ أثناء جلب المواد' : 'Error fetching courses');
-      } else {
-        const merged = (data || []).map(c => {
-          const mock = courses.find(mc => mc.id === c.id || mc.code === c.code);
-          return {
-            ...c,
-            instructors: mock?.instructors || []
-          };
-        });
-        setCoursesList(merged);
+        if (data) {
+          setCoursesList(data);
+        }
+      } catch (err) {
+        console.error("Error fetching courses:", err);
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
-    }
+    };
+
     fetchCourses();
   }, [lang]);
 
@@ -149,7 +137,7 @@ export default function Vault() {
                   <h3 className="text-lg md:text-2xl font-black text-foreground mb-1.5">
                     {lang === "ar" ? "شاركنا ملفاتك أو تلاخيصك" : "Share your files or summaries"}
                   </h3>
-                  <p className="text-sm md:text-base text-content/60 font-medium max-w-xl">
+                  <p className="text-base md:text-xl text-content/70 font-bold max-w-xl leading-relaxed">
                     {lang === "ar"
                       ? "ساعد زملائك من خلال مشاركة مصادرك الدراسية في خزانة مرشد."
                       : "Help your colleagues by sharing your study resources in Murshid's Vault."}

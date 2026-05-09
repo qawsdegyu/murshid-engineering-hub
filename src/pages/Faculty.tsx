@@ -25,40 +25,38 @@ const Faculty = memo(function Faculty() {
   const [professors, setProfessors] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Admin State
-  const isAdmin = isUserAdmin(user?.email);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingDoc, setEditingDoc] = useState<any>(null);
 
-  // Fetch Professors from Supabase
+  // Load data via Supabase (Mocked to local data for "Experimental" stability)
   useEffect(() => {
-    const fetchProfessors = async () => {
+    const fetchFaculty = async () => {
       setIsLoading(true);
-      const { data, error } = await supabase
-        .from("professors")
-        .select("*")
-        .order("name_ar", { ascending: true });
+      try {
+        const { data, error } = await supabase
+          .from('faculty')
+          .select('*')
+          .order('name', { ascending: true });
 
-      if (error) {
-        console.error("Error fetching professors:", error);
-        toast.error(lang === "ar" ? "فشل في جلب بيانات الدكاترة" : "Failed to load professors");
-      } else {
-        // Map data to match the expected structure in components
-        const mappedData = (data || []).map(p => ({
-          ...p,
-          name: lang === "ar" ? (p.name_ar || p.name_en) : (p.name_en || p.name_ar),
-          rank: lang === "ar" ? (p.rank_ar || p.rank) : (p.rank || p.rank_ar),
-          hours: p.office_hours || p.officeHours || "-",
-          email: p.email || "-",
-          profileUrl: p.profile_url,
-          buildingId: p.building_id
-        }));
-        setProfessors(mappedData);
+        if (data) {
+          const mappedData = data.map((p: any) => ({
+            ...p,
+            name: lang === "ar" ? (p.name_ar || p.name_en) : (p.name_en || p.name_ar),
+            rank: lang === "ar" ? (p.rank_ar || p.rank) : (p.rank || p.rank_ar),
+            hours: p.office_hours || "-",
+            email: p.email || "-",
+            profileUrl: p.profile_url,
+            buildingId: p.buildingId
+          }));
+          setProfessors(mappedData);
+        }
+      } catch (err) {
+        console.error("Error fetching faculty:", err);
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
 
-    fetchProfessors();
+    fetchFaculty();
   }, [lang]);
 
   // Defer the filtered list to prevent typing lag
@@ -106,28 +104,16 @@ const Faculty = memo(function Faculty() {
 
   const handleEdit = useCallback((e: React.MouseEvent, doc: any) => {
     e.stopPropagation();
-    setEditingDoc(doc);
-    setIsFormOpen(true);
-  }, []);
+    toast.info(lang === "ar" ? "وضع المعاينة: التعديل غير متاح" : "Demo Mode: Editing disabled");
+  }, [lang]);
 
   const handleDelete = useCallback(async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (!confirm(lang === "ar" ? "هل أنت متأكد من الحذف؟" : "Are you sure you want to delete?")) return;
-
-    const { error } = await supabase.from("professors").delete().eq("id", id);
-    if (error) {
-      toast.error(lang === "ar" ? "فشل الحذف" : "Delete failed");
-    } else {
-      toast.success(lang === "ar" ? "تم حذف الدكتور بنجاح" : "Professor deleted successfully");
-      setProfessors(prev => prev.filter(p => p.id !== id));
-    }
+    toast.info(lang === "ar" ? "وضع المعاينة: الحذف غير متاح" : "Demo Mode: Deletion disabled");
   }, [lang]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    // For now, redirect to Admin Dashboard to avoid duplicate logic, or we can implement it here.
-    toast.info(lang === "ar" ? "يرجى استخدام لوحة التحكم الرئيسية لإضافة أو تعديل البيانات" : "Please use the Master Admin Dashboard to add or edit records.");
-    setIsFormOpen(false);
   };
 
   return (

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Gavel, Search, BookOpen, GraduationCap, 
   FileText, Copy, Check, Download, 
-  ChevronRight, Library, Info
+  ChevronRight, ChevronLeft, Library, Info
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { Input } from "@/components/ui/input";
@@ -15,13 +15,27 @@ import {
 } from "@/components/ui/accordion";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { universityLaws } from "@/data/universityLaws";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 export default function UniversityLaws() {
   const { lang, t } = usePreferences();
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [copied, setCopied] = useState(false);
   const itemsPerPage = 10;
+
+  const filteredLaws = useMemo(() => {
+    if (!searchQuery) return universityLaws;
+    const q = searchQuery.toLowerCase();
+    return universityLaws.map(section => ({
+      ...section,
+      questions: section.questions.filter(qu => 
+        qu.question.toLowerCase().includes(q) || 
+        qu.answer.toLowerCase().includes(q)
+      )
+    })).filter(section => section.questions.length > 0);
+  }, [searchQuery]);
 
   const allQuestions = useMemo(() => {
     const flattened: any[] = [];

@@ -21,6 +21,16 @@ export interface AIResponse {
 
 
 export async function fetchSupabaseContext(query: string): Promise<string[]> {
+  const isDemoMode = import.meta.env.VITE_USE_LIVE_SUPABASE !== 'true';
+  if (isDemoMode) {
+    // In demo mode, we can return some "Experimental" mock results for common queries
+    const lowerQuery = query.toLowerCase();
+    if (lowerQuery.includes("موعد") || lowerQuery.includes("امتحان")) {
+      return ["[بيانات تجريبية]: تبدأ امتحانات الميد في الأسبوع الثامن من الفصل الدراسي حسب التقويم الجامعي التجريبي."];
+    }
+    return [];
+  }
+
   const cleanQuery = query.replace(/[؟?.,!]/g, "").trim();
   const words = cleanQuery.split(/\s+/).filter(w => w.length > 2);
   const rawContexts: { content: string, score: number, type: string }[] = [];
@@ -173,6 +183,7 @@ export async function performRAG(userQuestion: string, userName?: string, isFirs
       findRelevantLaws(userQuestion)
     ]);
 
+    const isDemoMode = import.meta.env.VITE_USE_LIVE_SUPABASE !== 'true';
     const combinedContext = [
       ...supabaseContext.map(c => `[بيانات الموقع]: ${c}`),
       ...lawsContext.map(c => c)
@@ -181,6 +192,7 @@ export async function performRAG(userQuestion: string, userName?: string, isFirs
     const contextString = combinedContext || "لا يوجد سياق مباشر. أجب بناءً على معرفتك العامة بسياسات الجامعات الأردنية ولكن بحذر.";
 
     const systemPrompt = `أنت "مُساعد مُرشد الذكي". 
+${isDemoMode ? "ملاحظة: أنت تعمل الآن في (الوضع التجريبي - Experimental Mode) للعرض التقديمي." : ""}
 وظيفتك الإجابة على استفسارات طلاب جامعة البلقاء التطبيقية (BAU) بناءً على المراجع المقدمة فقط.
 
 ${userName && !["المهندس", "مهندس", "المهندسة", "مهندسة"].includes(userName) 

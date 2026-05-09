@@ -82,7 +82,7 @@ const MajorCard = React.forwardRef<HTMLDivElement, {
               <h3 className="text-lg font-black text-white leading-tight drop-shadow-lg line-clamp-1">
                 {isAr ? major.nameAr : major.name}
               </h3>
-              <p className="text-[10px] text-white/70 line-clamp-2 leading-relaxed font-medium">
+              <p className="text-xs text-white/80 line-clamp-2 leading-relaxed font-bold">
                 {isAr ? major.descriptionAr : major.description}
               </p>
             </div>
@@ -135,7 +135,7 @@ const MajorCard = React.forwardRef<HTMLDivElement, {
               <h3 className="text-card-title font-black text-white mb-2 tracking-tight leading-tight break-words drop-shadow-2xl">
                 {isAr ? major.nameAr : major.name}
               </h3>
-              <p className="text-white/90 text-xs md:text-sm font-bold line-clamp-3 md:line-clamp-6 leading-relaxed max-w-lg mb-2 tracking-wide opacity-95">
+              <p className="text-white/90 text-sm md:text-lg font-bold line-clamp-3 md:line-clamp-6 leading-relaxed max-w-lg mb-2 tracking-wide opacity-95 drop-shadow-md">
                 {isAr ? major.descriptionAr : major.description}
               </p>
             </div>
@@ -187,7 +187,7 @@ export default function Majors() {
       <div className="max-w-[1440px] mx-auto px-4 md:px-12 pt-24">
         <PageHeader
           title={isAr ? "دليل التخصصات الهندسية" : "Engineering Majors Guide"}
-          subtitle={isAr ? "استكشف تخصصات كلية الهندسة التكنولوجية" : "Explore FET engineering majors"}
+          subtitle={isAr ? "اكتشف خريطة طريقك الأكاديمية مع مرشد في كلية الهندسة" : "Explore your academic roadmaps with Murshid at FET"}
           icon={<GraduationCap className="h-8 w-8 md:h-10 md:w-10 text-primary animate-pulse" />}
           className="mb-10 text-2xl md:text-section-title"
         />

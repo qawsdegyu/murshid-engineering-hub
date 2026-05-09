@@ -18,25 +18,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     // Check active sessions and sets the user
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
+    supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
+      // Presentation Mode: Always provide a mock session if no real session exists and we are in demo mode
+      const isDemoMode = import.meta.env.VITE_USE_LIVE_SUPABASE !== 'true';
       
-      // 3-Hour Auto-Logout Logic
-      if (session?.user) {
+      if (!currentSession && isDemoMode) {
+        const mockUser: User = {
+          id: 'demo-user-id',
+          email: 'student@polytechnic.bau.edu.jo',
+          app_metadata: {},
+          user_metadata: { full_name: 'مهندس زائر', username: 'demo_student' },
+          aud: 'authenticated',
+          created_at: new Date().toISOString(),
+        };
+        const mockSession: Session = {
+          access_token: 'mock-token',
+          token_type: 'bearer',
+          expires_in: 3600,
+          refresh_token: 'mock-refresh',
+          user: mockUser,
+        };
+        setSession(mockSession);
+        setUser(mockUser);
+      } else {
+        setSession(currentSession);
+        setUser(currentSession?.user ?? null);
+      }
+      
+      // 3-Hour Auto-Logout Logic (only for real sessions)
+      if (currentSession?.user) {
         const now = Date.now();
         const lastLoginTime = localStorage.getItem('last_login_timestamp');
         const THREE_HOURS = 3 * 60 * 60 * 1000;
         
         if (lastLoginTime && (now - parseInt(lastLoginTime)) > THREE_HOURS) {
-          // Session expired, sign out the user
           console.log("Session expired (3 hours). Auto-logging out.");
           supabase.auth.signOut();
           setSession(null);
           setUser(null);
           localStorage.removeItem('last_login_timestamp');
         } else if (!lastLoginTime) {
-          // Set initial timestamp if missing
           localStorage.setItem('last_login_timestamp', now.toString());
         }
       }
@@ -44,13 +65,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(false);
     });
 
-    // Listen for changes on auth state (logged in, signed out, etc.)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
+    // Listen for changes on auth state
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (import.meta.env.VITE_USE_LIVE_SUPABASE !== 'true') {
+        // In demo mode, we stay logged in as mock user unless explicitly signed out
+        return;
+      }
+      setSession(newSession);
+      setUser(newSession?.user ?? null);
       
-      if (session?.user) {
-        // If it's a new sign in, update the timestamp
+      if (newSession?.user) {
         if (event === 'SIGNED_IN') {
           localStorage.setItem('last_login_timestamp', Date.now().toString());
         }

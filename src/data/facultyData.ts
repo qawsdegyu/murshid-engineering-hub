@@ -9,7 +9,17 @@ export interface FacultyMember {
 }
 
 export const facultyList: FacultyMember[] = [
+  { id: "fictional_1", name: "د. نيو ماتريكس (Neo Matrix)", rank: "أستاذ الأنظمة المترابطة", department: "قسم هندسة الذكاء الاصطناعي الفائق", email: "neo.matrix@cyber.bau.edu.jo", buildingId: 201, profileUrl: "#" },
+  { id: "fictional_2", name: "د. نوفا ستار (Nova Star)", rank: "أستاذة العمارة الفضائية", department: "قسم هندسة المستعمرات القمرية", email: "nova.star@space.bau.edu.jo", buildingId: 202, profileUrl: "#" },
+  { id: "fictional_3", name: "د. سايبر نيت (Cyber Net)", rank: "أستاذ التفاعل العصبي", department: "قسم هندسة الواجهات الدماغية", email: "cyber.net@neural.bau.edu.jo", buildingId: 201, profileUrl: "#" },
+  { id: "fictional_4", name: "د. أوريون نيبولا (Orion Nebula)", rank: "خبير الثقوب الدودية", department: "قسم فيزياء الزمكان المتقدمة", email: "orion.nebula@space.bau.edu.jo", buildingId: 202, profileUrl: "#" },
+  { id: "fictional_5", name: "د. أورورا بورياليس (Aurora Borealis)", rank: "أستاذة الطاقة الضوئية", department: "قسم هندسة الطاقة الشمسية العميقة", email: "aurora.b@energy.bau.edu.jo", buildingId: 205, profileUrl: "#" },
+
+  { id: "experimental_1", name: "د. سامر الفارس", rank: "أستاذ مساعد", department: "قسم هندسة أنظمة الطاقة المتجددة (تجريبي)", email: "samer.alfares@bau.edu.jo", buildingId: 10 },
+
+
   { id: "f7", name: "رائد رزق محمد الشرع", rank: "أستاذ", department: "قسم الهندسة المدنية", email: "dr.raedrizq.al-share@bau.edu.jo", buildingId: 16, profileUrl: "https://www.bau.edu.jo/Academic/Academic_Profile.aspx?lang=en&userid=RNRpng+jRGmnAIlCRuGGaA==" },
+
   { id: "f9", name: "رشاد جميل عبدالفتاح رصرص", rank: "أستاذ مشارك", department: "قسم الهندسة الكهربائية", email: "rashad.rasras@bau.edu.jo", buildingId: 17, profileUrl: "https://www.bau.edu.jo/Academic/Academic_Profile.aspx?lang=en&userid=wOVLwjrf5+Zuog+ktszDMg==" },
   { id: "f10", name: "رفيده محمد عبداللطيف شمروخ", rank: "مدرس", department: "قسم الهندسة الكهربائية", email: "rufaida.shamroukh@bau.edu.jo", buildingId: 17, profileUrl: "https://www.bau.edu.jo/Academic/Academic_Profile.aspx?lang=en&userid=KfSJJusUivHemtR938nFUA==" },
   { id: "f11", name: "رهف احمد عوض الحناقطه", rank: "مدرس", department: "قسم الهندسة المدنية", email: "rahaf.hanaqtah@bau.edu.jo", buildingId: 16, profileUrl: "https://www.bau.edu.jo/Academic/Academic_Profile.aspx?lang=en&userid=VcuLU9+164bDaG5A6E3Hsg==" },

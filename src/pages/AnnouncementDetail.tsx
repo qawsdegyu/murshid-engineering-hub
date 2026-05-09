@@ -190,21 +190,21 @@ export default function AnnouncementDetail() {
                     </div>
                     <div className="flex-1 space-y-4 text-center md:text-start">
                       <div>
-                        <h3 className="text-xl md:text-2xl font-black text-foreground font-['Cairo'] mb-1">
+                        <h3 className="text-2xl md:text-3xl font-black text-foreground font-['Cairo'] mb-1">
                           {lang === "ar" ? founder.nameAr : founder.name}
                         </h3>
-                        <p className="text-accent text-xs font-black uppercase tracking-widest">
+                        <p className="text-accent text-sm font-black uppercase tracking-widest">
                           {lang === "ar" ? founder.roleAr : founder.role}
                         </p>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="bg-surface/5 p-3 rounded-xl border border-border">
-                          <span className="block text-[10px] text-foreground/40 uppercase font-black tracking-widest mb-1">{lang === 'ar' ? 'المسؤولية' : 'Responsibility'}</span>
-                          <span className="text-foreground/80 text-sm font-bold font-['Cairo']">{lang === 'ar' ? founder.bioAr : founder.bio}</span>
+                        <div className="bg-surface/5 p-4 rounded-xl border border-border">
+                          <span className="block text-xs text-foreground/50 uppercase font-black tracking-widest mb-1">{lang === 'ar' ? 'المسؤولية' : 'Responsibility'}</span>
+                          <span className="text-foreground/90 text-base md:text-lg font-bold font-['Cairo'] leading-relaxed">{lang === 'ar' ? founder.bioAr : founder.bio}</span>
                         </div>
-                        <div className="bg-surface/5 p-3 rounded-xl border border-border">
-                          <span className="block text-[10px] text-foreground/40 uppercase font-black tracking-widest mb-1">{lang === 'ar' ? 'الدفعة' : 'Class'}</span>
-                          <span className="text-foreground/80 text-sm font-bold font-['Cairo']">{lang === 'ar' ? 'دفعة 2028 (مهندس مستقبل)' : 'Class of 2028 (Future Engineer)'}</span>
+                        <div className="bg-surface/5 p-4 rounded-xl border border-border">
+                          <span className="block text-xs text-foreground/50 uppercase font-black tracking-widest mb-1">{lang === 'ar' ? 'الدفعة' : 'Class'}</span>
+                          <span className="text-foreground/90 text-base md:text-lg font-bold font-['Cairo']">{lang === 'ar' ? 'دفعة 2028 (مهندس مستقبل)' : 'Class of 2028 (Future Engineer)'}</span>
                         </div>
                       </div>
                     </div>
@@ -229,16 +229,16 @@ export default function AnnouncementDetail() {
             </h3>
             <ul className="space-y-4">
               <li className="flex flex-col gap-1">
-                <span className="text-[10px] text-foreground/40 uppercase font-black tracking-widest">{lang === 'ar' ? 'الحالة الأكاديمية' : 'Academic Status'}</span>
-                <span className="text-foreground font-bold font-['Cairo']">{lang === 'ar' ? 'طالب هندسة - السنة الثانية - جامعة البلقاء التطبيقية' : 'Engineering Student - 2nd Year - BAU'}</span>
+                <span className="text-xs text-foreground/50 uppercase font-black tracking-widest">{lang === 'ar' ? 'الحالة الأكاديمية' : 'Academic Status'}</span>
+                <span className="text-foreground text-lg font-bold font-['Cairo']">{lang === 'ar' ? 'طالب هندسة - السنة الثانية - جامعة البلقاء التطبيقية' : 'Engineering Student - 2nd Year - BAU'}</span>
               </li>
               <li className="flex flex-col gap-1">
-                <span className="text-[10px] text-foreground/40 uppercase font-black tracking-widest">{lang === 'ar' ? 'التخصص' : 'Major'}</span>
-                <span className="text-foreground font-bold font-['Cairo']">{lang === 'ar' ? 'جميع التخصصات الهندسية' : 'All Engineering Majors'}</span>
+                <span className="text-xs text-foreground/50 uppercase font-black tracking-widest">{lang === 'ar' ? 'التخصص' : 'Major'}</span>
+                <span className="text-foreground text-lg font-bold font-['Cairo']">{lang === 'ar' ? 'جميع التخصصات الهندسية' : 'All Engineering Majors'}</span>
               </li>
               <li className="flex flex-col gap-1">
-                <span className="text-[10px] text-foreground/40 uppercase font-black tracking-widest">{lang === 'ar' ? 'الإصدار' : 'Version'}</span>
-                <span className="text-accent font-black">v1.0.0 Stable</span>
+                <span className="text-xs text-foreground/50 uppercase font-black tracking-widest">{lang === 'ar' ? 'الإصدار' : 'Version'}</span>
+                <span className="text-accent text-xl font-black">v1.0.0 Stable</span>
               </li>
             </ul>
           </motion.div>

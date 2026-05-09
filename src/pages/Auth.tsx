@@ -92,6 +92,15 @@ const Auth = () => {
       const deviceId = getDeviceId();
 
       if (isLogin) {
+        const isDemoMode = import.meta.env.VITE_USE_LIVE_SUPABASE !== 'true';
+        
+        if (isDemoMode) {
+          // Allow any login in Demo Mode
+          toast.success("أهلاً بك في الوضع التجريبي!");
+          navigate("/");
+          return;
+        }
+
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,

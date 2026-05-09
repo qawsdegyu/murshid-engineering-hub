@@ -89,7 +89,7 @@ const AppRoutes = () => {
             <Route path="/settings" element={<PageTransition><ProtectedRoute><Settings /></ProtectedRoute></PageTransition>} />
             <Route path="/announcement/:id" element={<PageTransition><AnnouncementDetail /></PageTransition>} />
             <Route path="/announcements/founders" element={<PageTransition><AnnouncementDetail /></PageTransition>} />
-            <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+
             <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
           </Routes>
         </AnimatePresence>

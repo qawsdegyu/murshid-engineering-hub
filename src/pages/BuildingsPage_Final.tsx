@@ -35,48 +35,24 @@ export default function BuildingsPage() {
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
 
   useEffect(() => {
-    async function fetchBuildings() {
+    async function loadBuildings() {
+      setIsLoading(true);
       try {
-        setIsLoading(true);
         const { data, error } = await supabase
-          .from("buildings")
-          .select("*")
-          .order("id", { ascending: true });
-
-        if (error) throw error;
-
-        if (!data || data.length === 0) {
-          const { buildings: localData } = await import("@/data/buildings");
-          setBuildings(localData);
-        } else {
-          // Map snake_case to camelCase
-          const mapped = data.map(b => ({
-            ...b,
-            nameAr: b.name_ar || b.nameAr || "",
-            nameEn: b.name_en || b.nameEn || "",
-            descAr: b.desc_ar || b.descAr || "",
-            descEn: b.desc_en || b.descEn || "",
-            imageUrl: b.image_url || b.imageUrl || "",
-            mapUrl: b.map_url || b.mapUrl || "",
-            tag: b.tag_ar || b.tag || "",
-            tagEn: b.tag_en || b.tagEn || "",
-            tags: b.tags || [],
-            floors: b.floors || []
-          }));
-          setBuildings(mapped);
+          .from('buildings')
+          .select('*')
+          .order('id', { ascending: true });
+          
+        if (data) {
+          setBuildings(data);
         }
-      } catch (err) {
-        console.error("Error fetching buildings:", err);
-        // Fallback
-        try {
-          const { buildings: localData } = await import("@/data/buildings");
-          setBuildings(localData);
-        } catch (e) { }
+      } catch (e) {
+        console.error("Error loading buildings via Supabase:", e);
       } finally {
         setIsLoading(false);
       }
     }
-    fetchBuildings();
+    loadBuildings();
   }, []);
 
   useEffect(() => {

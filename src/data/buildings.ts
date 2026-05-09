@@ -590,5 +590,153 @@ export const buildings: Building[] = [
         ]
       }
     ]
+  },
+  {
+    id: 101,
+    nameAr: "مختبر ابتكار الطاقة (تجريبي)",
+    nameEn: "Energy Innovation Lab (Experimental)",
+    descAr: "مبنى مستقبلي مخصص لأبحاث الطاقة المتجددة والهيدروجين الأخضر.",
+    descEn: "Future building dedicated to renewable energy and green hydrogen research.",
+    tags: ["طاقة", "ابتكار", "هيدروجين", "solar", "innovation"],
+    imageUrl: "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?auto=format&fit=crop&q=80&w=800",
+    mapUrl: "https://maps.app.goo.gl/CePZ2cThb1yFrbZc9?g_st=ac",
+    color: "from-amber-500 to-orange-400",
+    tag: "بحثي",
+    tagEn: "Research",
+    floors: [
+      {
+        levelAr: "الطابق الأرضي",
+        levelEn: "Ground Floor",
+        wings: [
+          {
+            titleAr: "مختبرات المستقبل",
+            titleEn: "Future Labs",
+            items: [
+              { nameAr: "مختبر الهيدروجين الأخضر", nameEn: "Green Hydrogen Lab", type: "lab" },
+              { nameAr: "مركز ابتكار الخلايا الشمسية", nameEn: "Solar Innovation Center", type: "lab" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 201,
+    nameAr: "برج إكس-كوانتوم (X-Quantum Tower)",
+    nameEn: "X-Quantum Tower",
+    descAr: "ناطحة سحاب ذكية مخصصة للحوسبة الكمومية والذكاء الاصطناعي الفائق.",
+    descEn: "A smart skyscraper dedicated to quantum computing and super-intelligent AI.",
+    tags: ["Quantum", "AI", "Future"],
+    imageUrl: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=800",
+    mapUrl: "#",
+    color: "from-blue-600 to-cyan-400",
+    tag: "تقني",
+    tagEn: "Tech Hub",
+    floors: [
+      {
+        levelAr: "طابق المعالجة المركزية",
+        levelEn: "Central Processing Floor",
+        wings: [
+          {
+            titleAr: "جناح الكيوبت",
+            titleEn: "Qubit Wing",
+            items: [
+              { nameAr: "مختبر الحاسوب الكمي", nameEn: "Quantum Computer Lab", type: "lab" },
+              { nameAr: "مركز معالجة البيانات الضخمة", nameEn: "Big Data Processing Center", type: "lab" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 202,
+    nameAr: "رابط نيبولا (Nebula Nexus)",
+    nameEn: "Nebula Nexus",
+    descAr: "مركز أبحاث الفضاء وهندسة الطيران المتقدمة.",
+    descEn: "Space research and advanced aeronautics engineering center.",
+    tags: ["Space", "Aeronautics", "Orbit"],
+    imageUrl: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=800",
+    mapUrl: "#",
+    color: "from-purple-600 to-indigo-400",
+    tag: "فضائي",
+    tagEn: "Space",
+    floors: [
+      {
+        levelAr: "منصة الإطلاق الافتراضية",
+        levelEn: "Virtual Launchpad",
+        wings: [
+          {
+            titleAr: "مركز المحاكاة",
+            titleEn: "Simulation Center",
+            items: [
+              { nameAr: "مختبر هندسة الأقمار الصناعية", nameEn: "Satellite Engineering Lab", type: "lab" },
+              { nameAr: "غرفة محاكاة الجاذبية الصفرية", nameEn: "Zero-G Simulation Room", type: "lab" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 203,
+    nameAr: "مسبك الأثير (Aether Forge)",
+    nameEn: "Aether Forge",
+    descAr: "مختبر تصنيع المواد المتقدمة والطباعة ثلاثية الأبعاد الجزيئية.",
+    descEn: "Advanced materials manufacturing and molecular 3D printing lab.",
+    tags: ["Materials", "Nano", "Forge"],
+    imageUrl: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=800",
+    mapUrl: "#",
+    color: "from-red-600 to-rose-400",
+    tag: "صناعي",
+    tagEn: "Industrial",
+    floors: [
+      {
+        levelAr: "طابق النانو",
+        levelEn: "Nano Floor",
+        wings: [
+          {
+            titleAr: "وحدة التصنيع الجزيئي",
+            titleEn: "Molecular Manufacturing Unit",
+            items: [
+              { nameAr: "مختبر الجرافين والمواد الخارقة", nameEn: "Graphene & Metamaterials Lab", type: "lab" },
+              { nameAr: "ورشة الروبوتات النانوية", nameEn: "Nanorobotics Workshop", type: "lab" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 205,
+
+    nameAr: "قلب تيتان (Titan Core)",
+    nameEn: "Titan Core",
+    descAr: "محطة الطاقة الاندماجية ومركز أبحاث الطاقة الحرارية الأرضية.",
+    descEn: "Fusion power station and geothermal energy research center.",
+    tags: ["Fusion", "Geothermal", "Core"],
+    imageUrl: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&q=80&w=800",
+    mapUrl: "#",
+    color: "from-orange-600 to-yellow-400",
+    tag: "طاقة",
+    tagEn: "Energy",
+    floors: [
+      {
+        levelAr: "غرفة المفاعل",
+        levelEn: "Reactor Room",
+        wings: [
+          {
+            titleAr: "وحدة التحكم في البلازما",
+            titleEn: "Plasma Control Unit",
+            items: [
+              { nameAr: "مختبر الاندماج النووي المستدام", nameEn: "Sustainable Nuclear Fusion Lab", type: "lab" },
+              { nameAr: "مركز توزيع الطاقة الشبكي", nameEn: "Grid Power Distribution Center", type: "lab" }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
+
+

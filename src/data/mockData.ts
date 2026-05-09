@@ -250,6 +250,12 @@ export const courses: Course[] = [
   { id: "eng99", code: "ENG 99", name: "English 99", nameAr: "إنجليزي 99", hours: 3, department: "General", category: "english" },
   { id: "english101", code: "ENG 101", name: "English Communication Skills I", nameAr: "اللغة الإنجليزية 1", hours: 3, department: "General", category: "english" },
   { id: "english102", code: "ENG 102", name: "English Communication Skills II", nameAr: "اللغة الإنجليزية 2", hours: 3, department: "General", category: "english" },
+  { id: "solar_pv", code: "RE 301", name: "Solar Photovoltaic Systems (Experimental)", nameAr: "أنظمة الخلايا الشمسية (تجريبي)", hours: 3, department: "Mechanical Engineering", category: "physics", instructors: ["م. فادي العبادي"] },
+  { id: "hyper_ai", code: "AI 999", name: "Hyper-Intelligent Systems", nameAr: "أنظمة الذكاء الفائق", hours: 3, department: "Computer Engineering", category: "computing", instructors: ["د. نيو ماتريكس"] },
+  { id: "lunar_arch", code: "SPACE 101", name: "Lunar Habitation Design", nameAr: "تصميم المستعمرات القمرية", hours: 3, department: "Architectural Engineering", category: "computing", instructors: ["د. نوفا ستار"] },
+  { id: "neural_link", code: "NEURO 501", name: "Neural Interfacing", nameAr: "الواجهات العصبية", hours: 3, department: "Electrical Engineering", category: "physics", instructors: ["د. سايبر نيت"] },
+
+
 
   // --- Other Subjects ---
   { id: "circuit1", code: "EE 241", name: "Electric Circuits I", nameAr: "دوائر كهربائية 1", hours: 3, department: "Electrical Engineering", category: "physics" },
@@ -517,6 +523,10 @@ const SAMPLE_PDF = "https://drive.google.com/uc?export=download&id=1SAMPLE_ID_1"
 const SAMPLE_PDF_2 = "https://drive.google.com/uc?export=download&id=1SAMPLE_ID_2";
 
 export const resourcesByCourse: Record<string, Resource[]> = {
+  "solar_pv": [
+    { id: "spv-s1", title: "Introduction to Solar PV Summary", type: "summary", uploader: "Admin", size: "2.4 MB", url: "#" },
+    { id: "spv-v1", title: "Solar Panel Installation Lecture", type: "video", uploader: "م. فادي العبادي", size: "45:00", url: "https://youtube.com/watch?v=dQw4w9WgXcQ" }
+  ],
   "ar99": [
     // --- دفاتر وملخصات (Summaries) ---
     { id: "ar99-s1", title: "ملخص مادة عربي 99", type: "summary", uploader: "Admin", size: "N/A", url: "https://drive.google.com/file/d/1UyIABN-iUlQPWh65p9BwA8pHuDtG8hXP/view" },

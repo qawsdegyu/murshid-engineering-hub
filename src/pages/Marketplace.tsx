@@ -53,7 +53,7 @@ export default function Marketplace() {
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.4 }}
-          className="text-xs sm:text-sm md:text-xl text-muted-foreground font-medium max-w-xl mx-auto leading-relaxed mb-8 md:mb-10"
+          className="text-sm md:text-2xl text-muted-foreground font-bold max-w-2xl mx-auto leading-relaxed mb-8 md:mb-10"
         >
           {isAr
             ? "سوق مرشد للمعدات والخدمات الهندسية.. قيد التجهيز لخدمتكم بأفضل صورة."

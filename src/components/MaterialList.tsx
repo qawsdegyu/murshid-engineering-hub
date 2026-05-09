@@ -61,7 +61,7 @@ export default function MaterialList({ items, emptyMessage, itemsPerPage = 10 }:
             className="flex flex-col gap-3"
           >
             {currentItems.map((item, i) => {
-              const isVideo = item.category === "video" || item.type === "video";
+              const isVideo = item.type === "video";
               const downloadUrl = getDownloadLink(item);
 
               return (

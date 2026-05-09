@@ -141,7 +141,7 @@ export default function MajorPage() {
             <h1 className="text-3xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.05] mb-2 md:mb-4 text-white font-['Cairo']">
               {isAr ? major.nameAr : major.name}
             </h1>
-            <p className="text-white/80 text-sm md:text-xl font-medium max-w-2xl leading-relaxed">
+            <p className="text-white/90 text-base md:text-2xl font-bold max-w-3xl leading-relaxed drop-shadow-lg">
               {isAr ? major.descriptionAr : major.description}
             </p>
           </div>
@@ -162,7 +162,7 @@ export default function MajorPage() {
               color={major.accentColor}
             />
             <div className="mt-3 md:mt-4 p-5 md:p-9 rounded-2xl md:rounded-3xl bg-card border border-border backdrop-blur-2xl shadow-sm">
-              <p className="text-muted-foreground text-sm md:text-lg leading-[1.8] md:leading-[2.1] font-medium">
+              <p className="text-muted-foreground text-base md:text-xl leading-[1.8] md:leading-[2.2] font-bold">
                 {isAr ? major.longDescriptionAr : major.longDescription}
               </p>
             </div>
